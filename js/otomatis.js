@@ -1,0 +1,226 @@
+/* ============================================================
+ * AA_Digital — otomatis.js
+ * "Buat Otomatis": membaca cerita/keinginan pembeli (bahasa sehari-hari),
+ * mengisi data acara, lalu memilihkan template yang paling cocok.
+ * Semua berjalan di browser (tanpa AI eksternal, tanpa kirim data).
+ * ============================================================ */
+(function () {
+  'use strict';
+  const E = window.Engine, D = E.D;
+  const O = {};
+
+  // ---------- Kamus kata kunci ----------
+  const BULAN = { jan: 1, januari: 1, feb: 2, februari: 2, pebruari: 2, mar: 3, maret: 3, apr: 4, april: 4, mei: 5, jun: 6, juni: 6, jul: 7, juli: 7, agu: 8, agt: 8, agustus: 8, aug: 8, sep: 9, sept: 9, september: 9, okt: 10, oktober: 10, oct: 10, nov: 11, nop: 11, november: 11, des: 12, desember: 12, dec: 12 };
+  const KATEGORI = {
+    UNDANGAN: [['pemberkatan', /\b(pemberkatan|holy matrimony|sakramen pernikahan)/i], ['pertunangan', /\b(tunangan|pertunangan|lamaran|engagement|khitbah)/i],
+      ['tujuhbulanan', /\b(7 ?bulanan|tujuh ?bulanan|tingkeban|mitoni|nujuh bulan)/i], ['tigabulanan', /\b(3 ?bulanan|tiga ?bulanan|ngotonin|nyambutin)/i], ['tedaksiten', /\b(tedak ?siten|turun tanah)/i],
+      ['baptisan', /\b(baptis|baptisan|pembaptisan)/i], ['komuni', /\b(komuni)/i], ['mepandes', /\b(mepandes|potong gigi|metatah|mesangih)/i], ['melaspas', /\b(melaspas)/i],
+      ['natal', /\b(natal|christmas|xmas)/i], ['halalbihalal', /\b(halal ?bi ?halal)/i], ['bukber', /\b(bukber|buka bersama|buka puasa)/i], ['tahlilan', /\b(tahlil|tahlilan|haul|yasinan|(40|100|1000) hari)/i],
+      ['reuni', /\b(reuni|temu kangen|alumni)/i], ['perpisahan', /\b(perpisahan|pelepasan|purna ?tugas|farewell)/i], ['peresmian', /\b(peresmian|grand opening|launching|soft opening|pembukaan (toko|cabang|kantor))/i],
+      ['seminar', /\b(seminar|rapat|workshop|webinar|pelatihan|lokakarya|musyawarah)/i],
+      ['pernikahan', /\b(nikah|menikah|pernikahan|wedding|resepsi|akad|ngunduh mantu|walimah)/i], ['khitanan', /\b(khitan|khitanan|sunat|sunatan)/i], ['aqiqah', /\b(aqiqah|akikah|aqiqoh)/i],
+      ['ultah', /\b(ulang tahun|ultah|birthday|ulangtahun|milad)/i], ['wisuda', /\b(wisuda|graduation|kelulusan|lulus)/i], ['syukuran', /\b(syukuran|tasyakuran|selamatan|rumah baru|tumpengan)/i],
+      ['olahraga', /\b(turnamen|kejuaraan|pertandingan|olahraga|futsal|sepak ?bola|basket|badminton|bulu tangkis|voli|renang|lari|marathon|fun run|senam|liga|cup\b)/i]],
+    KADO: [['lebaran', /\b(lebaran|idul fitri|idulfitri|thr|angpao|hari raya)/i], ['anniversary', /\b(anniversary|anniv|ulang tahun pernikahan|jadian)/i], ['wisuda', /\b(wisuda|graduation|lulus)/i], ['juara', /\b(juara|menang|prestasi|medali|piala)/i], ['ultah', /\b(ulang tahun|ultah|birthday|milad)/i]],
+    KALENDER: [['ramadhan', /\b(ramadhan|ramadan|puasa|sahur|takjil)/i], ['anniversary', /\b(anniversary|anniv|jadian)/i], ['harih', /\b(hari h|menuju|countdown|hitung mundur)/i], ['ultah', /\b(ulang tahun|ultah|birthday)/i]]
+  };
+  const WARNA = [['hijau', /\b(hijau|green|sage|emerald|zamrud|tosca tua|olive|mint tua)/i], ['biru', /\b(biru|blue|navy|dongker|langit|sky)/i], ['pink', /\b(pink|merah muda|rose|dusty|blush|peach pink|peony)/i],
+    ['emas', /\b(emas|gold|krem|cream|champagne|beige|nude)/i], ['merah', /\b(merah|red|maroon|marun|burgundy)/i], ['ungu', /\b(ungu|purple|lilac|lavender|lavendel)/i], ['hitam', /\b(hitam|black|gelap|dark)/i],
+    ['coklat', /\b(coklat|cokelat|brown|mocca|mocha|kopi|sogan)/i], ['oranye', /\b(oranye|orange|jingga|terakota|terracotta|peach)/i], ['tosca', /\b(tosca|toska|turquoise|mint)/i], ['abu', /\b(abu|grey|gray|silver|putih|white|monokrom)/i], ['kuning', /\b(kuning|yellow|mustard)/i]];
+  const TEMA = [['islami', /\b(islami|islamic|syar'?i|muslim|masjid|islam|religi)/i], ['nusantara', /\b(adat|tradisional|nusantara|jawa|jawi|sunda|bali|minang|batik|songket|kebaya|keraton|budaya)/i],
+    ['bunga', /\b(bunga|floral|flower|rustic|boho|garden|watercolor|cat air|pampas)/i], ['anak', /\b(anak|lucu|ceria|kartun|balon|kids|bocah|imut|playful)/i],
+    ['modern', /\b(modern|minimalis|minimalist|simple|simpel|elegan modern|clean)/i], ['sport', /\b(sport|sporty|olahraga|bola|futsal|basket|badminton|renang|lari|juara|atlet)/i]];
+  const SUB = [['jawa', /\b(jawa|jawi|solo|jogja|yogya|keraton|kawung)/i], ['sunda', /\b(sunda|cirebon|mega ?mendung|priangan)/i], ['bali', /\b(bali|dewata|kamboja)/i], ['minang', /\b(minang|padang|songket|rumah gadang)/i]];
+  const GAYA = [['elegan', /\b(elegan|elegant|mewah|luxury)/i], ['romantis', /\b(romantis|romantic)/i], ['minimalis', /\b(minimalis|simple|simpel)/i], ['klasik', /\b(klasik|classic|vintage)/i], ['tradisional', /\b(tradisional|adat)/i], ['berani', /\b(berani|bold|poster|sporty)/i], ['modern', /\b(modern)/i]];
+  const WADAH_KADO = [[2, /\b(angpao|amplop merah|thr)/i], [1, /\b(amplop|surat)/i], [3, /\b(kotak kado|gift ?box|kotak)/i], [4, /\b(gosok|scratch)/i], [5, /\b(misteri|mystery)/i], [6, /\b(balon|balloon)/i], [7, /\b(lentera|lampion)/i], [8, /\b(medali|piala|trofi)/i]];
+  const STOP = new Set('Undangan Pernikahan Wedding The Of Nikah Acara Hari Tanggal Jam Pukul Di Ke Dan Dengan Untuk Dari Yang Kami Kita Saya Aku Mau Ingin Tolong Buatkan Buat Tema Warna Nuansa Gaya Khitanan Aqiqah Ulang Tahun Ultah Birthday Wisuda Syukuran Kado Hadiah Kalender Ramadhan Lebaran Selamat Happy Anniversary Bapak Ibu Bpk Mas Mbak Kak Dik Adik Minggu Senin Selasa Rabu Kamis Jumat Sabtu Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember Gedung Masjid Hotel Rumah Jl Jalan Islami Modern Adat Jawa Sunda Bali Minang Rustic Boho Hijau Biru Pink Emas Merah Ungu Hitam Putih Coklat Sport Turnamen Kejuaraan Event'.split(' '));
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const hariIni = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const kapital = w => /^[A-Z][a-zA-Z'.-]*$/.test(w) && !STOP.has(w.replace(/[.,]/g, ''));
+  function namaDi(kata, i, arah) { // ambil s.d. 3 kata berhuruf kapital ke kiri/kanan dari posisi i
+    const out = [];
+    for (let j = i; j >= 0 && j < kata.length && out.length < 3; j += arah) { const w = kata[j].replace(/[,.;:!?]+$/, ''); if (!kapital(w)) break; arah < 0 ? out.unshift(w) : out.push(w); if (/[,.;:!?]$/.test(kata[j]) && arah > 0) break; }
+    return out.join(' ');
+  }
+  function cocokPertama(daftar, t) { for (const [id, re] of daftar) if (re.test(t)) return id; return ''; }
+
+  /** Urai cerita bebas → isian terstruktur (hanya yang terdeteksi). */
+  O.urai = function (teks, liniPilihan) {
+    const t = ' ' + String(teks || '').replace(/\s+/g, ' ') + ' ', hasil = {};
+    if (!t.trim()) return hasil;
+    // lini
+    hasil.lini = liniPilihan || (/\b(kalender|amplop harian|tiap hari|setiap hari|hitung mundur)/i.test(t) ? 'KALENDER' : /\b(kado|hadiah|surprise|kejutan|angpao|thr)/i.test(t) && !/\b(undangan|undang)/i.test(t) ? 'KADO' : 'UNDANGAN');
+    hasil.kategori = cocokPertama(KATEGORI[hasil.lini] || [], t);
+    // tanggal
+    let m = t.match(/\b(\d{1,2})\s+(jan\w*|feb\w*|peb\w*|mar\w*|apr\w*|mei|jun\w*|jul\w*|agu\w*|agt|aug\w*|sep\w*|okt\w*|oct\w*|nov\w*|nop\w*|des\w*|dec\w*)\.?\s*(\d{4})?/i);
+    if (m) {
+      const kunci = m[2].toLowerCase(), bln = BULAN[kunci] || BULAN[kunci.slice(0, 3)];
+      if (bln) {
+        let th = +m[3] || +hariIni().slice(0, 4), tgl = th + '-' + pad2(bln) + '-' + pad2(+m[1]);
+        if (!m[3] && tgl < hariIni()) tgl = (th + 1) + tgl.slice(4);
+        hasil.tanggal = tgl;
+      }
+    }
+    if (!hasil.tanggal && (m = t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/))) { const th = m[3].length === 2 ? '20' + m[3] : m[3]; hasil.tanggal = th + '-' + pad2(m[2]) + '-' + pad2(m[1]); }
+    if (!hasil.tanggal && (m = t.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/))) hasil.tanggal = m[1] + '-' + m[2] + '-' + m[3];
+    if (hasil.tanggal && !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(hasil.tanggal)) delete hasil.tanggal;
+    // jam
+    if ((m = t.match(/\b(?:jam|pukul|pkl\.?)\s*(\d{1,2})(?:[.:](\d{2}))?/i)) || (m = t.match(/\b(\d{1,2})[.:](\d{2})\s*(?:wib|wita|wit)\b/i))) { const h = +m[1]; if (h < 24) hasil.jam = pad2(h) + ':' + (m[2] || '00'); }
+    // tempat
+    if ((m = t.match(/\b(?:bertempat di|lokasi(?:nya)?(?: di)?|tempat(?:nya)?(?: di)?)\s*:?\s*([^,.;\n]{3,70})/i)) || (m = t.match(/\bdi\s+((?:gedung|masjid|musholla|mushola|hotel|aula|balai|rumah|gor|lapangan|stadion|sekolah|kampus|restoran|resto|cafe|kafe|taman|villa|vila|pendopo|ballroom|graha|wisma|hall|convention|sport ?center|kolam)[^,.;\n]{0,60})/i))) hasil.tempat = m[1].trim().replace(/\s+(jam|pukul|tanggal|tgl)\b.*$/i, '');
+    // nama
+    const kata = t.trim().split(' ');
+    const iDan = kata.findIndex((w, i) => (w === '&' || /^(dan|dengan|x)$/i.test(w)) && i > 0 && kapital(kata[i - 1].replace(/[,.]$/, '')) && kata[i + 1] && kapital(kata[i + 1].replace(/[,.]$/, '')));
+    if (iDan > 0 && (hasil.lini === 'UNDANGAN' && (!hasil.kategori || hasil.kategori === 'pernikahan'))) {
+      const a = namaDi(kata, iDan - 1, -1), b = namaDi(kata, iDan + 1, 1);
+      if (a && b) { hasil.tokoh = [{ nama: a }, { nama: b }]; if (!hasil.kategori) hasil.kategori = 'pernikahan'; }
+    }
+    const setelah = (re) => { // nama berhuruf kapital tepat setelah kata kunci (coba setiap kemunculan)
+      const g = new RegExp(re.source, 'gi'); let mm;
+      while ((mm = g.exec(t))) {
+        const akhir = mm.index + mm[0].length; let pos = 0, i = -1;
+        for (let k = 0; k < kata.length; k++) { if (pos >= akhir - 1) { i = k; break; } pos += kata[k].length + 1; }
+        const n = i > -1 ? namaDi(kata, i, 1) : ''; if (n) return n;
+      }
+      return '';
+    };
+    if (!hasil.tokoh && hasil.lini === 'UNDANGAN') {
+      const n = setelah(/\b(?:khitanan|sunatan|aqiqah|akikah|ulang tahun|ultah|birthday|wisuda|baptisan|baptis|komuni pertama|komuni|tedak siten|mepandes|almarhum|almarhumah|alm\.|anak(?:ku| saya| kami)?(?: bernama)?|putra(?:ku| kami)?|putri(?:ku| kami)?|bernama|namanya)\s/i);
+      if (n) hasil.tokoh = [{ nama: n }];
+    }
+    if ((m = t.match(/\bke[- ]?(\d{1,3})\b/i)) && (hasil.kategori === 'ultah')) hasil.usia = +m[1];
+    if (hasil.lini !== 'UNDANGAN') {
+      const untuk = setelah(/\b(?:untuk|buat|kepada|to)\s/i), dari = setelah(/\b(?:dari|from)\s/i);
+      if (untuk) hasil.penerima = untuk;
+      if (dari) hasil.pengirim = dari;
+      if (hasil.lini === 'KADO') { const w = cocokPertama(WADAH_KADO, t); if (w) hasil.wadah = w; }
+      if (hasil.lini === 'KALENDER' && hasil.tanggal) hasil.mulai = hasil.tanggal;
+    }
+    hasil.warna = cocokPertama(WARNA, t);
+    hasil.tema = cocokPertama(TEMA, t);
+    hasil.sub = cocokPertama(SUB, t);
+    if (hasil.sub) hasil.tema = 'nusantara';
+    hasil.gaya = cocokPertama(GAYA, t);
+    if (/\b(signature|premium|eksklusif|sinematik|cinematic)/i.test(t)) hasil.signature = 1;
+    if (/\b(story|stories|mode cerita|ala instagram|seperti instagram)/i.test(t)) hasil.format = 'story';
+    if (hasil.kategori === 'olahraga' && !hasil.tema) hasil.tema = 'sport';
+    Object.keys(hasil).forEach(k => { if (hasil[k] === '' || hasil[k] == null) delete hasil[k]; });
+    return hasil;
+  };
+
+  /** Ringkasan hasil urai untuk ditampilkan sebagai chip. */
+  O.ringkas = function (h) {
+    const out = [];
+    const kat = h.lini && (D.kategori[h.lini] || []).find(k => k.id === h.kategori);
+    if (kat) out.push(kat.nama);
+    if (h.tokoh) out.push(h.tokoh.map(x => x.nama).join(' & '));
+    if (h.penerima) out.push('Untuk ' + h.penerima);
+    if (h.pengirim) out.push('Dari ' + h.pengirim);
+    if (h.tanggal) out.push(E.tglPanjang(h.tanggal));
+    if (h.jam) out.push('Pukul ' + h.jam);
+    if (h.tempat) out.push(h.tempat);
+    if (h.tema) out.push('Tema ' + E.tema(h.tema).nama + (h.sub ? ' (' + h.sub[0].toUpperCase() + h.sub.slice(1) + ')' : ''));
+    if (h.warna) out.push('Warna ' + h.warna);
+    if (h.gaya) out.push('Gaya ' + h.gaya);
+    if (h.signature) out.push('Seri Signature');
+    if (h.format === 'story') out.push('Mode Story');
+    return out;
+  };
+
+  // ---------- Rekomendasi template ----------
+  const AFIN_UND = { pernikahan: ['klasik', 'bunga', 'islami', 'nusantara', 'modern'], khitanan: ['islami', 'anak', 'nusantara'], aqiqah: ['islami', 'anak', 'bunga'], ultah: ['anak', 'modern', 'sport'], syukuran: ['islami', 'nusantara', 'klasik'], wisuda: ['modern', 'klasik'], olahraga: ['sport', 'modern'], umum: ['modern', 'klasik'] };
+  const AFIN_KADO = { ultah: [3, 6, 5, 4], anniversary: [1, 3, 4], wisuda: [8, 3, 1], lebaran: [2, 7, 1], juara: [8, 6, 3], umum: [3, 1, 5] };
+  const AFIN_KAL = { ultah: [7, 2, 1], anniversary: [1, 3, 5], ramadhan: [6, 1, 4], harih: [1, 3, 8], umum: [1, 2, 4] };
+
+  /** Semua kombinasi kurasi (dipakai bila katalog belum diterbitkan). */
+  O.daftarKurasi = function (lini) {
+    const N = E.N, out = [];
+    if (lini === 'UNDANGAN') { D.signature.forEach(t => t.varian.forEach((_, v) => out.push(E.kode({ sig: true, S: t.id, V: v + 1 })))); for (let L = 1; L <= N.L; L++) D.ornamen.forEach(o => E.tema(o.tema).palet.forEach(P => out.push(E.kode({ lini, L, P, O: o.id })))); return out; }
+    const nW = lini === 'KADO' ? N.WK : N.WC, nA = lini === 'KADO' ? N.AK : N.AC;
+    for (let W = 1; W <= nW; W++) for (let A = 1; A <= nA; A++) for (let P = 1; P <= N.P; P++) out.push(E.kode({ lini, W, A, P }));
+    return out;
+  };
+  function acak(seed) { let x = seed || 1; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
+
+  /** Skor & pilih template paling cocok, beragam (maks 3 per ornamen/wadah & per palet). */
+  O.rekomendasi = function (lini, pref, items, jumlah, seed) {
+    jumlah = jumlah || 12;
+    const r = acak(seed || 7), skorPop = {};
+    let kandidat = (items || []).map(it => { skorPop[it[0]] = +it[2] || 0; return it[0]; });
+    if (!kandidat.length) kandidat = O.daftarKurasi(lini);
+    const af = lini === 'UNDANGAN' ? (AFIN_UND[pref.kategori] || []) : ((lini === 'KADO' ? AFIN_KADO : AFIN_KAL)[pref.kategori] || []);
+    const skor = kandidat.map(k => {
+      const f = E.parse(k); if (!f) return null;
+      const pal = f.pal; let s = 0;
+      if (pref.warna) s += pal.tag === pref.warna ? 6 : 0;
+      if (lini === 'UNDANGAN') {
+        const orn = D.ornamen[f.O - 1], cv = D.cover[f.cover - 1];
+        if (pref.tema) s += f.tema === pref.tema ? 10 : -4;
+        if (pref.sub) s += orn.tag === pref.sub ? 6 : 0;
+        if (pref.gaya) s += cv.gaya === pref.gaya ? 3 : 0;
+        const ia = af.indexOf(f.tema); if (ia > -1) s += 2.5 - ia * .4;
+        if (f.tema === 'sport' && pref.kategori === 'pernikahan' && !pref.tema) s -= 3;
+        if (f.tema === 'anak' && ['pernikahan', 'syukuran'].indexOf(pref.kategori) > -1 && !pref.tema) s -= 3;
+        if (f.sig) s += pref.signature ? 12 : (f.sg.cocok.indexOf(pref.kategori) > -1 ? 1.5 : -6);
+        else if (pref.signature) s -= 12;
+        const ka = (D.kategori.UNDANGAN.find(k => k.id === pref.kategori) || {}).agama || '', ta = f.agama || (D.naskah.tema[f.tema] || {}).agama || '';
+        if (ka && ta) s += ka === ta ? 4 : -8;
+        else if (!ka && f.sig && f.agama && !pref.tema) s -= 4;
+      } else {
+        if (pref.wadah) s += f.W === +pref.wadah ? 8 : 0;
+        const ia = af.indexOf(f.W); if (ia > -1) s += 3 - ia * .5;
+      }
+      s += Math.min(skorPop[k] || 0, 30) / 15 + r() * 1.6;
+      return { k, s, f };
+    }).filter(Boolean).sort((a, b) => b.s - a.s);
+    const pilih = [], perBentuk = {}, perPalet = {};
+    for (const x of skor) {
+      const b = x.f.sig ? 'sg' + x.f.S : x.f.lini === 'UNDANGAN' ? 'o' + x.f.O + 'c' + x.f.cover : 'w' + x.f.W, pk = x.f.pal.nama;
+      if ((perBentuk[b] || 0) >= (x.f.lini === 'UNDANGAN' ? 1 : 4) || (perPalet[pk] || 0) >= 3) continue;
+      pilih.push(x.k); perBentuk[b] = (perBentuk[b] || 0) + 1; perPalet[pk] = (perPalet[pk] || 0) + 1;
+      if (pilih.length >= jumlah) break;
+    }
+    for (const x of skor) { if (pilih.length >= jumlah) break; if (pilih.indexOf(x.k) === -1) pilih.push(x.k); }
+    return pilih;
+  };
+
+  // ---------- Data pratinjau & isian untuk server ----------
+  /** Bangun isian (hanya yang diisi pembeli) dari form. */
+  O.isian = function (lini, f) {
+    const ada = v => v !== undefined && v !== null && String(v).trim() !== '';
+    if (lini === 'UNDANGAN') {
+      const o = {};
+      const tokoh = (f.tokoh || []).map(t => { const x = {}; if (ada(t.nama)) { x.nama = t.nama.trim(); x.panggilan = ada(t.panggilan) ? t.panggilan.trim() : x.nama.split(' ')[0]; } if (ada(t.ortu)) x.ortu = t.ortu.trim(); return x; });
+      if (tokoh.some(t => t.nama)) o.tokoh = tokoh;
+      const a = {}; if (ada(f.tanggal)) a.tanggal = f.tanggal; if (ada(f.jam)) a.mulai = f.jam; if (ada(f.tempat)) a.tempat = f.tempat.trim(); if (ada(f.alamat)) a.alamat = f.alamat.trim();
+      if (Object.keys(a).length) o.acara = [a];
+      if (f.format === 'story') o.format = 'story';
+      return o;
+    }
+    const o = {};
+    ['pengirim', 'penerima', 'pesan'].forEach(k => { if (ada(f[k])) o[k] = String(f[k]).trim(); });
+    if (lini === 'KADO' && ada(f.jadwal)) o.jadwal = f.jadwal;
+    if (lini === 'KALENDER' && ada(f.mulai)) o.mulai = f.mulai;
+    return o;
+  };
+  /** Data pratinjau = contoh sesuai kategori/tema + isian pembeli (logika sama dengan server). */
+  O.dataPratinjau = function (lini, kategori, kode, isian) {
+    const f = E.parse(kode) || {}, d = E.contoh(lini, kategori, f.tema, E.agamaDari(kategori, f));
+    if (lini === 'UNDANGAN') {
+      (isian.tokoh || []).forEach((t, i) => { if (!d.tokoh[i]) return; ['nama', 'panggilan', 'ortu'].forEach(k => { if (t[k]) d.tokoh[i][k] = t[k]; }); });
+      const a0 = (isian.acara || [])[0];
+      if (a0) d.acara.forEach((a, i) => { if (a0.tanggal) a.tanggal = a0.tanggal; if (a0.tempat) { a.tempat = a0.tempat; a.alamat = a0.alamat || ''; } if (i === 0 && a0.mulai) a.mulai = a0.mulai; });
+      if (isian.tokoh) d.hashtag = E.hashtag(d.tokoh, kategori);
+      if (kategori === 'ultah' && isian.usia && d.tokoh[0]) d.tokoh[0].ortu = 'Ulang tahun ke-' + isian.usia;
+      if (isian.format) d.format = isian.format;
+      return d;
+    }
+    ['pengirim', 'penerima', 'pesan'].forEach(k => { if (isian[k]) d[k] = isian[k]; });
+    if (lini === 'KADO' && isian.jadwal) d.jadwal = isian.jadwal;
+    if (lini === 'KALENDER' && isian.mulai) d.mulai = isian.mulai;
+    return d;
+  };
+
+  window.Otomatis = O;
+})();

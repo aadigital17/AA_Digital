@@ -1,0 +1,1186 @@
+/* ============================================================
+ * AA_Digital — engine.js
+ * Mesin template: 1 mesin merender belasan ribu template dari kode.
+ * UND-Lxx-Pyy-Ozz (48 layout × 30 palet × 20 ornamen/7 tema)
+ * KAD-Wx-Ayy-Pzz (8 wadah × 20 animasi × 30 palet)
+ * KAL-Wx-Ayy-Pzz (8 wadah × 15 tema × 30 palet)
+ * Semua jumlah dihitung dari data bersama (shared/data.js).
+ * Dirender di Shadow DOM agar gaya template tidak bentrok dengan toko.
+ * ============================================================ */
+(function () {
+  'use strict';
+  const D = {
+  versi: 2,
+  palet: [
+    { id: 'P01', nama: 'Biru Samudra', a: 'Samudra', tag: 'biru', c: { bg: '#F4F8FF', sf: '#FFFFFF', pr: '#1E3A8A', ac: '#60A5FA', ink: '#0F172A', mut: '#475569', onpr: '#FFFFFF' } },
+    { id: 'P02', nama: 'Sage Teduh', a: 'Sage', tag: 'hijau', c: { bg: '#F3F6F1', sf: '#FFFFFF', pr: '#4B6B4F', ac: '#A3B899', ink: '#1F2A20', mut: '#55624F', onpr: '#FFFFFF' } },
+    { id: 'P03', nama: 'Mawar Lembut', a: 'Rosé', tag: 'pink', c: { bg: '#FFF5F6', sf: '#FFFFFF', pr: '#9F3A56', ac: '#F2A7B8', ink: '#3B1C25', mut: '#7A5260', onpr: '#FFFFFF' } },
+    { id: 'P04', nama: 'Emas Krem', a: 'Champagne', tag: 'emas', c: { bg: '#FBF7EE', sf: '#FFFFFF', pr: '#7A5A1E', ac: '#D4B26A', ink: '#2B2214', mut: '#6B5B3E', onpr: '#FFFFFF' } },
+    { id: 'P05', nama: 'Terakota', a: 'Terracotta', tag: 'oranye', c: { bg: '#FBF3EE', sf: '#FFFFFF', pr: '#9A3F22', ac: '#E39A74', ink: '#2E1A12', mut: '#6E4E40', onpr: '#FFFFFF' } },
+    { id: 'P06', nama: 'Lavender', a: 'Lilac', tag: 'ungu', c: { bg: '#F7F5FF', sf: '#FFFFFF', pr: '#5B47A6', ac: '#B9ACEB', ink: '#221B3D', mut: '#5E5878', onpr: '#FFFFFF' } },
+    { id: 'P07', nama: 'Zamrud', a: 'Emerald', tag: 'hijau', c: { bg: '#F1F8F5', sf: '#FFFFFF', pr: '#0F6B4F', ac: '#6CC4A1', ink: '#0E2A21', mut: '#4B6A5F', onpr: '#FFFFFF' } },
+    { id: 'P08', nama: 'Marun', a: 'Burgundy', tag: 'merah', c: { bg: '#FBF2F3', sf: '#FFFFFF', pr: '#7B1E2E', ac: '#D88A97', ink: '#2E0F15', mut: '#6E4A50', onpr: '#FFFFFF' } },
+    { id: 'P09', nama: 'Malam Emas', a: 'Noir', tag: 'hitam', c: { bg: '#14141C', sf: '#1F1F2B', pr: '#D4AF37', ac: '#8C7A3C', ink: '#F5F1E6', mut: '#B8B1A0', onpr: '#14141C' } },
+    { id: 'P10', nama: 'Persik', a: 'Peach', tag: 'oranye', c: { bg: '#FFF6F0', sf: '#FFFFFF', pr: '#A84A22', ac: '#F7B48F', ink: '#3A2014', mut: '#7A584A', onpr: '#FFFFFF' } },
+    { id: 'P11', nama: 'Mint Segar', a: 'Mint', tag: 'tosca', c: { bg: '#F0FBF8', sf: '#FFFFFF', pr: '#0E7470', ac: '#7DD3C8', ink: '#0B2B2A', mut: '#496B68', onpr: '#FFFFFF' } },
+    { id: 'P12', nama: 'Abu Modern', a: 'Slate', tag: 'abu', c: { bg: '#F5F6F8', sf: '#FFFFFF', pr: '#334155', ac: '#94A3B8', ink: '#0F172A', mut: '#4B5563', onpr: '#FFFFFF' } },
+    { id: 'P13', nama: 'Kopi Susu', a: 'Mocha', tag: 'coklat', c: { bg: '#F7F1EA', sf: '#FFFFFF', pr: '#5C3D2E', ac: '#C8A27E', ink: '#2A1C14', mut: '#6B5546', onpr: '#FFFFFF' } },
+    { id: 'P14', nama: 'Ungu Kerajaan', a: 'Royal', tag: 'ungu', c: { bg: '#1E1033', sf: '#2A1846', pr: '#E9C46A', ac: '#9D7BD8', ink: '#F6F0FF', mut: '#C9BBE3', onpr: '#1E1033' } },
+    { id: 'P15', nama: 'Biru Langit', a: 'Sky', tag: 'biru', c: { bg: '#F0F9FF', sf: '#FFFFFF', pr: '#0369A1', ac: '#7DD3FC', ink: '#0C2A3F', mut: '#3F5F75', onpr: '#FFFFFF' } },
+    { id: 'P16', nama: 'Hijau Madinah', a: 'Madinah', tag: 'hijau', c: { bg: '#F2F7F3', sf: '#FFFFFF', pr: '#0B5D3B', ac: '#C9A54C', ink: '#0D2418', mut: '#4A6355', onpr: '#FFFFFF' } },
+    { id: 'P17', nama: 'Malam Ramadhan', a: 'Ramadhan', tag: 'biru', c: { bg: '#0E1A33', sf: '#16264A', pr: '#E3C06B', ac: '#4F86C6', ink: '#F3EFE3', mut: '#B9C2D3', onpr: '#0E1A33' } },
+    { id: 'P18', nama: 'Sogan Batik', a: 'Sogan', tag: 'coklat', c: { bg: '#F6EFE4', sf: '#FFFCF6', pr: '#6B3F1D', ac: '#B9884F', ink: '#2A1A0E', mut: '#6B5440', onpr: '#FFFFFF' } },
+    { id: 'P19', nama: 'Merah Songket', a: 'Songket', tag: 'merah', c: { bg: '#FBF1EE', sf: '#FFFFFF', pr: '#8E1B1B', ac: '#D9A441', ink: '#2C0E0E', mut: '#6D4747', onpr: '#FFFFFF' } },
+    { id: 'P20', nama: 'Laut Bali', a: 'Dewata', tag: 'tosca', c: { bg: '#F2FAF9', sf: '#FFFFFF', pr: '#0F6E74', ac: '#F2C14E', ink: '#0B2A2C', mut: '#476A6C', onpr: '#FFFFFF' } },
+    { id: 'P21', nama: 'Indigo Mega', a: 'Indigo', tag: 'biru', c: { bg: '#F2F4FB', sf: '#FFFFFF', pr: '#2B3A8C', ac: '#F28C6A', ink: '#111A3A', mut: '#4A5578', onpr: '#FFFFFF' } },
+    { id: 'P22', nama: 'Peony Cat Air', a: 'Peony', tag: 'pink', c: { bg: '#FFF7F5', sf: '#FFFFFF', pr: '#A8476A', ac: '#F4B6C2', ink: '#3A1F26', mut: '#7A5961', onpr: '#FFFFFF' } },
+    { id: 'P23', nama: 'Rustic Kraft', a: 'Rustic', tag: 'hijau', c: { bg: '#F5F1E8', sf: '#FFFDF8', pr: '#56653F', ac: '#C8A97E', ink: '#2B2A22', mut: '#5F5B4D', onpr: '#FFFFFF' } },
+    { id: 'P24', nama: 'Boho Pampas', a: 'Boho', tag: 'oranye', c: { bg: '#F8EFE6', sf: '#FFFAF5', pr: '#9C4A26', ac: '#D9B99B', ink: '#33221A', mut: '#6E5647', onpr: '#FFFFFF' } },
+    { id: 'P25', nama: 'Pelangi Ceria', a: 'Pelangi', tag: 'biru', c: { bg: '#F0F7FF', sf: '#FFFFFF', pr: '#2259D6', ac: '#FFC83D', ink: '#13224A', mut: '#4B5B7E', onpr: '#FFFFFF' } },
+    { id: 'P26', nama: 'Permen Kapas', a: 'Candy', tag: 'pink', c: { bg: '#FFF4FA', sf: '#FFFFFF', pr: '#B32D6E', ac: '#8EDDD0', ink: '#3A1430', mut: '#7A4F6A', onpr: '#FFFFFF' } },
+    { id: 'P27', nama: 'Kuning Mentari', a: 'Mentari', tag: 'kuning', c: { bg: '#FFFBEA', sf: '#FFFFFF', pr: '#875800', ac: '#FFD54F', ink: '#2B2100', mut: '#665627', onpr: '#FFFFFF' } },
+    { id: 'P28', nama: 'Monokrom', a: 'Mono', tag: 'abu', c: { bg: '#FFFFFF', sf: '#F4F4F5', pr: '#111111', ac: '#A1A1AA', ink: '#111111', mut: '#52525B', onpr: '#FFFFFF' } },
+    { id: 'P29', nama: 'Neon Arena', a: 'Arena', tag: 'hitam', c: { bg: '#0F1115', sf: '#1A1D24', pr: '#C6F432', ac: '#2BD9FE', ink: '#F2F5F7', mut: '#A9B1BC', onpr: '#0F1115' } },
+    { id: 'P30', nama: 'Merah Juara', a: 'Juara', tag: 'merah', c: { bg: '#F7F8FB', sf: '#FFFFFF', pr: '#C2102C', ac: '#1D3C78', ink: '#101828', mut: '#475467', onpr: '#FFFFFF' } }
+  ],
+  font: [
+    { id: 'F1', judul: 'Playfair Display', isi: 'Lato' },
+    { id: 'F2', judul: 'Cormorant Garamond', isi: 'Montserrat' },
+    { id: 'F3', judul: 'Great Vibes', isi: 'Poppins' },
+    { id: 'F4', judul: 'Fredoka', isi: 'Nunito' },
+    { id: 'F5', judul: 'DM Serif Display', isi: 'DM Sans' },
+    { id: 'F6', judul: 'Sacramento', isi: 'Quicksand' },
+    { id: 'F7', judul: 'Cinzel', isi: 'Lato' },
+    { id: 'F8', judul: 'Bebas Neue', isi: 'Montserrat' },
+    { id: 'F9', judul: 'Amiri', isi: 'Lato' }
+  ],
+  cover: [
+    { id: 1, nama: 'Bingkai', gaya: 'klasik' },
+    { id: 2, nama: 'Foto Bulat', gaya: 'romantis' },
+    { id: 3, nama: 'Lengkung', gaya: 'elegan' },
+    { id: 4, nama: 'Foto Penuh', gaya: 'modern' },
+    { id: 5, nama: 'Terbelah', gaya: 'modern' },
+    { id: 6, nama: 'Tipografi', gaya: 'minimalis' },
+    { id: 7, nama: 'Gapura', gaya: 'tradisional' },
+    { id: 8, nama: 'Poster', gaya: 'berani' }
+  ],
+  seksi: [
+    { id: 1, nama: 'Klasik' },
+    { id: 2, nama: 'Kartu' },
+    { id: 3, nama: 'Linimasa' },
+    { id: 4, nama: 'Selang-seling' },
+    { id: 5, nama: 'Berbingkai' },
+    { id: 6, nama: 'Ceria' }
+  ],
+  tema: [
+    { id: 'klasik', nama: 'Klasik', palet: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
+    { id: 'islami', nama: 'Islami', font: 9, palet: [16, 17, 7, 4, 2, 9, 11, 13, 23, 12] },
+    { id: 'nusantara', nama: 'Adat Nusantara', font: 7, palet: [18, 19, 20, 21, 4, 8, 13, 5, 9, 14] },
+    { id: 'bunga', nama: 'Bunga & Rustic', palet: [22, 23, 24, 3, 2, 10, 6, 5, 13, 4] },
+    { id: 'anak', nama: 'Anak & Ceria', font: 4, palet: [25, 26, 27, 15, 11, 6, 10, 3, 1, 7] },
+    { id: 'modern', nama: 'Modern', palet: [28, 12, 9, 1, 15, 29, 30, 6, 21, 14] },
+    { id: 'sport', nama: 'Sport', font: 8, palet: [29, 30, 25, 1, 7, 12, 28, 27, 17, 11] }
+  ],
+  // Seri Signature: tema premium buatan tangan dengan pembuka sinematik (kode SIG-xx-Vy)
+  signature: [
+    { id: 1, nama: 'Keraton Noir', b: 'Keraton', tema: 'nusantara', cover: 7, seksi: 5, orn: 9, font: 7, pembuka: 'gerbang', ambien: 'emas', foil: true, gerak: 'geser',
+      deskripsi: 'Pintu keraton berukir terbuka perlahan, debu emas berkilau di atas hitam pekat.', cocok: ['pernikahan', 'pertunangan', 'tujuhbulanan', 'tedaksiten', 'syukuran'],
+      varian: [
+        { nama: 'Emas', a: 'Noir Emas', tag: 'hitam', c: { bg: '#0E0B08', sf: '#1A1510', pr: '#D4AF37', ac: '#8C6A2A', ink: '#F3EAD7', mut: '#BFAF8F', onpr: '#14100A' } },
+        { nama: 'Perak', a: 'Noir Perak', tag: 'hitam', c: { bg: '#0F1114', sf: '#1A1D22', pr: '#C9CED6', ac: '#6E7681', ink: '#EEF1F5', mut: '#AEB6C2', onpr: '#111317' } },
+        { nama: 'Sogan', a: 'Noir Sogan', tag: 'coklat', c: { bg: '#1C120B', sf: '#2A1B10', pr: '#E0B566', ac: '#8A5A2B', ink: '#F6E9D6', mut: '#C9AF8E', onpr: '#1C120B' } }] },
+    { id: 2, nama: 'Aurum', b: 'Aurum', tema: 'klasik', cover: 1, seksi: 2, orn: 2, font: 3, pembuka: 'segel', ambien: 'emas', foil: true, gerak: 'pudar',
+      deskripsi: 'Segel lilin retak, amplop terbuka, dan kartu emas meluncur keluar.', cocok: ['pernikahan', 'pertunangan', 'pemberkatan', 'peresmian'],
+      varian: [
+        { nama: 'Gading Emas', a: 'Aurum Gading', tag: 'emas', c: { bg: '#FBF7EF', sf: '#FFFFFF', pr: '#85661C', ac: '#D9BC74', ink: '#2A2216', mut: '#6B5B40', onpr: '#FFFFFF' } },
+        { nama: 'Rose Champagne', a: 'Aurum Rose', tag: 'pink', c: { bg: '#FBF3F1', sf: '#FFFFFF', pr: '#8E4A55', ac: '#E3B7A9', ink: '#2F1C1F', mut: '#6F5257', onpr: '#FFFFFF' } },
+        { nama: 'Putih Perak', a: 'Aurum Perak', tag: 'abu', c: { bg: '#F6F7F9', sf: '#FFFFFF', pr: '#4B5563', ac: '#C2C7D0', ink: '#111827', mut: '#4B5563', onpr: '#FFFFFF' } }] },
+    { id: 3, nama: 'Silver Moonlight', b: 'Moonlight', tema: 'modern', cover: 2, seksi: 3, orn: 4, font: 2, pembuka: 'rasi', ambien: 'bintang', foil: false, gerak: 'pudar',
+      deskripsi: 'Bintang-bintang bersambung membentuk rasi hati, lalu langit malam terbuka.', cocok: ['pernikahan', 'pertunangan', 'ultah', 'wisuda', 'reuni'],
+      varian: [
+        { nama: 'Perak Malam', a: 'Moon Perak', tag: 'biru', c: { bg: '#0B1226', sf: '#121B35', pr: '#DCE3F0', ac: '#7C8DB5', ink: '#EEF2FA', mut: '#AEB9D2', onpr: '#0B1226' } },
+        { nama: 'Abu Elegan', a: 'Moon Abu', tag: 'abu', c: { bg: '#F3F4F6', sf: '#FFFFFF', pr: '#374151', ac: '#9CA3AF', ink: '#111827', mut: '#4B5563', onpr: '#FFFFFF' } },
+        { nama: 'Ungu Senja', a: 'Moon Ungu', tag: 'ungu', c: { bg: '#17112B', sf: '#211940', pr: '#E7D8FF', ac: '#9B7FD6', ink: '#F4EEFF', mut: '#C3B5E3', onpr: '#17112B' } }] },
+    { id: 4, nama: 'Biru Hydrangea', b: 'Hydrangea', tema: 'bunga', cover: 3, seksi: 2, orn: 13, font: 1, pembuka: 'mekar', ambien: 'kelopak', foil: false, gerak: 'pudar',
+      deskripsi: 'Kelopak bunga mekar dari tengah layar dan berguguran pelan.', cocok: ['pernikahan', 'pertunangan', 'tujuhbulanan', 'ultah', 'syukuran'],
+      varian: [
+        { nama: 'Biru', a: 'Hydrangea Biru', tag: 'biru', c: { bg: '#F2F6FC', sf: '#FFFFFF', pr: '#2F4F86', ac: '#9DB8E3', ink: '#14223D', mut: '#4A5B78', onpr: '#FFFFFF' } },
+        { nama: 'Lilac', a: 'Hydrangea Lilac', tag: 'ungu', c: { bg: '#F7F3FC', sf: '#FFFFFF', pr: '#5E4691', ac: '#C7B5EA', ink: '#241A3A', mut: '#5F5378', onpr: '#FFFFFF' } },
+        { nama: 'Peach', a: 'Hydrangea Peach', tag: 'oranye', c: { bg: '#FFF5F0', sf: '#FFFFFF', pr: '#9A4A2E', ac: '#F5BFA4', ink: '#3A2117', mut: '#74584B', onpr: '#FFFFFF' } }] },
+    { id: 5, nama: 'Klasik Royale', b: 'Royale', tema: 'klasik', cover: 1, seksi: 5, orn: 2, font: 5, pembuka: 'buku', ambien: 'emas', foil: true, gerak: 'geser',
+      deskripsi: 'Sampul buku kulit bertinta emas terbuka seperti kisah dongeng.', cocok: ['pernikahan', 'pemberkatan', 'wisuda', 'peresmian', 'perpisahan'],
+      varian: [
+        { nama: 'Marun', a: 'Royale Marun', tag: 'merah', c: { bg: '#F8F1EA', sf: '#FFFDF9', pr: '#6E1A2A', ac: '#C9A15B', ink: '#2A1215', mut: '#66494C', onpr: '#FFFFFF' } },
+        { nama: 'Hijau Botol', a: 'Royale Hijau', tag: 'hijau', c: { bg: '#F2F4EE', sf: '#FFFFFF', pr: '#1F4A36', ac: '#C2A45C', ink: '#12241B', mut: '#4C5D52', onpr: '#FFFFFF' } },
+        { nama: 'Navy', a: 'Royale Navy', tag: 'biru', c: { bg: '#F3F4F8', sf: '#FFFFFF', pr: '#1B2A4E', ac: '#C5A55A', ink: '#0F1730', mut: '#4A5370', onpr: '#FFFFFF' } }] },
+    { id: 6, nama: 'Hutan Tropis', b: 'Tropis', tema: 'bunga', cover: 3, seksi: 4, orn: 5, font: 2, pembuka: 'daun', ambien: 'daun', foil: false, gerak: 'geser',
+      deskripsi: 'Dedaunan tropis tersibak ke samping, sinar matahari masuk di sela daun.', cocok: ['pernikahan', 'pertunangan', 'syukuran', 'reuni', 'ultah'],
+      varian: [
+        { nama: 'Hijau Hutan', a: 'Tropis Hutan', tag: 'hijau', c: { bg: '#F1F5EF', sf: '#FFFFFF', pr: '#1E4D2B', ac: '#8DB580', ink: '#13261A', mut: '#4B5E50', onpr: '#FFFFFF' } },
+        { nama: 'Sage', a: 'Tropis Sage', tag: 'hijau', c: { bg: '#F4F6F1', sf: '#FFFFFF', pr: '#4A6250', ac: '#B9C9AE', ink: '#1F2A20', mut: '#56634F', onpr: '#FFFFFF' } },
+        { nama: 'Zaitun Malam', a: 'Tropis Malam', tag: 'hijau', c: { bg: '#10170F', sf: '#182317', pr: '#C8D9A3', ac: '#6E8B4E', ink: '#EDF3E2', mut: '#B4C3A0', onpr: '#10170F' } }] },
+    { id: 7, nama: 'Senja Romansa', b: 'Senja', tema: 'modern', cover: 5, seksi: 3, orn: 18, font: 6, pembuka: 'film', ambien: 'hati', foil: false, gerak: 'pudar',
+      deskripsi: 'Hitung mundur film klasik 3-2-1 sebelum kisahmu diputar.', cocok: ['pernikahan', 'pertunangan', 'ultah', 'reuni', 'perpisahan'],
+      varian: [
+        { nama: 'Senja', a: 'Senja Jingga', tag: 'oranye', c: { bg: '#FFF4EE', sf: '#FFFFFF', pr: '#A33B3E', ac: '#F6A57A', ink: '#3A1A1A', mut: '#74514A', onpr: '#FFFFFF' } },
+        { nama: 'Rose Gold', a: 'Senja Rose', tag: 'pink', c: { bg: '#FCF2F2', sf: '#FFFFFF', pr: '#8C4A52', ac: '#E8B4AE', ink: '#33191D', mut: '#6E5054', onpr: '#FFFFFF' } },
+        { nama: 'Lavender', a: 'Senja Lavender', tag: 'ungu', c: { bg: '#F6F2FB', sf: '#FFFFFF', pr: '#5B3F87', ac: '#C4A9E8', ink: '#26193A', mut: '#5E5274', onpr: '#FFFFFF' } }] },
+    { id: 8, nama: 'Bali Dewata', b: 'Dewata', tema: 'nusantara', agama: 'hindu', cover: 7, seksi: 5, orn: 11, font: 7, pembuka: 'candi', ambien: 'kelopak', foil: true, gerak: 'geser',
+      deskripsi: 'Candi bentar terbelah membuka jalan, bunga kamboja berguguran.', cocok: ['pernikahan', 'mepandes', 'melaspas', 'tigabulanan', 'syukuran'],
+      varian: [
+        { nama: 'Poleng Kuning', a: 'Dewata Poleng', tag: 'kuning', c: { bg: '#FFFBEF', sf: '#FFFFFF', pr: '#2B2418', ac: '#E5B93B', ink: '#211B10', mut: '#605640', onpr: '#FFFFFF' } },
+        { nama: 'Merah Emas', a: 'Dewata Merah', tag: 'merah', c: { bg: '#FBF2EC', sf: '#FFFFFF', pr: '#8A1E15', ac: '#D9A441', ink: '#2C100C', mut: '#6D4A43', onpr: '#FFFFFF' } },
+        { nama: 'Tosca Laut', a: 'Dewata Tosca', tag: 'tosca', c: { bg: '#F0F8F7', sf: '#FFFFFF', pr: '#0E5F63', ac: '#E9C46A', ink: '#0B2627', mut: '#476567', onpr: '#FFFFFF' } }] },
+    { id: 9, nama: 'Nur Madinah', b: 'Nur', tema: 'islami', cover: 3, seksi: 2, orn: 7, font: 9, pembuka: 'lentera', ambien: 'bintang', foil: true, gerak: 'pudar',
+      deskripsi: 'Lentera naik perlahan, cahaya dari jendela lengkung menyambut tamu.', cocok: ['pernikahan', 'aqiqah', 'khitanan', 'syukuran', 'halalbihalal', 'bukber', 'tahlilan'],
+      varian: [
+        { nama: 'Hijau Emas', a: 'Nur Hijau', tag: 'hijau', c: { bg: '#F2F7F3', sf: '#FFFFFF', pr: '#0B5D3B', ac: '#C9A54C', ink: '#0D2418', mut: '#4A6355', onpr: '#FFFFFF' } },
+        { nama: 'Navy Emas', a: 'Nur Navy', tag: 'biru', c: { bg: '#0D1A33', sf: '#142444', pr: '#E3C06B', ac: '#4F86C6', ink: '#F3EFE3', mut: '#B9C2D3', onpr: '#0D1A33' } },
+        { nama: 'Gading', a: 'Nur Gading', tag: 'emas', c: { bg: '#FBF8F1', sf: '#FFFFFF', pr: '#6B4F1D', ac: '#CDB27A', ink: '#2A2113', mut: '#66583F', onpr: '#FFFFFF' } }] },
+    { id: 10, nama: 'Bintang Natal', b: 'Noel', tema: 'klasik', agama: 'kristiani', cover: 2, seksi: 2, orn: 4, font: 1, pembuka: 'salju', ambien: 'salju', foil: true, gerak: 'pudar',
+      deskripsi: 'Bola salju bergoyang, bintang bersinar, lalu kita masuk ke dalamnya.', cocok: ['natal', 'pemberkatan', 'baptisan', 'komuni', 'pernikahan'],
+      varian: [
+        { nama: 'Malam Biru', a: 'Noel Biru', tag: 'biru', c: { bg: '#0C1A35', sf: '#13254A', pr: '#F2D27A', ac: '#7FA7E0', ink: '#F1F4FA', mut: '#B7C3DA', onpr: '#0C1A35' } },
+        { nama: 'Merah Hijau', a: 'Noel Merah', tag: 'merah', c: { bg: '#FBF4EF', sf: '#FFFFFF', pr: '#9B1C24', ac: '#2F6B45', ink: '#2A1212', mut: '#6A4A45', onpr: '#FFFFFF' } },
+        { nama: 'Putih Emas', a: 'Noel Emas', tag: 'emas', c: { bg: '#FAF8F3', sf: '#FFFFFF', pr: '#765710', ac: '#D7BE7C', ink: '#2A2112', mut: '#665A41', onpr: '#FFFFFF' } }] },
+    { id: 11, nama: 'Neon Night', b: 'Neon', tema: 'modern', cover: 8, seksi: 2, orn: 18, font: 8, pembuka: 'neon', ambien: 'konfeti', foil: false, gerak: 'zoom', story: true,
+      deskripsi: 'Papan neon berkedip menyala. Paling seru dalam Mode Story.', cocok: ['ultah', 'reuni', 'perpisahan', 'peresmian', 'wisuda', 'olahraga'],
+      varian: [
+        { nama: 'Neon Biru', a: 'Neon Biru', tag: 'biru', c: { bg: '#070B1A', sf: '#10172E', pr: '#39C5FF', ac: '#FF3DAE', ink: '#EEF3FF', mut: '#A6B3D6', onpr: '#070B1A' } },
+        { nama: 'Neon Pink', a: 'Neon Pink', tag: 'pink', c: { bg: '#12061A', sf: '#1E0C2B', pr: '#FF4FB8', ac: '#7C5CFF', ink: '#FBEFFF', mut: '#CDB2DD', onpr: '#12061A' } },
+        { nama: 'Neon Lime', a: 'Neon Lime', tag: 'hijau', c: { bg: '#0A0F0A', sf: '#141C14', pr: '#B8FF3D', ac: '#2BD9FE', ink: '#F1F8EC', mut: '#AFC2A8', onpr: '#0A0F0A' } }] },
+    { id: 12, nama: 'Pastel Playground', b: 'Playground', tema: 'anak', cover: 2, seksi: 6, orn: 15, font: 4, pembuka: 'balon', ambien: 'konfeti', foil: false, gerak: 'zoom',
+      deskripsi: 'Balon warna-warni terbang membawa tirai ke langit.', cocok: ['ultah', 'aqiqah', 'tedaksiten', 'khitanan', 'baptisan', 'tigabulanan'],
+      varian: [
+        { nama: 'Pastel Biru', a: 'Playground Biru', tag: 'biru', c: { bg: '#EEF6FF', sf: '#FFFFFF', pr: '#2C5BB8', ac: '#FFC6D9', ink: '#142346', mut: '#4A5A7E', onpr: '#FFFFFF' } },
+        { nama: 'Pastel Pink', a: 'Playground Pink', tag: 'pink', c: { bg: '#FFF1F6', sf: '#FFFFFF', pr: '#B4296A', ac: '#A9E5D6', ink: '#3A1428', mut: '#78506A', onpr: '#FFFFFF' } },
+        { nama: 'Pastel Mint', a: 'Playground Mint', tag: 'tosca', c: { bg: '#EDFBF5', sf: '#FFFFFF', pr: '#0E6B56', ac: '#FFD27A', ink: '#0B2C24', mut: '#47695F', onpr: '#FFFFFF' } }] }
+  ],
+  namaPembuka: { gerbang: 'Gerbang keraton', segel: 'Segel lilin', rasi: 'Rasi bintang', mekar: 'Bunga mekar', buku: 'Buku dongeng', daun: 'Tirai daun', film: 'Hitung mundur film', candi: 'Candi bentar', lentera: 'Lentera terbang', salju: 'Bola salju', neon: 'Papan neon', balon: 'Balon terbang' },
+  ornamen: [
+    { id: 1, nama: 'Bunga', b: 'Garden', tag: 'floral', tema: 'klasik' },
+    { id: 2, nama: 'Deco', b: 'Deco', tag: 'artdeco', tema: 'klasik' },
+    { id: 3, nama: 'Ombak', b: 'Wave', tag: 'pantai', tema: 'klasik' },
+    { id: 4, nama: 'Bintang', b: 'Starlight', tag: 'ceria', tema: 'klasik' },
+    { id: 5, nama: 'Daun', b: 'Leaf', tag: 'botani', tema: 'klasik' },
+    { id: 6, nama: 'Garis', b: 'Line', tag: 'minimalis', tema: 'klasik' },
+    { id: 7, nama: 'Geometri Islami', b: 'Arabesque', tag: 'islami', tema: 'islami' },
+    { id: 8, nama: 'Lentera & Kubah', b: 'Lantern', tag: 'islami', tema: 'islami' },
+    { id: 9, nama: 'Kawung (Jawa)', b: 'Kawung', tag: 'jawa', tema: 'nusantara' },
+    { id: 10, nama: 'Mega Mendung (Sunda)', b: 'Megamendung', tag: 'sunda', tema: 'nusantara' },
+    { id: 11, nama: 'Kamboja (Bali)', b: 'Kamboja', tag: 'bali', tema: 'nusantara' },
+    { id: 12, nama: 'Songket (Minang)', b: 'Songket', tag: 'minang', tema: 'nusantara' },
+    { id: 13, nama: 'Cat Air', b: 'Watercolor', tag: 'floral', tema: 'bunga' },
+    { id: 14, nama: 'Pampas Boho', b: 'Pampas', tag: 'rustic', tema: 'bunga' },
+    { id: 15, nama: 'Balon & Bendera', b: 'Party', tag: 'anak', tema: 'anak' },
+    { id: 16, nama: 'Awan & Pelangi', b: 'Rainbow', tag: 'anak', tema: 'anak' },
+    { id: 17, nama: 'Geometris', b: 'Bauhaus', tag: 'modern', tema: 'modern' },
+    { id: 18, nama: 'Abstrak', b: 'Flow', tag: 'modern', tema: 'modern' },
+    { id: 19, nama: 'Bola & Lapangan', b: 'Kickoff', tag: 'sport', tema: 'sport' },
+    { id: 20, nama: 'Piala & Medali', b: 'Champion', tag: 'sport', tema: 'sport' }
+  ],
+  wadahKado: [
+    { id: 1, nama: 'Amplop', b: 'Letter' },
+    { id: 2, nama: 'Angpao', b: 'Angpao' },
+    { id: 3, nama: 'Kotak Kado', b: 'Giftbox' },
+    { id: 4, nama: 'Kartu Gosok', b: 'Scratch' },
+    { id: 5, nama: 'Kotak Misteri', b: 'Mystery' },
+    { id: 6, nama: 'Balon', b: 'Balloon' },
+    { id: 7, nama: 'Lentera', b: 'Lantern' },
+    { id: 8, nama: 'Medali', b: 'Medal' }
+  ],
+  wadahKal: [
+    { id: 1, nama: 'Amplop', b: 'Envelope' },
+    { id: 2, nama: 'Kotak', b: 'Box' },
+    { id: 3, nama: 'Kartu', b: 'Card' },
+    { id: 4, nama: 'Toples', b: 'Jar' },
+    { id: 5, nama: 'Pohon', b: 'Tree' },
+    { id: 6, nama: 'Lentera', b: 'Fanous' },
+    { id: 7, nama: 'Balon', b: 'Pop' },
+    { id: 8, nama: 'Bola', b: 'Ball' }
+  ],
+  revealKado: ['pop', 'geser', 'putar', 'ledak'],
+  efekKado: ['confetti', 'hati', 'bintang', 'kembangapi', 'kelopak'],
+  gridKal: ['rapi', 'acak', 'baris'],
+  efekKal: ['confetti', 'hati', 'bintang', 'salju', 'kelopak'],
+  namaEfek: { confetti: 'Konfeti', hati: 'Hati', bintang: 'Bintang', kembangapi: 'Kembang api', kelopak: 'Kelopak bunga', salju: 'Salju' },
+  kategori: {
+    UNDANGAN: [
+      { id: 'pernikahan', nama: 'Pernikahan', tokoh: ['Mempelai wanita', 'Mempelai pria'], grup: 'Keluarga' },
+      { id: 'pemberkatan', nama: 'Pemberkatan Nikah', tokoh: ['Mempelai wanita', 'Mempelai pria'], grup: 'Keagamaan', agama: 'kristiani' },
+      { id: 'pertunangan', nama: 'Lamaran / Tunangan', tokoh: ['Calon mempelai wanita', 'Calon mempelai pria'], grup: 'Keluarga' },
+      { id: 'tujuhbulanan', nama: '7 Bulanan / Tingkeban', tokoh: ['Calon ayah & ibu'], grup: 'Tradisi' },
+      { id: 'tigabulanan', nama: '3 Bulanan / Ngotonin', tokoh: ['Bayi'], grup: 'Tradisi' },
+      { id: 'aqiqah', nama: 'Aqiqah', tokoh: ['Bayi'], grup: 'Keagamaan', agama: 'islami' },
+      { id: 'tedaksiten', nama: 'Tedak Siten', tokoh: ['Anak'], grup: 'Tradisi' },
+      { id: 'khitanan', nama: 'Khitanan', tokoh: ['Anak'], grup: 'Keagamaan' },
+      { id: 'baptisan', nama: 'Baptisan', tokoh: ['Anak'], grup: 'Keagamaan', agama: 'kristiani' },
+      { id: 'komuni', nama: 'Komuni Pertama', tokoh: ['Anak'], grup: 'Keagamaan', agama: 'kristiani' },
+      { id: 'mepandes', nama: 'Mepandes / Potong Gigi', tokoh: ['Yang mepandes'], grup: 'Tradisi', agama: 'hindu' },
+      { id: 'melaspas', nama: 'Melaspas', tokoh: ['Tuan rumah'], grup: 'Tradisi', agama: 'hindu' },
+      { id: 'ultah', nama: 'Ulang Tahun', tokoh: ['Yang berulang tahun'], grup: 'Perayaan' },
+      { id: 'wisuda', nama: 'Wisuda', tokoh: ['Wisudawan/wati'], grup: 'Perayaan' },
+      { id: 'syukuran', nama: 'Syukuran / Tasyakuran', tokoh: ['Tuan rumah'], grup: 'Keluarga' },
+      { id: 'natal', nama: 'Perayaan Natal', tokoh: ['Penyelenggara'], grup: 'Keagamaan', agama: 'kristiani' },
+      { id: 'halalbihalal', nama: 'Halal Bihalal', tokoh: ['Penyelenggara'], grup: 'Keagamaan', agama: 'islami' },
+      { id: 'bukber', nama: 'Buka Bersama', tokoh: ['Penyelenggara'], grup: 'Keagamaan', agama: 'islami' },
+      { id: 'tahlilan', nama: 'Tahlilan / Haul', tokoh: ['Almarhum/Almarhumah'], grup: 'Keagamaan', agama: 'islami' },
+      { id: 'reuni', nama: 'Reuni', tokoh: ['Panitia'], grup: 'Perayaan' },
+      { id: 'perpisahan', nama: 'Perpisahan / Pelepasan', tokoh: ['Penyelenggara'], grup: 'Formal' },
+      { id: 'peresmian', nama: 'Peresmian / Grand Opening', tokoh: ['Penyelenggara'], grup: 'Formal' },
+      { id: 'seminar', nama: 'Rapat / Seminar', tokoh: ['Penyelenggara'], grup: 'Formal' },
+      { id: 'olahraga', nama: 'Event Olahraga', tokoh: ['Penyelenggara'], grup: 'Formal' },
+      { id: 'umum', nama: 'Acara Umum', tokoh: ['Penyelenggara'], grup: 'Formal' }
+    ],
+    KADO: [
+      { id: 'ultah', nama: 'Ulang Tahun' },
+      { id: 'anniversary', nama: 'Anniversary' },
+      { id: 'wisuda', nama: 'Wisuda' },
+      { id: 'lebaran', nama: 'Lebaran / Angpao' },
+      { id: 'juara', nama: 'Selamat Juara / Prestasi' },
+      { id: 'umum', nama: 'Kado Umum' }
+    ],
+    KALENDER: [
+      { id: 'ultah', nama: 'Hitung Mundur Ulang Tahun' },
+      { id: 'anniversary', nama: 'Anniversary' },
+      { id: 'ramadhan', nama: 'Ramadhan' },
+      { id: 'harih', nama: 'Menuju Hari H' },
+      { id: 'umum', nama: 'Kejutan Umum' }
+    ]
+  },
+  naskah: {
+    undangan: {
+      pernikahan: { judul: 'The Wedding of', sapaan: 'Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud menyelenggarakan pernikahan putra-putri kami. Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.', acara: ['Akad Nikah', 'Resepsi'], penutup: 'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.', kutipan: 'Cinta tidak terdiri dari saling memandang, tetapi melihat bersama ke arah yang sama.', kutipanSumber: 'Antoine de Saint-Exupéry' },
+      khitanan: { judul: 'Tasyakuran Khitanan', sapaan: 'Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara tasyakuran khitanan putra kami.', acara: ['Tasyakuran Khitanan', 'Ramah Tamah'], penutup: 'Kehadiran dan doa Bapak/Ibu/Saudara/i sangat berarti bagi kami. Terima kasih.' },
+      aqiqah: { judul: 'Tasyakuran Aqiqah', sapaan: 'Dengan penuh rasa syukur atas kelahiran buah hati kami, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara aqiqah.', acara: ['Aqiqah & Doa Bersama', 'Ramah Tamah'], penutup: 'Mohon doa agar ananda tumbuh menjadi anak yang sehat, berbakti, dan membawa kebaikan. Terima kasih.' },
+      ultah: { judul: 'Birthday Party', sapaan: 'Yuk, datang dan rayakan hari spesial bersama kami! Kehadiranmu akan membuat pesta ini makin seru.', acara: ['Pesta Ulang Tahun'], penutup: 'Sampai jumpa di pesta! Terima kasih sudah datang dan mendoakan.' },
+      syukuran: { judul: 'Syukuran', sapaan: 'Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara syukuran keluarga kami.', acara: ['Doa Bersama', 'Ramah Tamah'], penutup: 'Atas kehadiran dan doa Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.' },
+      wisuda: { judul: 'Graduation Day', sapaan: 'Perjalanan panjang ini akhirnya sampai di garis finis. Kami mengundang Anda untuk merayakan hari kelulusan bersama.', acara: ['Syukuran Wisuda'], penutup: 'Terima kasih atas doa dan dukungan selama ini.' },
+      olahraga: { judul: 'Undangan Resmi', sapaan: 'Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memeriahkan pembukaan acara olahraga kami. Mari junjung tinggi sportivitas!', acara: ['Upacara Pembukaan', 'Pertandingan Perdana'], penutup: 'Kehadiran Anda adalah semangat bagi para atlet. Terima kasih.', kutipan: 'Menang dengan rendah hati, kalah dengan kepala tegak.', kutipanSumber: '' },
+      umum: { judul: 'Undangan', sapaan: 'Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara kami.', acara: ['Acara Utama'], penutup: 'Merupakan suatu kehormatan apabila Bapak/Ibu/Saudara/i berkenan hadir. Terima kasih.' },
+      pemberkatan: { judul: 'Holy Matrimony', sapaan: 'Dengan penuh sukacita dan kasih karunia Tuhan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan menjadi saksi pemberkatan pernikahan kami.', acara: ['Pemberkatan Nikah', 'Resepsi'], penutup: 'Kehadiran dan doa Bapak/Ibu/Saudara/i adalah berkat bagi kami. Terima kasih.' },
+      pertunangan: { judul: 'Engagement Day', sapaan: 'Dengan rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara lamaran dan pertunangan putra-putri kami.', acara: ['Acara Lamaran'], penutup: 'Mohon doa restu agar langkah kami menuju pernikahan dimudahkan. Terima kasih.' },
+      tujuhbulanan: { judul: 'Syukuran 7 Bulanan', sapaan: 'Dengan penuh rasa syukur atas kehamilan tujuh bulan buah hati kami, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara tingkeban dan doa bersama.', acara: ['Pengajian & Doa Bersama', 'Siraman'], penutup: 'Mohon doa agar ibu dan bayi diberi kesehatan dan kelancaran hingga persalinan. Terima kasih.' },
+      tigabulanan: { judul: 'Upacara 3 Bulanan', sapaan: 'Dengan rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara tiga bulanan putra/putri kami.', acara: ['Upacara Tiga Bulanan', 'Ramah Tamah'], penutup: 'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.' },
+      tedaksiten: { judul: 'Tedak Siten', sapaan: 'Dengan penuh rasa syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara tedak siten, langkah pertama putra/putri kami menginjak tanah.', acara: ['Upacara Tedak Siten', 'Ramah Tamah'], penutup: 'Mohon doa agar ananda tumbuh sehat dan selalu melangkah di jalan kebaikan. Terima kasih.' },
+      baptisan: { judul: 'Sakramen Baptis', sapaan: 'Dengan sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada ibadah baptisan anak kami.', acara: ['Ibadah Baptisan', 'Ramah Tamah'], penutup: 'Terima kasih atas doa dan kehadiran Bapak/Ibu/Saudara/i.' },
+      komuni: { judul: 'Komuni Pertama', sapaan: 'Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan mendoakan anak kami yang menerima Komuni Pertama.', acara: ['Misa Komuni Pertama', 'Syukuran'], penutup: 'Terima kasih atas kehadiran dan doa Bapak/Ibu/Saudara/i.' },
+      mepandes: { judul: 'Upacara Mepandes', sapaan: 'Atas asung kertha wara nugraha Ida Sang Hyang Widhi Wasa, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara mepandes (potong gigi) putra/putri kami.', acara: ['Upacara Mepandes', 'Resepsi'], penutup: 'Merupakan kehormatan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.' },
+      melaspas: { judul: 'Upacara Melaspas', sapaan: 'Atas asung kertha wara nugraha Ida Sang Hyang Widhi Wasa, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara melaspas rumah kami.', acara: ['Upacara Melaspas', 'Ramah Tamah'], penutup: 'Atas kehadiran dan doa restu Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.' },
+      natal: { judul: 'Perayaan Natal', sapaan: 'Damai Natal menyertai kita semua. Dengan sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir merayakan Natal bersama.', acara: ['Ibadah Natal', 'Ramah Tamah'], penutup: 'Selamat Natal. Kiranya damai dan kasih Kristus menyertai kita semua.', kutipan: 'Kemuliaan bagi Allah di tempat yang mahatinggi dan damai sejahtera di bumi di antara manusia yang berkenan kepada-Nya.', kutipanSumber: 'Lukas 2:14' },
+      halalbihalal: { judul: 'Halal Bihalal', sapaan: 'Dalam suasana Idul Fitri yang penuh berkah, kami mengundang Bapak/Ibu/Saudara/i untuk bersilaturahmi pada acara halal bihalal.', acara: ['Halal Bihalal', 'Ramah Tamah'], penutup: 'Taqabbalallahu minna wa minkum. Mohon maaf lahir dan batin.' },
+      bukber: { judul: 'Buka Puasa Bersama', sapaan: 'Mari mempererat silaturahmi di bulan suci. Kami mengundang Bapak/Ibu/Saudara/i untuk berbuka puasa bersama.', acara: ['Buka Puasa Bersama', 'Salat Magrib Berjamaah'], penutup: 'Semoga Ramadhan ini membawa berkah bagi kita semua. Terima kasih.' },
+      tahlilan: { judul: 'Undangan Tahlil', sapaan: 'Dengan mengharap rida Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara tahlil dan doa bersama untuk almarhum/almarhumah.', acara: ['Tahlil & Doa Bersama'], penutup: 'Atas kehadiran dan doa Bapak/Ibu/Saudara/i, kami ucapkan terima kasih. Semoga amal ibadah almarhum/almarhumah diterima di sisi-Nya.' },
+      reuni: { judul: 'Reuni Akbar', sapaan: 'Sudah lama tidak bertemu? Saatnya kumpul lagi! Kami mengundang teman-teman semua untuk hadir di acara reuni.', acara: ['Reuni & Ramah Tamah'], penutup: 'Sampai jumpa! Bawa cerita dan senyum terbaikmu.' },
+      perpisahan: { judul: 'Acara Perpisahan', sapaan: 'Setiap pertemuan pasti ada perpisahan. Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara perpisahan dan pelepasan.', acara: ['Acara Pelepasan', 'Ramah Tamah'], penutup: 'Terima kasih atas kebersamaan selama ini. Sampai jumpa di perjalanan berikutnya.' },
+      peresmian: { judul: 'Grand Opening', sapaan: 'Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara peresmian dan pembukaan perdana kami.', acara: ['Peresmian', 'Ramah Tamah'], penutup: 'Kehadiran Bapak/Ibu/Saudara/i merupakan kehormatan bagi kami. Terima kasih.' },
+      seminar: { judul: 'Undangan Resmi', sapaan: 'Dengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri rapat/seminar yang akan kami selenggarakan.', acara: ['Registrasi', 'Acara Utama'], penutup: 'Atas perhatian dan kehadiran Bapak/Ibu/Saudara/i, kami ucapkan terima kasih.' }
+    },
+    agama: {
+      islami: { buka: 'Assalamu’alaikum Warahmatullahi Wabarakatuh', tutup: 'Wassalamu’alaikum Warahmatullahi Wabarakatuh', ganti: { 'Tuhan Yang Maha Esa': 'Allah SWT' }, kutipan: { pernikahan: ['Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu pasangan dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.', 'QS. Ar-Rum: 21'] } },
+      kristiani: { buka: 'Salam damai sejahtera dalam kasih Tuhan Yesus Kristus.', tutup: 'Tuhan memberkati.', ganti: { 'Tuhan Yang Maha Esa': 'Tuhan' }, kutipan: { pernikahan: ['Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.', 'Matius 19:6'], pemberkatan: ['Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.', 'Matius 19:6'] } },
+      hindu: { buka: 'Om Swastyastu', tutup: 'Om Shanti Shanti Shanti Om', ganti: { 'Tuhan Yang Maha Esa': 'Ida Sang Hyang Widhi Wasa' } },
+      buddha: { buka: 'Namo Buddhaya', tutup: 'Semoga semua makhluk hidup berbahagia.' }
+    },
+    tema: {
+      islami: { agama: 'islami' },
+      nusantara: { kutipan: { pernikahan: ['Witing tresno jalaran soko kulino.', 'Pepatah Jawa — cinta tumbuh karena terbiasa bersama'] } },
+      anak: { penutupTambah: 'Jangan lupa bawa senyum terbaikmu! 🎈' },
+      sport: { penutupTambah: 'Salam olahraga! 🏆' }
+    },
+    kado: {
+      ultah: { judul: 'Selamat ulang tahun!', pesan: 'Semoga panjang umur, sehat selalu, dan semua mimpimu satu per satu jadi nyata. Ini kado kecil dariku, semoga bikin kamu senyum hari ini.' },
+      anniversary: { judul: 'Happy anniversary, sayang', pesan: 'Terima kasih sudah memilih berjalan bersamaku. Setiap hari bersamamu adalah hadiah. Semoga kita terus tumbuh, saling menjaga, dan saling menguatkan.' },
+      wisuda: { judul: 'Selamat wisuda!', pesan: 'Kerja keras, begadang, dan revisi itu akhirnya terbayar. Semoga langkah berikutnya makin cemerlang.' },
+      lebaran: { judul: 'Selamat Hari Raya', pesan: 'Mohon maaf lahir dan batin. Semoga kita dipertemukan kembali dengan Ramadhan berikutnya. Ini sedikit angpao untukmu.' },
+      juara: { judul: 'Selamat, Juara!', pesan: 'Latihan dan perjuanganmu terbayar lunas. Bangga sekali melihat prestasimu. Terus semangat dan tetap rendah hati!' },
+      umum: { judul: 'Ada kado untukmu!', pesan: 'Sebuah kado kecil sebagai tanda sayang dan terima kasih. Semoga harimu menyenangkan!' }
+    },
+    kalender: {
+      ultah: { judul: 'Menuju Hari Spesialmu', sub: 'Satu amplop setiap hari sampai hari ulang tahunmu tiba.', hadiah: [['Sarapan favorit diantar', 'pengalaman'], ['Voucher belanja', 'kupon'], ['Surat cinta', 'pesan'], ['Nonton film pilihanmu', 'pengalaman'], ['Hadiah rahasia', 'barang'], ['Kue ulang tahun', 'barang'], ['Pesta kejutan!', 'pengalaman']] },
+      anniversary: { judul: 'Ada Pesan Untukmu, Sayang', sub: 'Buka satu amplop setiap hari. Setiap amplop berisi cerita kita.', hadiah: [['Makan malam romantis', 'pengalaman'], ['Kupon pijat 30 menit', 'kupon'], ['Buket bunga', 'barang'], ['Surat cinta', 'pesan'], ['Jalan-jalan berdua', 'pengalaman'], ['Foto kenangan dicetak', 'barang'], ['Hadiah rahasia', 'barang']] },
+      ramadhan: { judul: 'Kalender Ramadhan', sub: 'Satu kejutan kecil setiap hari, menemani ibadah puasamu.', hadiah: [['Takjil favorit', 'barang'], ['Buka puasa bersama', 'pengalaman'], ['Doa untukmu', 'pesan'], ['Kurma premium', 'barang'], ['Sahur spesial', 'pengalaman'], ['Sedekah atas namamu', 'pesan'], ['Baju lebaran', 'barang']] },
+      harih: { judul: 'Hitung Mundur Hari H', sub: 'Setiap hari satu amplop, sampai hari yang kita tunggu tiba.', hadiah: [['Pesan semangat', 'pesan'], ['Kopi kesukaanmu', 'barang'], ['Kupon bebas tugas', 'kupon'], ['Playlist spesial', 'pesan'], ['Makan siang berdua', 'pengalaman'], ['Hadiah rahasia', 'barang'], ['Kejutan Hari H!', 'pengalaman']] },
+      umum: { judul: 'Kejutan Untukmu', sub: 'Buka satu per satu hadiah rahasiamu setiap hari.', hadiah: [['Hadiah pertama', 'barang'], ['Voucher spesial', 'kupon'], ['Pesan rahasia', 'pesan'], ['Jalan-jalan', 'pengalaman'], ['Camilan favorit', 'barang'], ['Kupon permintaan', 'kupon'], ['Hadiah terakhir', 'barang']] }
+    }
+  }
+};
+  const E = { D: D, lokal: {}, cssUrl: 'css/render.css?v=5', _css: null };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = (n, l) => String(n).padStart(l, '0');
+  const nl2br = s => esc(s).replace(/\n/g, '<br>');
+  E.esc = esc;
+
+  // ---------------- Kode → komponen (jumlah dari data) ----------------
+  const N = {
+    S: D.seksi.length, L: D.cover.length * D.seksi.length, P: D.palet.length, O: D.ornamen.length,
+    WK: D.wadahKado.length, WC: D.wadahKal.length, EK: D.efekKado.length, EC: D.efekKal.length,
+    AK: D.revealKado.length * D.efekKado.length, AC: D.gridKal.length * D.efekKal.length,
+    SG: D.signature.length, SV: 3
+  };
+  E.N = N;
+  E.tema = id => D.tema.find(t => t.id === id) || D.tema[0];
+  E.parse = function (kode) {
+    const k = String(kode || '').toUpperCase();
+    let m = k.match(/^UND-L(\d{2})-P(\d{2})-O(\d{2})$/);
+    if (m) {
+      const L = +m[1], P = +m[2], O = +m[3];
+      if (L < 1 || L > N.L || P < 1 || P > N.P || O < 1 || O > N.O) return null;
+      return { kode: k, lini: 'UNDANGAN', L, P, O, pal: D.palet[P - 1], cover: Math.floor((L - 1) / N.S) + 1, seksi: ((L - 1) % N.S) + 1, tema: D.ornamen[O - 1].tema, idx: ((L - 1) * N.P + (P - 1)) * N.O + O };
+    }
+    m = k.match(/^SIG-(\d{2})-V(\d)$/);
+    if (m) {
+      const S = +m[1], V = +m[2], t = D.signature[S - 1];
+      if (!t || V < 1 || V > t.varian.length) return null;
+      return { kode: k, lini: 'UNDANGAN', sig: true, S, V, sg: t, pal: t.varian[V - 1], O: t.orn, cover: t.cover, seksi: t.seksi, L: (t.cover - 1) * N.S + t.seksi, tema: t.tema, agama: t.agama || '', pembuka: t.pembuka, idx: S * 10 + V };
+    }
+    m = k.match(/^(KAD|KAL)-W(\d)-A(\d{2})-P(\d{2})$/);
+    if (m) {
+      const kado = m[1] === 'KAD', W = +m[2], A = +m[3], P = +m[4], nA = kado ? N.AK : N.AC;
+      if (W < 1 || W > (kado ? N.WK : N.WC) || A < 1 || A > nA || P < 1 || P > N.P) return null;
+      const o = { kode: k, lini: kado ? 'KADO' : 'KALENDER', W, A, P, pal: D.palet[P - 1], idx: ((W - 1) * nA + (A - 1)) * N.P + P };
+      if (kado) { o.reveal = D.revealKado[Math.floor((A - 1) / N.EK)]; o.efek = D.efekKado[(A - 1) % N.EK]; }
+      else { o.grid = D.gridKal[Math.floor((A - 1) / N.EC)]; o.efek = D.efekKal[(A - 1) % N.EC]; }
+      return o;
+    }
+    return null;
+  };
+  /** Susun kode dari komponen: {lini, L,P,O} atau {lini, W,A,P}. */
+  E.kode = function (o) {
+    if (o.sig) return 'SIG-' + pad(o.S, 2) + '-V' + o.V;
+    if (o.lini === 'UNDANGAN') return 'UND-L' + pad(o.L, 2) + '-P' + pad(o.P, 2) + '-O' + pad(o.O, 2);
+    return (o.lini === 'KADO' ? 'KAD' : 'KAL') + '-W' + o.W + '-A' + pad(o.A, 2) + '-P' + pad(o.P, 2);
+  };
+  /** Ganti satu komponen kode (mis. palet) dan kembalikan kode baru. */
+  E.ganti = function (kode, ubah) { const f = E.parse(kode); return f ? E.kode(Object.assign({}, f, ubah)) : kode; };
+  E.nama = function (kode) {
+    const f = E.parse(kode); if (!f) return kode;
+    const pal = f.pal;
+    if (f.sig) return f.sg.nama + ' · ' + pal.nama;
+    if (f.lini === 'UNDANGAN') return pal.a + ' ' + D.ornamen[f.O - 1].b + ' ' + pad(f.idx, 4);
+    return pal.a + ' ' + (f.lini === 'KADO' ? D.wadahKado : D.wadahKal)[f.W - 1].b + ' ' + pad(f.idx, 4);
+  };
+  E.info = function (kode) {
+    const f = E.parse(kode); if (!f) return null;
+    const pal = f.pal, o = { lini: f.lini, palet: pal.nama, warna: pal.tag }, ne = e => D.namaEfek[e] || e;
+    if (f.sig) { o.signature = f.sg.nama; o.pembuka = D.namaPembuka[f.pembuka]; o.layout = D.seksi[f.seksi - 1].nama + ' ' + D.cover[f.cover - 1].nama; o.gaya = D.cover[f.cover - 1].gaya; o.ornamen = D.ornamen[f.O - 1].nama; o.tema = E.tema(f.tema).nama; o.temaId = f.tema; o.deskripsi = f.sg.deskripsi; }
+    else if (f.lini === 'UNDANGAN') { o.layout = D.seksi[f.seksi - 1].nama + ' ' + D.cover[f.cover - 1].nama; o.gaya = D.cover[f.cover - 1].gaya; o.ornamen = D.ornamen[f.O - 1].nama; o.ornTag = D.ornamen[f.O - 1].tag; o.tema = E.tema(f.tema).nama; o.temaId = f.tema; }
+    else if (f.lini === 'KADO') { o.wadah = D.wadahKado[f.W - 1].nama; o.animasi = f.reveal + ' + ' + ne(f.efek); }
+    else { o.wadah = D.wadahKal[f.W - 1].nama; o.animasi = f.grid + ' + ' + ne(f.efek); }
+    return o;
+  };
+  E.fontOf = function (f) {
+    if (f.sig) return D.font[f.sg.font - 1];
+    if (f.lini === 'UNDANGAN') { const t = E.tema(f.tema); return D.font[(t.font || f.cover) - 1]; }
+    if (f.lini === 'KADO') return D.font[[0, 4, 3, 1, 3, 3, 8, 7][f.W - 1]];
+    return D.font[[0, 3, 4, 5, 2, 8, 3, 7][f.W - 1]];
+  };
+  E.palet = f => f.pal.c;
+  /** Agama naskah: kategori acara > tema Signature > tema biasa. */
+  E.agamaDari = function (kat, f) {
+    const k = D.kategori.UNDANGAN.find(x => x.id === kat);
+    if (k && k.agama) return k.agama;
+    if (f && f.agama) return f.agama;
+    const tm = f && D.naskah.tema[f.tema];
+    return (tm && tm.agama) || '';
+  };
+  const BOBOT = { 'Playfair Display': '400;700', 'Lato': '400;700', 'Cormorant Garamond': '400;600;700', 'Montserrat': '400;600;700', 'Great Vibes': '', 'Poppins': '400;600;700', 'Fredoka': '400;600;700', 'Nunito': '400;600;700', 'DM Serif Display': '', 'DM Sans': '400;600;700', 'Sacramento': '', 'Quicksand': '400;600;700', 'Plus Jakarta Sans': '400;600;700;800', 'Cinzel': '400;600;700', 'Bebas Neue': '', 'Amiri': '400;700' };
+  const _fontDimuat = {};
+  E.muatFont = function (list) {
+    const baru = list.filter(n => n && !_fontDimuat[n]);
+    if (!baru.length) return;
+    baru.forEach(n => { _fontDimuat[n] = 1; });
+    const fam = baru.map(n => 'family=' + n.replace(/ /g, '+') + (BOBOT[n] ? ':wght@' + BOBOT[n] : '')).join('&');
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + fam + '&display=swap';
+    document.head.appendChild(l);
+  };
+  E.muatSemuaFont = () => E.muatFont(D.font.reduce((a, f) => a.concat([f.judul, f.isi]), []));
+  E.img = function (id, w) {
+    if (!id) return '';
+    if (E.lokal[id]) return E.lokal[id];
+    if (/^(data:|https?:)/.test(id)) return id;
+    return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1200);
+  };
+  E.musikUrl = function (m) { if (!m) return ''; return /^https?:/.test(m) ? m : 'assets/music/' + m + '.mp3'; };
+  E.vars = function (c, font) {
+    return '--bg:' + c.bg + ';--sf:' + c.sf + ';--pr:' + c.pr + ';--ac:' + c.ac + ';--ink:' + c.ink + ';--mut:' + c.mut + ';--onpr:' + c.onpr +
+      ";--fj:'" + font.judul + "',serif;--fi:'" + font.isi + "',sans-serif";
+  };
+  const gelap = c => parseInt(c.bg.slice(1, 3), 16) < 80;
+
+  // ---------------- Ornamen SVG (currentColor) ----------------
+  const ORN = {
+    1: '<svg viewBox="0 0 120 120"><g fill="currentColor"><circle cx="18" cy="18" r="7"/><ellipse cx="34" cy="14" rx="10" ry="5" transform="rotate(-20 34 14)" opacity=".7"/><ellipse cx="14" cy="34" rx="5" ry="10" transform="rotate(-20 14 34)" opacity=".7"/><circle cx="44" cy="30" r="4" opacity=".5"/><circle cx="30" cy="44" r="4" opacity=".5"/><ellipse cx="58" cy="10" rx="9" ry="3.5" opacity=".45"/><ellipse cx="10" cy="58" rx="3.5" ry="9" opacity=".45"/><circle cx="18" cy="18" r="3" fill="var(--sf)"/></g><path d="M2 2 Q60 10 100 4 M2 2 Q10 60 4 100" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".6"/></svg>',
+    2: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h70M4 4v70M12 12h46M12 12v46"/><path d="M4 4 L40 40" opacity=".5"/><path d="M20 4a16 16 0 0 1-16 16M36 4a32 32 0 0 1-32 32M52 4a48 48 0 0 1-48 48" opacity=".7"/><rect x="34" y="34" width="10" height="10" transform="rotate(45 39 39)" fill="currentColor"/></svg>',
+    3: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 20c12-10 22 10 34 0s22 10 34 0 22 10 34 0" opacity=".9"/><path d="M2 34c12-10 22 10 34 0s22 10 34 0" opacity=".6"/><path d="M2 48c12-10 22 10 34 0" opacity=".4"/><circle cx="96" cy="44" r="3" fill="currentColor"/><circle cx="72" cy="58" r="2" fill="currentColor" opacity=".6"/></svg>',
+    4: '<svg viewBox="0 0 120 120" fill="currentColor"><path d="M24 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M62 18l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" opacity=".7"/><path d="M14 56l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" opacity=".7"/><circle cx="48" cy="44" r="2.5" opacity=".6"/><circle cx="88" cy="10" r="2" opacity=".5"/><circle cx="8" cy="92" r="2" opacity=".5"/></svg>',
+    5: '<svg viewBox="0 0 120 120" fill="currentColor"><path d="M4 4 C30 20 50 40 70 80" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M18 12c10-8 22-6 24 4-10 6-20 4-24-4z" opacity=".85"/><path d="M30 28c-10-4-16 4-12 12 8 2 14-4 12-12z" opacity=".7"/><path d="M40 36c10-8 22-4 22 6-10 6-20 2-22-6z" opacity=".85"/><path d="M50 56c-10-4-16 4-12 12 8 2 14-4 12-12z" opacity=".6"/><path d="M58 64c10-6 20-2 20 8-10 4-18 0-20-8z" opacity=".5"/></svg>',
+    6: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 6h90M6 6v90"/><path d="M14 14h60M14 14v60" opacity=".55"/><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" fill="currentColor"/></svg>'
+  };
+  // ---- Ornamen tema baru (gambar orisinal, warna mengikuti palet) ----
+  const f1 = n => Math.round(n * 10) / 10;
+  const qpt = (a, c, b, t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+  function bulu(a, c, b, n, pj) { // malai pampas: batang lengkung + serat
+    let d = 'M' + a + 'Q' + c + ' ' + b;
+    for (let i = 3; i <= n; i++) {
+      const t = i / n, p = qpt(a, c, b, t), q = qpt(a, c, b, Math.min(1, t + .02)), ang = Math.atan2(q[1] - p[1], q[0] - p[0]), l = pj * (0.5 + t * .7);
+      [-1, 1].forEach(sg => { const g = ang + sg * .7; d += 'M' + f1(p[0]) + ' ' + f1(p[1]) + 'l' + f1(Math.cos(g) * l) + ' ' + f1(Math.sin(g) * l); });
+    }
+    return d;
+  }
+  function zigzag(x0, y0, n, w, h, hor) { // pucuk rebung songket
+    let d = '';
+    for (let i = 0; i < n; i++) d += hor ? 'M' + (x0 + i * w) + ' ' + y0 + 'l' + w / 2 + ' ' + h + 'l' + w / 2 + ' ' + (-h) + 'z' : 'M' + x0 + ' ' + (y0 + i * w) + 'l' + h + ' ' + w / 2 + 'l' + (-h) + ' ' + w / 2 + 'z';
+    return d;
+  }
+  function bendera() { // tali bendera pesta
+    const a = [2, 6], c = [56, 26], b = [118, 4];
+    let d = '';
+    for (let i = 0; i < 6; i++) { const t = .08 + i * .155, p = qpt(a, c, b, t), q = qpt(a, c, b, t + .1); d += '<path d="M' + f1(p[0]) + ' ' + f1(p[1]) + 'L' + f1(q[0]) + ' ' + f1(q[1]) + 'L' + f1((p[0] + q[0]) / 2 + 1) + ' ' + f1((p[1] + q[1]) / 2 + 13) + 'z" fill="' + (i % 2 ? 'var(--pr)' : 'currentColor') + '" opacity="' + (i % 3 === 2 ? .6 : .9) + '"/>'; }
+    return '<path d="M2 6Q56 26 118 4" fill="none" stroke="currentColor" stroke-width="1.2"/>' + d;
+  }
+  function laurel(x, y, n, arah) { // ranting daun salam di sepanjang tepi
+    let d = '';
+    for (let i = 0; i < n; i++) { const yy = y + i * 9, r = arah * (30 + i * 4); d += '<ellipse cx="' + (x + (i % 2 ? 5 : -5)) + '" cy="' + yy + '" rx="3.2" ry="7" transform="rotate(' + (i % 2 ? r : -r) + ' ' + (x + (i % 2 ? 5 : -5)) + ' ' + yy + ')"/>'; }
+    return '<path d="M' + x + ' ' + (y - 6) + 'V' + (y + n * 9) + '" stroke="currentColor" stroke-width="1.2" fill="none"/><g fill="currentColor" opacity=".85">' + d + '</g>';
+  }
+  const kawung = (x, y, sk, op) => '<g transform="translate(' + x + ' ' + y + ') rotate(45) scale(' + sk + ')" opacity="' + op + '"><ellipse cy="-10" rx="6.5" ry="9.5"/><ellipse cy="10" rx="6.5" ry="9.5"/><ellipse cx="-10" rx="9.5" ry="6.5"/><ellipse cx="10" rx="9.5" ry="6.5"/><circle r="2.6" fill="var(--sf)"/><path d="M0-15v5M0 10v5M-15 0h5M10 0h5" stroke="var(--sf)" stroke-width="1.4"/></g>';
+  const awan = 'M4 40c0-8 7-13 14-11c2-9 13-13 20-6c6-5 17-1 17 8c7 1 9 9 4 13H8c-3 0-4-2-4-4z';
+  const kamboja = (x, y, sk) => '<g transform="translate(' + x + ' ' + y + ') scale(' + sk + ')">' + [0, 72, 144, 216, 288].map(r => '<path d="M0 0C7-3 15-15 5-23C-3-20-5-7 0 0z" transform="rotate(' + r + ')"/>').join('') + '<circle r="3.4" fill="var(--pr)"/></g>';
+  Object.assign(ORN, {
+    7: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 4h100M4 4v100" stroke-width="1.8"/><path d="M11 11h64M11 11v64" opacity=".5"/><g transform="translate(32 32)"><rect x="-15" y="-15" width="30" height="30" fill="currentColor" fill-opacity=".16"/><rect x="-15" y="-15" width="30" height="30" transform="rotate(45)" fill="currentColor" fill-opacity=".16"/><circle r="10.5"/><circle r="5.5" fill="currentColor"/><path d="M0-21V-10M0 10v11M-21 0h11M10 0h11" opacity=".7"/></g><g fill="currentColor" stroke="none"><path d="M76 11l4 4-4 4-4-4zM11 76l4 4-4 4-4-4z"/><path d="M92 11l2.5 2.5-2.5 2.5-2.5-2.5zM11 92l2.5 2.5-2.5 2.5-2.5-2.5z" opacity=".6"/></g><path d="M56 18a8 8 0 0 1 8 8M18 56a8 8 0 0 0 8 8" opacity=".6"/></svg>',
+    8: '<svg viewBox="0 0 120 120" fill="currentColor"><path d="M0 3h116" stroke="currentColor" stroke-width="1.5" fill="none" opacity=".6"/><path d="M28 3v15M58 3v26" stroke="currentColor" stroke-width="1.2"/><path d="M28 17l-9 9h18z"/><rect x="19" y="26" width="18" height="25" rx="3" fill-opacity=".22" stroke="currentColor" stroke-width="1.6"/><path d="M28 30c-4.5 4.5-4.5 13 0 18c4.5-5 4.5-13.5 0-18z" fill="var(--pr)" opacity=".75"/><path d="M19 51h18l-9 9z"/><path d="M28 60v6" stroke="currentColor" stroke-width="1.2"/><g opacity=".75"><path d="M58 28l-6 6h12z"/><rect x="52" y="34" width="12" height="16" rx="2" fill-opacity=".2" stroke="currentColor" stroke-width="1.2"/><path d="M52 50h12l-6 6z"/></g><path d="M36 70a18 18 0 1 0 0 34a14 14 0 1 1 0-34z" opacity=".8"/><path d="M84 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" opacity=".7"/><path d="M52 82l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" opacity=".6"/></svg>',
+    9: '<svg viewBox="0 0 120 120" fill="currentColor"><path d="M4 4h100M4 4v100M10 10h50M10 10v50" stroke="currentColor" stroke-width="1.3" fill="none" opacity=".7"/>' + kawung(30, 30, 1, .95) + kawung(68, 22, .62, .65) + kawung(22, 68, .62, .65) + kawung(92, 14, .4, .4) + kawung(14, 92, .4, .4) + '</svg>',
+    10: '<svg viewBox="0 0 120 120" fill="currentColor"><g transform="translate(-2 -6) scale(1.9)" opacity=".2"><path d="' + awan + '"/></g><g transform="translate(4 2) scale(1.45)" opacity=".45"><path d="' + awan + '"/></g><g transform="translate(9 9)"><path d="' + awan + '"/><path d="M10 38c2-5 7-7 12-5M30 24c4-4 10-3 13 1" stroke="var(--sf)" stroke-width="1.6" fill="none"/></g><g transform="translate(62 2) scale(.7)" opacity=".55"><path d="' + awan + '"/></g><g transform="translate(2 70) scale(.62)" opacity=".5"><path d="' + awan + '"/></g></svg>',
+    11: '<svg viewBox="0 0 120 120" fill="currentColor"><g opacity=".45"><ellipse cx="46" cy="16" rx="22" ry="6" transform="rotate(18 46 16)"/><ellipse cx="16" cy="46" rx="6" ry="22" transform="rotate(-18 16 46)"/></g><path d="M8 8C30 22 44 40 52 66" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".6"/>' + kamboja(26, 26, 1) + '<g opacity=".7">' + kamboja(70, 12, .55) + kamboja(12, 70, .55) + '</g></svg>',
+    12: '<svg viewBox="0 0 120 120" fill="currentColor"><path d="M2 2h116M2 2v116M2 22h116M22 2v116" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".55"/><path d="' + zigzag(44, 4, 9, 8, 14, true) + zigzag(4, 44, 9, 8, 14, false) + '" opacity=".75"/><g transform="translate(24 24) rotate(45)"><rect x="-14" y="-14" width="28" height="28" fill-opacity=".22"/><rect x="-9" y="-9" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="-4" y="-4" width="8" height="8" fill="var(--pr)" opacity=".8"/></g><path d="M44 34l4 4-4 4-4-4zM34 44l4 4-4 4-4-4z" opacity=".7"/></svg>',
+    13: '<svg viewBox="0 0 120 120" fill="currentColor"><circle cx="24" cy="24" r="17" opacity=".2"/><circle cx="33" cy="17" r="12" opacity=".28"/><circle cx="17" cy="33" r="12" opacity=".28"/><circle cx="26" cy="26" r="8" opacity=".5"/><path d="M26 26c3-3 7-2 7 2s-5 6-8 3-2-8 3-10 11 2 10 8" stroke="var(--pr)" stroke-width="1.4" fill="none" opacity=".6"/><circle cx="60" cy="12" r="8" opacity=".22"/><circle cx="61" cy="13" r="4" opacity=".45"/><circle cx="12" cy="60" r="8" opacity=".22"/><circle cx="13" cy="61" r="4" opacity=".45"/><g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".6"><path d="M38 32c10 4 18 12 22 24"/><path d="M32 38c4 10 12 18 24 22"/></g><g opacity=".4"><path d="M47 39c6-1 9 3 8 8-6 0-9-3-8-8z"/><path d="M39 47c-1 6 3 9 8 8 0-6-3-9-8-8z"/><path d="M56 50c5 0 7 3 6 7-5 0-7-3-6-7z"/></g><circle cx="88" cy="8" r="3" opacity=".3"/><circle cx="8" cy="88" r="3" opacity=".3"/></svg>',
+    14: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round"><g stroke-width="1.1" opacity=".85"><path d="' + bulu([6, 6], [40, 12], [74, 40], 16, 7) + '"/><path d="' + bulu([6, 6], [12, 40], [40, 74], 16, 7) + '"/></g><g stroke-width="1" opacity=".55"><path d="' + bulu([6, 6], [30, 30], [56, 56], 12, 6) + '"/></g><g stroke-width="3" opacity=".5"><path d="M80 14a14 14 0 0 1 28 0"/><path d="M86 14a8 8 0 0 1 16 0" stroke="var(--pr)"/></g><circle cx="16" cy="96" r="2.4" fill="currentColor" stroke="none" opacity=".5"/><circle cx="26" cy="104" r="1.6" fill="currentColor" stroke="none" opacity=".4"/></svg>',
+    15: '<svg viewBox="0 0 120 120">' + bendera() + '<path d="M18 58q4 18-2 30M38 50q-4 16 4 30" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/><ellipse cx="18" cy="46" rx="10" ry="13" fill="currentColor"/><path d="M15 59h6l-3 4z" fill="currentColor"/><ellipse cx="38" cy="38" rx="9" ry="12" fill="var(--pr)" opacity=".85"/><path d="M35 50h6l-3 4z" fill="var(--pr)"/><ellipse cx="14.5" cy="41" rx="2.5" ry="4" fill="#fff" opacity=".5"/><ellipse cx="35" cy="33" rx="2.2" ry="3.6" fill="#fff" opacity=".5"/><g fill="currentColor" opacity=".7"><circle cx="64" cy="40" r="2"/><rect x="54" y="56" width="4" height="4" transform="rotate(30 56 58)"/><circle cx="8" cy="100" r="1.8"/></g></svg>',
+    16: '<svg viewBox="0 0 120 120" fill="none" stroke-linecap="round"><path d="M12 56a30 30 0 0 1 60 0" stroke="currentColor" stroke-width="6"/><path d="M19 56a23 23 0 0 1 46 0" stroke="var(--pr)" stroke-width="5" opacity=".75"/><path d="M26 56a16 16 0 0 1 32 0" stroke="currentColor" stroke-width="4" opacity=".45"/><g fill="var(--sf)" stroke="currentColor" stroke-width="1.6"><path d="M2 62a7 7 0 0 1 9-8a9 9 0 0 1 16 2a6 6 0 0 1 2 11H6a5 5 0 0 1-4-5z"/><path d="M58 62a6 6 0 0 1 8-7a8 8 0 0 1 14 2a5 5 0 0 1 1 10H62a4 4 0 0 1-4-5z"/></g><g fill="currentColor" stroke="none" opacity=".8"><path d="M92 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M14 92l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" opacity=".7"/><circle cx="84" cy="34" r="2"/></g></svg>',
+    17: '<svg viewBox="0 0 120 120"><path d="M0 0h40a40 40 0 0 1-40 40z" fill="currentColor" opacity=".9"/><circle cx="58" cy="12" r="9" fill="var(--pr)" opacity=".8"/><path d="M12 52h22v22H12z" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor" opacity=".55"><circle cx="80" cy="8" r="2.2"/><circle cx="90" cy="8" r="2.2"/><circle cx="100" cy="8" r="2.2"/><circle cx="8" cy="86" r="2.2"/><circle cx="8" cy="96" r="2.2"/><circle cx="8" cy="106" r="2.2"/></g><path d="M44 44l18 18" stroke="currentColor" stroke-width="2" opacity=".6"/><path d="M50 30a20 20 0 0 1 20 20" fill="none" stroke="var(--pr)" stroke-width="2" opacity=".5"/></svg>',
+    18: '<svg viewBox="0 0 120 120"><path d="M6 30C6 12 26 2 42 10s22 2 28 14-4 26-20 28-22 8-32 2S6 48 6 30z" fill="currentColor" opacity=".3"/><path d="M14 30c0-10 10-16 20-12s14 2 16 10-4 14-14 14-22-2-22-12z" fill="var(--pr)" opacity=".18"/><path d="M4 70C30 66 58 48 70 6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".7"/><path d="M4 82C40 76 74 52 86 4" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/><circle cx="80" cy="30" r="3" fill="currentColor" opacity=".6"/><circle cx="30" cy="80" r="3" fill="var(--pr)" opacity=".5"/></svg>',
+    19: '<svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><path d="M4 4h108M4 4v108" stroke-width="2.2"/><path d="M4 22a18 18 0 0 0 18-18" stroke-width="1.8"/><path d="M4 4l-0 0M6 2v30" stroke-width="1.6"/><path d="M6 2l16 7-16 7z" fill="var(--pr)" stroke="none" opacity=".85"/><g transform="translate(46 46)"><circle r="15" fill="var(--sf)" stroke-width="2"/><path d="M0-6l5.7 4.1-2.2 6.8h-7l-2.2-6.8z" fill="currentColor" stroke="none"/><path d="M0-6V-15M5.7-1.9l8.6-2.8M3.5 4.9l5.3 7.3M-3.5 4.9l-5.3 7.3M-5.7-1.9l-8.6-2.8" stroke-width="1.4"/></g><path d="M30 80l50-50" stroke-width="1.2" stroke-dasharray="4 5" opacity=".5"/></svg>',
+    20: '<svg viewBox="0 0 120 120" fill="currentColor"><g transform="translate(14 10)"><path d="M10 6h24v9c0 11-5 17-12 19c-7-2-12-8-12-19z"/><path d="M10 9H4c0 8 3 12 7 13M34 9h6c0 8-3 12-7 13" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="19" y="33" width="6" height="8"/><rect x="12" y="41" width="20" height="6" rx="1.5" fill="var(--pr)"/><path d="M22 12l1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z" fill="var(--sf)"/></g><g transform="translate(72 6)" opacity=".85"><path d="M0 0l8 14h6L6 0zM20 0l-8 14H6l8-14z" fill="var(--pr)"/><circle cx="10" cy="22" r="9"/><circle cx="10" cy="22" r="5" fill="var(--sf)" opacity=".6"/></g>' + laurel(8, 70, 5, 1) + '<path d="M60 70l1.6 3.4 3.6.4-2.7 2.5.7 3.6-3.2-1.8-3.2 1.8.7-3.6-2.7-2.5 3.6-.4z" opacity=".6"/></svg>'
+  });
+  const orn = (O, cls) => '<i class="orn ' + (cls || '') + '" aria-hidden="true">' + ORN[O] + '</i>';
+  const sudut = O => orn(O, 'tl') + orn(O, 'tr') + orn(O, 'bl') + orn(O, 'br');
+  const pemisah = O => '<div class="pemisah" aria-hidden="true"><i class="orn mini">' + ORN[O] + '</i><span></span><i class="orn mini fl">' + ORN[O] + '</i></div>';
+
+  // ---------------- Naskah otomatis (sama dengan backend) ----------------
+  /** Teks undangan otomatis sesuai kategori acara & tema. */
+  E.naskahUnd = function (kat, tema, agama) {
+    const NU = D.naskah.undangan[kat] || D.naskah.undangan.umum, TM = D.naskah.tema[tema] || {};
+    const ag = agama === undefined ? E.agamaDari(kat, { tema: tema }) : agama, AG = D.naskah.agama[ag] || {};
+    let sapaan = NU.sapaan, penutup = NU.penutup;
+    if (AG.ganti) Object.keys(AG.ganti).forEach(k => { sapaan = sapaan.split(k).join(AG.ganti[k]); });
+    if (AG.buka && sapaan.indexOf(AG.buka) < 0) sapaan = AG.buka + '\n\n' + sapaan;
+    if (TM.penutupTambah) penutup += ' ' + TM.penutupTambah;
+    if (AG.tutup && penutup.indexOf(AG.tutup) < 0) penutup += '\n\n' + AG.tutup;
+    const kq = (AG.kutipan && AG.kutipan[kat]) || (TM.kutipan && TM.kutipan[kat]) || (NU.kutipan ? [NU.kutipan, NU.kutipanSumber || ''] : null);
+    return { judul: NU.judul, sapaan, penutup, acara: NU.acara, kutipan: kq ? kq[0] : '', kutipanSumber: kq ? kq[1] : '' };
+  };
+  E.naskahKado = kat => D.naskah.kado[kat] || D.naskah.kado.umum;
+  E.naskahKal = kat => D.naskah.kalender[kat] || D.naskah.kalender.umum;
+  E.hashtag = (tokoh, kat) => { const n = (tokoh || []).map(t => (t.panggilan || String(t.nama || '').split(' ')[0] || '').replace(/[^A-Za-z0-9]/g, '')).filter(Boolean); return n.length ? '#' + n.join('') + ({ pernikahan: 'Menikah', khitanan: 'Khitanan', aqiqah: 'Aqiqah', ultah: 'Birthday', wisuda: 'Graduation' }[kat] || '') : ''; };
+
+  // ---------------- Data contoh ----------------
+  const NAMA_CONTOH = { pernikahan: [['Rani Lestari', 'Rani', 'Putri dari Bpk. Ahmad & Ibu Sari'], ['Dimas Pratama', 'Dimas', 'Putra dari Bpk. Budi & Ibu Wati']], khitanan: [['Muhammad Rafi', 'Rafi', 'Putra dari Bpk. Hasan & Ibu Nur']], aqiqah: [['Aisyah Putri', 'Aisyah', 'Putri dari Bpk. Arif & Ibu Dewi']], ultah: [['Kirana Ayu', 'Kirana', 'Ulang tahun ke-7']], syukuran: [['Keluarga Bpk. Hendra', 'Kel. Hendra', 'Syukuran rumah baru']], wisuda: [['Nadia Putri, S.Kom.', 'Nadia', 'Universitas Nusantara']], olahraga: [['Turnamen Futsal Pelajar 2027', 'Futsal Cup', 'Panitia Penyelenggara']], umum: [['Keluarga Besar Wijaya', 'Wijaya', '']],
+    pemberkatan: [['Maria Angelina', 'Angel', 'Putri dari Bpk. Yohanes & Ibu Lusi'], ['Stefanus Adi', 'Stefan', 'Putra dari Bpk. Petrus & Ibu Rina']], pertunangan: [['Salsa Amelia', 'Salsa', 'Putri dari Bpk. Rudi & Ibu Tini'], ['Fajar Nugroho', 'Fajar', 'Putra dari Bpk. Agus & Ibu Yati']],
+    tujuhbulanan: [['Dimas & Rani', 'Dimas & Rani', 'Menanti buah hati pertama']], tigabulanan: [['I Putu Arya', 'Arya', 'Putra dari I Made Suta & Ni Luh Sari']], tedaksiten: [['Raka Aditya', 'Raka', 'Putra dari Bpk. Bayu & Ibu Laras']],
+    baptisan: [['Gabriel Kenzo', 'Kenzo', 'Putra dari Bpk. Markus & Ibu Grace']], komuni: [['Clara Valencia', 'Clara', 'Putri dari Bpk. Antonius & Ibu Theresia']], mepandes: [['Ni Kadek Ayu Lestari', 'Ayu', 'Putri dari I Wayan Darma & Ni Made Sri']],
+    melaspas: [['Keluarga I Ketut Wirawan', 'Kel. Wirawan', 'Rumah baru di Denpasar']], natal: [['Jemaat GKI Harapan', 'GKI Harapan', 'Panitia Natal 2026']], halalbihalal: [['Keluarga Besar Bani Salim', 'Bani Salim', 'Idul Fitri 1448 H']],
+    bukber: [['Alumni SMA Nusantara 2015', 'Alumni 2015', 'Panitia Bukber']], tahlilan: [['Alm. H. Abdul Rahman', 'Alm. H. Abdul Rahman', 'Wafat 2 Januari 2027']], reuni: [['Alumni SMA Nusantara 2010', 'Reuni 2010', 'Panitia Reuni']],
+    perpisahan: [['Kelas XII SMA Nusantara', 'Angkatan 2027', 'Panitia Pelepasan']], peresmian: [['Kopi Senja Nusantara', 'Kopi Senja', 'Cabang Kemang']], seminar: [['Seminar Nasional Pendidikan', 'Semnas 2027', 'Panitia Penyelenggara']] };
+  E.contoh = function (lini, kategori, tema, agama) {
+    const tgl = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10);
+    if (lini === 'UNDANGAN') {
+      const kat = (D.kategori.UNDANGAN.find(k => k.id === kategori) || D.kategori.UNDANGAN[0]);
+      const nama = NAMA_CONTOH[kat.id] || NAMA_CONTOH[kat.tokoh.length === 2 ? 'pernikahan' : 'umum'], nk = E.naskahUnd(kat.id, tema, agama);
+      const tokoh = kat.tokoh.map((p, i) => ({ peran: p, nama: (nama[i] || [])[0] || p, panggilan: (nama[i] || [])[1] || '', ortu: (nama[i] || [])[2] || '', foto: '', ig: '' }));
+      return {
+        judul: nk.judul, sapaan: nk.sapaan, tokoh,
+        acara: nk.acara.map((n, i) => ({ nama: n, tanggal: tgl, mulai: i ? '11:00' : '09:00', selesai: i ? 'Selesai' : '11:00', zona: 'WIB', tempat: kat.id === 'olahraga' ? 'GOR Pemuda' : 'Gedung Serbaguna Melati', alamat: 'Jl. Melati No. 10, Jakarta', peta: i ? '' : 'https://maps.google.com' })),
+        kutipan: nk.kutipan, kutipanSumber: nk.kutipanSumber,
+        cerita: kat.id === 'pernikahan' || kat.id === 'pemberkatan' ? [{ judul: 'Pertama bertemu', tanggal: '2021', isi: 'Kami bertemu di sebuah acara kampus.' }, { judul: 'Lamaran', tanggal: '2026', isi: 'Dengan restu keluarga, kami melangkah bersama.' }] : [],
+        galeri: [], sampul: '', hadiah: kat.id === 'olahraga' ? [] : [{ bank: 'BCA', norek: '1234567890', an: tokoh[0].nama }], alamatKado: '',
+        musik: '', penutup: nk.penutup, tampilRsvp: true, tampilUcapan: true, tampilHitung: true, hashtag: E.hashtag(tokoh, kat.id), livestream: ''
+      };
+    }
+    if (lini === 'KADO') { const nk = E.naskahKado(kategori); return { pengirim: 'Dimas', penerima: 'Rani', judul: nk.judul, pesan: nk.pesan, foto: [], video: '', voice: '', musik: '', voucher: { kode: 'KOPI-7H2Q', ket: 'Voucher kopi favoritmu' }, tautan: { label: '', url: '' }, jadwal: '', kunci: { tanya: '', ada: false }, tampilBalas: true }; }
+    const nk = E.naskahKal(kategori);
+    return { pengirim: 'Dimas', penerima: 'Rani', judul: nk.judul, sub: nk.sub, loading: 'Menyiapkan kejutan…', foto: '', jumlah: 7, mode: 'harian', mulai: new Date().toISOString().slice(0, 10), hariH: '', musik: '', penutup: '', kategori: kategori };
+  };
+  E.contohKalender = function (n, kategori) {
+    const h = E.naskahKal(kategori).hadiah;
+    return Array.from({ length: n || 7 }, (_, i) => ({ no: i + 1, judul: h[i % h.length][0], kategori: h[i % h.length][1], deskripsi: 'Hadiah spesial hari ke-' + (i + 1), pesan: 'Semoga harimu menyenangkan 💙', media: '', kode: 'V-' + (i + 1) }));
+  };
+
+  // ---------------- Thumbnail katalog (ringan, tanpa shadow) ----------------
+  /** Ringkas data milik pembeli/klien untuk thumbnail personal: {judul, nama, tgl} atau {untuk}. */
+  E.pers = function (lini, d, kat) {
+    if (!d) return null;
+    if (lini === 'UNDANGAN') {
+      const tk = (d.tokoh || []).filter(t => t && (t.nama || t.panggilan));
+      const nama = tk.map(t => t.panggilan || String(t.nama).split(' ')[0]).join(' & ');
+      if (!nama) return null;
+      const a0 = (d.acara || []).find(a => a && a.tanggal) || {};
+      return { judul: d.judul || (kat ? E.naskahUnd(kat).judul : ''), nama, tgl: a0.tanggal ? tglPendek(a0.tanggal) : '' };
+    }
+    return d.penerima ? { untuk: String(d.penerima) } : null;
+  };
+  /** Thumbnail template. pers (opsional) = data pembeli agar desain tampil dengan nama & tanggalnya sendiri. */
+  E.thumb = function (kode, pers) {
+    const f = E.parse(kode); if (!f) return '';
+    const c = E.palet(f), font = E.fontOf(f), st = E.vars(c, font), P = pers || {};
+    const tNama = P.nama ? esc(P.nama) : 'Rani &amp; Dimas', tTgl = P.nama ? esc(P.tgl || '') : '14 · 02 · 2027', tJudul = P.nama ? esc(P.judul || 'Undangan') : 'The Wedding of';
+    const tInisial = P.nama ? esc(inisial(P.nama.replace(/&/g, ' '))) : 'R&amp;D';
+    if (f.sig) {
+      return '<div class="th th-und th-sig th-sg' + f.S + ' th-c' + f.cover + ' th-tm-' + f.tema + (gelap(c) ? ' th-gelap' : '') + '" style="' + st + '"><i class="th-sg-latar th-pb-' + f.pembuka + '"></i>' + orn(f.O, 'tl') + orn(f.O, 'br') +
+        '<span class="th-pita">✦ Signature</span><div class="th-isi"><svg class="th-lambang" viewBox="0 0 80 44">' + LAMBANG[{ mekar: 'bunga', daun: 'bunga', lentera: 'kubah', balon: 'balon', rasi: 'bintang', salju: 'bintang', neon: 'bintang', film: 'bintang' }[f.pembuka] || 'mahkota'] + '</svg><small>' + esc(f.sg.nama) + '</small><b>' + tNama + '</b><em>' + tTgl + '</em></div></div>';
+    }
+    if (f.lini === 'UNDANGAN') {
+      const cv = f.cover, foto = cv === 6 ? '' : '<div class="th-foto th-cv' + cv + '"><span>' + tInisial + '</span></div>';
+      return '<div class="th th-und th-c' + cv + ' th-s' + f.seksi + ' th-tm-' + f.tema + ' th-o' + f.O + '" style="' + st + '">' + orn(f.O, 'tl') + orn(f.O, 'br') +
+        '<div class="th-isi">' + foto + '<small>' + tJudul + '</small><b>' + tNama + '</b><em>' + tTgl + '</em></div></div>';
+    }
+    if (f.lini === 'KADO') {
+      return '<div class="th th-kad th-w' + f.W + '" style="' + st + '"><div class="th-isi"><small>' + (P.untuk ? 'Untuk ' + esc(P.untuk) : 'Kado untukmu') + '</small>' + mini('kado', f.W) + '<b>' + esc(D.wadahKado[f.W - 1].nama) + '</b></div></div>';
+    }
+    return '<div class="th th-kal th-w' + f.W + ' th-g' + f.grid + '" style="' + st + '"><div class="th-isi"><small>' + (P.untuk ? 'Untuk ' + esc(P.untuk) : 'Kalender Kejutan') + '</small><div class="th-grid">' +
+      Array.from({ length: 9 }, (_, i) => '<span class="mk mk' + f.W + '">' + (i + 1) + '</span>').join('') + '</div></div></div>';
+  };
+  function mini(jenis, W) {
+    if (W === 1) return '<div class="mw mw-amplop"><i></i></div>';
+    if (W === 2) return '<div class="mw mw-angpao"><i></i></div>';
+    if (W === 3) return '<div class="mw mw-kotak"><i></i></div>';
+    if (W === 4) return '<div class="mw mw-gosok"><i></i></div>';
+    if (W === 6) return '<div class="mw mw-balon"><i></i><i></i><i></i></div>';
+    if (W === 7) return '<div class="mw mw-lentera"><i></i></div>';
+    if (W === 8) return '<div class="mw mw-medali"><i></i></div>';
+    return '<div class="mw mw-misteri"><i></i><i></i><i></i></div>';
+  }
+
+  // ---------------- CSS render (dimuat sekali, disuntik ke shadow) ----------------
+  E.css = function () {
+    if (!E._css) E._css = fetch(E.cssUrl).then(r => r.text()).catch(() => '');
+    return E._css;
+  };
+
+  // ---------------- Efek partikel ----------------
+  function efek(canvas, jenis, c, durasi) {
+    if (!canvas || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d'), dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = canvas.width = canvas.clientWidth * dpr, H = canvas.height = canvas.clientHeight * dpr;
+    const warna = [c.pr, c.ac, '#F5C542', '#FFFFFF', c.ac];
+    const jatuh = jenis === 'salju' || jenis === 'kelopak';
+    const n = jatuh ? 70 : jenis === 'kembangapi' ? 160 : 110, ps = [];
+    for (let i = 0; i < n; i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .3, y: H * .45, vx: (Math.random() - .5) * 14 * dpr, vy: (-Math.random() * 14 - 4) * dpr, r: (Math.random() * 6 + 4) * dpr, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, col: warna[i % warna.length], tunda: 0 });
+    if (jatuh) ps.forEach(p => { p.x = Math.random() * W; p.y = -Math.random() * H * .5; p.vx = (Math.random() - .5) * 1.5 * dpr; p.vy = (Math.random() * 2 + 1.5) * dpr; p.col = jenis === 'salju' ? '#FFFFFF' : [c.ac, '#F9C6D3', '#FFFFFF'][Math.floor(Math.random() * 3)]; p.ayun = Math.random() * 6; });
+    if (jenis === 'kembangapi') {
+      const ledak = [[.3, .28], [.7, .22], [.5, .4], [.22, .5], [.78, .46]];
+      ps.forEach((p, i) => { const b = ledak[i % ledak.length], a = Math.random() * Math.PI * 2, v = (Math.random() * 4 + 2) * dpr; p.x = b[0] * W; p.y = b[1] * H; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; p.r = (Math.random() * 2 + 2) * dpr; p.tunda = (i % ledak.length) * 260; p.col = [c.ac, '#F5C542', '#FFFFFF', c.pr][i % 4]; });
+    }
+    const t0 = performance.now(); durasi = durasi || (jenis === 'kembangapi' ? 3200 : 2800);
+    function bentuk(p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col;
+      if (jenis === 'hati') { const s = p.r / 8; ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(0, 3); ctx.bezierCurveTo(-8, -4, -4, -10, 0, -5); ctx.bezierCurveTo(4, -10, 8, -4, 0, 3); ctx.fill(); }
+      else if (jenis === 'bintang') { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr = i % 2 ? p.r * .45 : p.r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); }
+      else if (jenis === 'salju') { ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(0, 0, p.r * .45, 0, 7); ctx.fill(); }
+      else if (jenis === 'kelopak') { ctx.beginPath(); ctx.ellipse(0, 0, p.r * .9, p.r * .45, 0, 0, 7); ctx.fill(); }
+      else if (jenis === 'kembangapi') { ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 7); ctx.fill(); ctx.globalAlpha *= .35; ctx.fillRect(-p.vx * 2, -p.vy * 2, p.r, p.r); }
+      else ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+      ctx.restore();
+    }
+    (function step(t) {
+      const k = (t - t0) / durasi;
+      ctx.clearRect(0, 0, W, H);
+      if (k >= 1) return;
+      ctx.globalAlpha = Math.min(1, (1 - k) * 2);
+      const dt = t - t0;
+      ps.forEach(p => {
+        if (dt < p.tunda) return;
+        if (jenis === 'kembangapi') { p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy = p.vy * .96 + .06 * dpr; }
+        else if (jenis === 'kelopak') { p.ayun += .05; p.x += p.vx + Math.sin(p.ayun) * 1.2 * dpr; p.y += p.vy; }
+        else { p.x += p.vx; p.y += p.vy; if (jenis !== 'salju') { p.vy += .35 * dpr; p.vx *= .99; } }
+        p.rot += p.vr; bentuk(p);
+      });
+      requestAnimationFrame(step);
+    })(t0);
+  }
+  E.efek = efek;
+
+  // ---------------- Util waktu ----------------
+  const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const OFFSET = { WIB: '+07:00', WITA: '+08:00', WIT: '+09:00' };
+  function tglPanjang(s) { if (!s) return ''; const d = new Date(s.slice(0, 10) + 'T12:00:00+07:00'); return HARI[d.getUTCDay()] + ', ' + d.getUTCDate() + ' ' + BLN[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+  function tglPendek(s) { if (!s) return ''; const p = s.slice(0, 10).split('-'); return p[2] + ' · ' + p[1] + ' · ' + p[0]; }
+  function waktuAcara(a) { return a && a.tanggal ? new Date(a.tanggal + 'T' + (a.mulai || '00:00') + ':00' + (OFFSET[a.zona] || '+07:00')) : null; }
+  function sisa(ms) { if (ms < 0) ms = 0; const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3); return { d, h, m, s }; }
+  E.tglPanjang = tglPanjang;
+  function ytId(u) { const m = String(u || '').match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; }
+  function inisial(n) { return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join(''); }
+  function foto(id, nama, cls) {
+    const u = E.img(id, 800);
+    return u ? '<img class="' + (cls || '') + '" src="' + esc(u) + '" alt="' + esc(nama || '') + '" loading="lazy" referrerpolicy="no-referrer">' : '<span class="inisial ' + (cls || '') + '">' + esc(inisial(nama)) + '</span>';
+  }
+
+  // ================= MOUNT =================
+  E.mount = function (host, o) {
+    const f = E.parse(o.kode);
+    if (!f) { host.textContent = 'Template tidak valid.'; return null; }
+    const root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    const c = E.palet(f), font = E.fontOf(f);
+    E.muatFont([font.judul, font.isi]);
+    const st = { o: o, f: f, c: c, font: font, data: o.data || E.contoh(f.lini, o.kategori, f.tema, E.agamaDari(o.kategori, f)), timers: [], audio: null, root: root, wrap: null, alive: true };
+    root.innerHTML = '<style class="tsd-awal">:host{display:block;height:100%}.r{opacity:0}</style><div class="r"></div>';
+    st.wrap = root.querySelector('.r');
+    E.css().then(css => {
+      if (!st.alive) return;
+      const s = document.createElement('style'); s.textContent = ':host{display:block;height:100%}' + css; root.insertBefore(s, root.firstChild);
+      render(st);
+      const awal = root.querySelector('.tsd-awal'); if (awal) awal.remove();
+    });
+    return {
+      el: st.wrap,
+      update: function (data, extra) { st.data = data; if (extra) Object.assign(st.o, extra); render(st, true); },
+      setKode: function (kode) { const nf = E.parse(kode); if (!nf || nf.lini !== f.lini) return; st.f = nf; st.c = E.palet(nf); st.font = E.fontOf(nf); E.muatFont([st.font.judul, st.font.isi]); render(st, true); },
+      destroy: function () { st.alive = false; bersih(st); if (st.audio) st.audio.pause(); root.innerHTML = ''; }
+    };
+  };
+  function bersih(st) { st.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); st.timers = []; if (st.lepas) { st.lepas.forEach(fn => fn()); } st.lepas = []; }
+  const formatOf = st => (st.o.format || (st.data && st.data.format) || 'gulir') === 'story' ? 'story' : 'gulir';
+  function render(st, ulang) {
+    bersih(st);
+    const f = st.f, c = st.c, w = st.wrap, scroll = ulang && w.querySelector('.scroller') ? w.querySelector('.scroller').scrollTop : 0;
+    w.className = 'r ' + (st.o.mode === 'live' ? 'live tirai ' : st.o.putar ? 'preview tirai ' : 'preview ') + (gelap(c) ? 'gelap ' : '') +
+      (f.lini === 'UNDANGAN' ? 'und cv-' + f.cover + ' sc-' + f.seksi + ' or-' + f.O + ' tm-' + f.tema + (f.sig ? ' sig sg-' + f.S + ' pb-' + f.pembuka + ' gr-' + f.sg.gerak + (f.sg.foil ? ' foil' : '') : '') + (formatOf(st) === 'story' ? ' fmt-story' : '') : f.lini === 'KADO' ? 'kado wd-' + f.W + ' rv-' + f.reveal + ' ef-' + f.efek : 'kal wd-' + f.W + ' gr-' + f.grid + ' ef-' + f.efek);
+    w.setAttribute('style', E.vars(c, st.font));
+    if (f.lini === 'UNDANGAN') rUndangan(st); else if (f.lini === 'KADO') rKado(st); else rKalender(st);
+    if (scroll && w.querySelector('.scroller')) w.querySelector('.scroller').scrollTop = scroll;
+  }
+  function musikTombol(st, url) {
+    if (!url) return '';
+    return '<button class="musik" aria-label="Putar/hentikan musik" data-musik="' + esc(url) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>';
+  }
+  function pasangMusik(st, mulai) {
+    const b = st.wrap.querySelector('.musik'); if (!b) return;
+    if (!st.audio || st.audio.dataset.src !== b.dataset.musik) {
+      if (st.audio) st.audio.pause();
+      st.audio = new Audio(b.dataset.musik); st.audio.loop = true; st.audio.dataset.src = b.dataset.musik;
+    }
+    const sinkron = () => b.classList.toggle('main', !st.audio.paused);
+    b.onclick = () => { st.audio.paused ? st.audio.play().catch(() => {}) : st.audio.pause(); setTimeout(sinkron, 50); };
+    if (mulai) st.audio.play().then(sinkron).catch(() => {});
+    sinkron();
+  }
+  function brand(st) {
+    const b = st.o.branding; if (!b) return '';
+    return '<footer class="brand"><a href="' + esc(st.o.linkToko || '#') + '" target="_blank" rel="noopener">' + esc(b) + '</a></footer>';
+  }
+  function salin(teks, tombol) {
+    (navigator.clipboard ? navigator.clipboard.writeText(teks) : Promise.reject()).then(() => { const t = tombol.textContent; tombol.textContent = 'Tersalin ✓'; setTimeout(() => { tombol.textContent = t; }, 1600); }).catch(() => { prompt('Salin teks ini:', teks); });
+  }
+
+  // ================= UNDANGAN =================
+  function rUndangan(st) {
+    const d = st.data, f = st.f, O = f.O, o = st.o, live = o.mode === 'live', tirai = live || !!o.putar, story = formatOf(st) === 'story';
+    const tokoh = (d.tokoh || []).filter(t => t.nama || t.panggilan);
+    const pendek = tokoh.map(t => t.panggilan || String(t.nama).split(' ')[0]).join(' & ') || 'Nama Anda';
+    const a0 = (d.acara || [])[0];
+    const sampul = E.img(d.sampul || (tokoh[0] && tokoh[0].foto), 1400);
+    const to = o.to ? esc(o.to) : 'Bapak/Ibu/Saudara/i';
+    const pembuka = '<section class="pembuka' + (tirai ? ' tutup' : '') + '">' + (f.sig ? sinema(f) : sudut(O)) +
+      '<div class="pb-isi">' + (f.sig ? puncak(f) : '') + '<p class="kecil">Kepada Yth.</p><p class="tamu">' + to + '</p><div class="garis"></div><p class="kecil">' + esc(d.judul || '') + '</p>' +
+      '<h1 class="nama-besar">' + esc(pendek) + '</h1>' + (a0 ? '<p class="tgl">' + tglPendek(a0.tanggal) + '</p>' : '') +
+      '<button class="btn utama buka-und">Buka Undangan</button></div></section>';
+    const hero = '<section class="hero" id="hero">' + (f.sig ? '<i class="sg-dekor" aria-hidden="true">' + ORN[O] + '</i>' : '') + (f.cover === 1 || f.cover === 6 || f.cover === 7 ? sudut(O) : '') + (f.cover === 7 ? '<i class="gapura" aria-hidden="true"></i>' : '') +
+      (f.cover !== 6 ? '<div class="hero-foto">' + (sampul ? '<img src="' + esc(sampul) + '" alt="" referrerpolicy="no-referrer">' : '<span class="inisial">' + esc(inisial(pendek.replace('&', ' '))) + '</span>') + '</div>' : '') +
+      '<div class="hero-teks">' + (f.sig ? emblem(f) : '') + '<p class="kecil">' + esc(d.judul || '') + '</p><h2 class="nama-besar">' + esc(pendek) + '</h2>' +
+      (a0 ? '<p class="tgl">' + esc(tglPanjang(a0.tanggal)) + '</p>' : '') + (d.hashtag ? '<p class="tag">' + esc(d.hashtag) + '</p>' : '') + '</div></section>';
+    const sapaan = (d.sapaan || d.kutipan) ? '<section class="sek sapaan">' + pemisah(O) + (d.sapaan ? '<p class="lead">' + nl2br(d.sapaan) + '</p>' : '') +
+      (d.kutipan ? '<blockquote>“' + nl2br(d.kutipan) + '”' + (d.kutipanSumber ? '<cite>— ' + esc(d.kutipanSumber) + '</cite>' : '') + '</blockquote>' : '') + '</section>' : '';
+    const sTokoh = tokoh.length ? '<section class="sek tokoh">' + pemisah(O) + '<div class="tokoh-grid n' + tokoh.length + '">' + tokoh.map((t, i) =>
+      (i > 0 && tokoh.length === 2 ? '<div class="dan">&amp;</div>' : '') + '<div class="kartu-tokoh">' + foto(t.foto, t.nama, 'foto-tokoh') + '<p class="peran">' + esc(t.peran || '') + '</p><h3>' + esc(t.nama) + '</h3>' +
+      (t.ortu ? '<p class="mut">' + nl2br(t.ortu) + '</p>' : '') + (t.ig ? '<a class="ig" href="https://instagram.com/' + esc(t.ig) + '" target="_blank" rel="noopener">@' + esc(t.ig) + '</a>' : '') + '</div>').join('') + '</div></section>' : '';
+    const t0 = waktuAcara(a0);
+    const hitung = d.tampilHitung !== false && t0 ? '<div class="hitung" data-t="' + t0.getTime() + '"><span><b>0</b>Hari</span><span><b>0</b>Jam</span><span><b>0</b>Menit</span><span><b>0</b>Detik</span></div>' : '';
+    const sAcara = (d.acara || []).length ? '<section class="sek acara">' + pemisah(O) + '<h2 class="judul-sek">Waktu &amp; Tempat</h2>' + hitung + '<div class="acara-list">' + d.acara.map(a => {
+      const w = waktuAcara(a), akhir = w ? new Date(w.getTime() + 2 * 36e5) : null;
+      const gcal = w ? 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(a.nama + ' — ' + pendek) + '&dates=' + w.toISOString().replace(/[-:]|\.\d{3}/g, '') + '/' + akhir.toISOString().replace(/[-:]|\.\d{3}/g, '') + '&location=' + encodeURIComponent((a.tempat || '') + ' ' + (a.alamat || '')) : '';
+      return '<div class="kartu-acara"><h3>' + esc(a.nama) + '</h3><p class="tgl-acara">' + esc(tglPanjang(a.tanggal)) + '</p><p>' + esc(a.mulai || '') + (a.selesai ? ' – ' + esc(a.selesai) : '') + ' ' + esc(a.zona || '') + '</p>' +
+        (a.tempat ? '<p class="tempat">' + esc(a.tempat) + '</p>' : '') + (a.alamat ? '<p class="mut">' + nl2br(a.alamat) + '</p>' : '') +
+        (d.tampilPeta !== false && (a.alamat || a.tempat) ? '<div class="peta" data-q="' + esc((a.tempat || '') + ' ' + (a.alamat || '')) + '"><button class="btn kecil garis muat-peta">' + '📍 Tampilkan peta' + '</button></div>' : '') +
+        '<div class="aksi">' + (a.peta ? '<a class="btn kecil" href="' + esc(a.peta) + '" target="_blank" rel="noopener">Lihat peta</a>' : '') + (gcal ? '<a class="btn kecil garis" href="' + esc(gcal) + '" target="_blank" rel="noopener">Simpan ke kalender</a>' : '') + '</div></div>';
+    }).join('') + '</div>' + (d.livestream ? '<a class="btn utama" href="' + esc(d.livestream) + '" target="_blank" rel="noopener">Tonton siaran langsung</a>' : '') + '</section>' : '';
+    const gal = (d.galeri || []).filter(Boolean);
+    const sGaleri = gal.length ? '<section class="sek galeri">' + pemisah(O) + '<h2 class="judul-sek">Galeri</h2><div class="galeri-grid">' + gal.map((g, i) => '<button class="gal-item" data-i="' + i + '"><img src="' + esc(E.img(g, 800)) + '" alt="Foto ' + (i + 1) + '" loading="lazy" referrerpolicy="no-referrer"></button>').join('') + '</div></section>' : '';
+    const sCerita = (d.cerita || []).length ? '<section class="sek cerita">' + pemisah(O) + '<h2 class="judul-sek">Cerita Kami</h2><div class="linimasa">' + d.cerita.map(x => '<div class="lm-item"><span class="lm-titik"></span><p class="lm-tgl">' + esc(x.tanggal) + '</p><h3>' + esc(x.judul) + '</h3><p>' + nl2br(x.isi) + '</p></div>').join('') + '</div></section>' : '';
+    const sHadiah = ((d.hadiah || []).length || d.alamatKado) ? '<section class="sek hadiah">' + pemisah(O) + '<h2 class="judul-sek">Tanda Kasih</h2><p class="mut">Doa restu Anda adalah hadiah terindah. Bila ingin memberi tanda kasih, dapat melalui:</p><div class="hadiah-list">' +
+      (d.hadiah || []).map(h => '<div class="kartu-rek"><b>' + esc(h.bank) + '</b><p class="norek">' + esc(h.norek) + '</p><p class="mut">a.n. ' + esc(h.an) + '</p><button class="btn kecil salin" data-salin="' + esc(h.norek) + '">Salin nomor</button></div>').join('') +
+      (d.alamatKado ? '<div class="kartu-rek"><b>Kirim kado</b><p class="mut">' + nl2br(d.alamatKado) + '</p><button class="btn kecil salin" data-salin="' + esc(d.alamatKado) + '">Salin alamat</button></div>' : '') + '</div></section>' : '';
+    const ucapan = (o.rsvp || []);
+    const sRsvp = d.tampilRsvp !== false ? '<section class="sek rsvp">' + pemisah(O) + '<h2 class="judul-sek">Konfirmasi Kehadiran</h2>' +
+      '<form class="form-rsvp"><input name="nama" maxlength="60" placeholder="Nama Anda" value="' + (o.to ? esc(o.to) : '') + '" required><div class="pilih"><label><input type="radio" name="hadir" value="YA" required> Hadir</label><label><input type="radio" name="hadir" value="TIDAK"> Tidak hadir</label><label><input type="radio" name="hadir" value="RAGU"> Ragu</label></div>' +
+      '<select name="jumlah"><option value="1">1 orang</option><option value="2">2 orang</option><option value="3">3 orang</option><option value="4">4 orang</option></select>' +
+      (daftarMenu(d.menuMakan).length ? '<select name="menu" aria-label="Pilihan menu"><option value="">Pilih menu hidangan</option>' + daftarMenu(d.menuMakan).map(m => '<option>' + esc(m) + '</option>').join('') + '</select>' : '') +
+      (d.tampilUcapan !== false ? '<textarea name="ucapan" maxlength="500" rows="3" placeholder="Tulis ucapan & doa"></textarea>' : '') + '<button class="btn utama" type="submit">Kirim</button><p class="pesan-form" role="status"></p></form>' +
+      (d.tampilUcapan !== false ? '<div class="ucapan-list">' + ucapan.map(u => '<div class="ucapan"><b>' + esc(u.nama) + '</b> <span class="lbl ' + esc(u.hadir) + '">' + ({ YA: 'Hadir', TIDAK: 'Tidak hadir', RAGU: 'Ragu' }[u.hadir] || '') + '</span><p>' + nl2br(u.ucapan) + '</p></div>').join('') + '</div>' : '') + '</section>' : '';
+    const rundown = (d.rundown || []).filter(x => x && x.kegiatan);
+    const sRundown = rundown.length ? '<section class="sek rundown">' + pemisah(O) + '<h2 class="judul-sek">Susunan Acara</h2><ol class="rundown-list">' + rundown.map(x => '<li><b>' + esc(x.jam || '') + '</b><span>' + esc(x.kegiatan) + '</span></li>').join('') + '</ol></section>' : '';
+    const info = (d.pengumuman || []).filter(x => x && (x.judul || x.isi));
+    const sInfo = info.length ? '<section class="sek info">' + pemisah(O) + '<h2 class="judul-sek">Info Penting</h2><div class="info-list">' + info.map(x => '<div class="kartu-info">' + (x.judul ? '<h3>' + esc(x.judul) + '</h3>' : '') + (x.isi ? '<p>' + nl2br(x.isi) + '</p>' : '') + '</div>').join('') + '</div></section>' : '';
+    const yt = ytId(d.video);
+    const sVideo = yt ? '<section class="sek video">' + pemisah(O) + '<h2 class="judul-sek">Video</h2><div class="video-bingkai" data-yt="' + esc(yt) + '"><img src="https://i.ytimg.com/vi/' + esc(yt) + '/hqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><button class="putar-video" aria-label="Putar video">▶</button></div></section>' : '';
+    const tamu = o.tamu && d.tampilQr !== false ? o.tamu : null;
+    const sQr = tamu ? '<section class="sek qr-tamu">' + pemisah(O) + '<h2 class="judul-sek">Kartu Tamu</h2><p class="mut">Tunjukkan kode ini ke penerima tamu saat tiba di lokasi.</p><div class="kartu-qr">' + qrSvg('AAD-' + tamu.kode) + '<b class="kode-qr">' + esc(tamu.kode) + '</b><small>' + esc(tamu.nama) + '</small></div></section>' : '';
+    const sPenutup = '<section class="sek penutup">' + pemisah(O) + (d.penutup ? '<p class="lead">' + nl2br(d.penutup) + '</p>' : '') + '<p class="kecil">Kami yang berbahagia,</p><h2 class="nama-besar">' + esc(pendek) + '</h2>' + (d.hashtag ? '<p class="tag">' + esc(d.hashtag) + '</p>' : '') + '</section>';
+    const ambien = f.sig ? '<div class="ambien am-' + f.sg.ambien + '" aria-hidden="true">' + '<i></i>'.repeat(16) + '</div>' : '';
+    const ekor = musikTombol(st, E.musikUrl(d.musik)) + '<div class="lightbox" hidden><button class="tutup-lb" aria-label="Tutup">×</button><img alt=""></div>';
+    if (story) {
+      // Mode Story: tiap bagian jadi satu layar penuh, maju otomatis seperti story media sosial
+      const slides = [];
+      if (!tirai) slides.push({ h: pembuka, dur: 0 });
+      slides.push({ h: hero, dur: 5 });
+      const peranJudul = tokoh.length === 2 ? 'Mempelai' : 'Profil';
+      [[sapaan, 7, 'Salam'], [sTokoh, 6, peranJudul], [sAcara, 8, 'Waktu & tempat'], [sRundown, 7, 'Susunan acara'], [sInfo, 7, 'Info penting'], [sGaleri, 7, 'Galeri'], [sVideo, 0, 'Video'], [sCerita, 8, 'Cerita'], [sHadiah, 0, 'Tanda kasih'], [sRsvp, 0, 'Konfirmasi'], [sQr, 0, 'Kartu tamu'], [sPenutup + brand(st), 0, 'Penutup']]
+        .forEach(x => { if (x[0] && x[0] !== brand(st)) slides.push({ h: x[0], dur: x[1], j: x[2] }); });
+      slides[tirai ? 0 : 1].j = 'Sampul'; if (!tirai) slides[0].j = 'Pembuka';
+      st.wrap.innerHTML = (tirai ? pembuka : '') + '<div class="story' + (d.storyAuto === false ? ' manual' : '') + '" tabindex="0" aria-roledescription="story" aria-label="Undangan dalam mode story. Ketuk kanan untuk lanjut, kiri untuk kembali.">' +
+        '<div class="st-bar">' + slides.map(x => '<i data-dur="' + x.dur + '"><b></b></i>').join('') + '</div>' +
+        '<div class="st-alat"><button class="st-auto" aria-label="Putar otomatis" aria-pressed="' + (d.storyAuto !== false) + '"></button><button class="st-menu" aria-label="Daftar bagian">☰</button></div>' +
+        '<nav class="st-daftar" hidden><b>Lompat ke</b>' + slides.map((x, i) => '<button data-ke="' + i + '"><i>' + (i + 1) + '</i>' + esc(x.j || '') + '</button>').join('') + '</nav>' +
+        slides.map((x, i) => '<div class="st-slide" data-i="' + i + '" data-j="' + esc(x.j || '') + '">' + x.h + '</div>').join('') +
+        '<button class="st-nav kiri" aria-label="Sebelumnya">‹</button><button class="st-nav kanan" aria-label="Berikutnya">›</button><p class="st-hint">Ketuk untuk lanjut ›</p></div>' + dok(d, sRsvp, sHadiah, tamu) + ambien + ekor;
+    } else {
+      st.wrap.innerHTML = '<div class="scroller">' + pembuka + '<main class="isi">' + hero + sapaan + sTokoh + sAcara + sRundown + sInfo + sGaleri + sVideo + sCerita + sHadiah + sRsvp + sQr + sPenutup + brand(st) + '</main></div>' + dok(d, sRsvp, sHadiah, tamu) + ambien + ekor;
+    }
+    const w = st.wrap;
+    pasangMusik(st, false);
+    const ctl = story ? pasangStory(st, w, live) : null;
+    pasangDok(st, w, ctl, tamu);
+    w.querySelectorAll('.muat-peta').forEach(b => { b.onclick = () => { const p = b.parentNode; p.innerHTML = '<iframe title="Peta lokasi" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=' + encodeURIComponent(p.dataset.q) + '&z=15&output=embed"></iframe>'; }; });
+    w.querySelectorAll('.putar-video').forEach(b => { b.onclick = () => { const v = b.parentNode; v.innerHTML = '<iframe title="Video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.dataset.yt) + '?autoplay=1&rel=0"></iframe>'; if (st.audio && !st.audio.paused) { st.audio.pause(); const mb = w.querySelector('.musik'); if (mb) mb.classList.remove('main'); } }; });
+    const btnBuka = w.querySelector('.buka-und');
+    btnBuka.onclick = () => {
+      const pb = w.querySelector('.pembuka');
+      if (tirai) {
+        const lama = f.sig ? 2300 : 900;
+        pb.classList.add('terbuka'); w.classList.add('dibuka');
+        st.timers.push(setTimeout(() => { pb.remove(); w.classList.add('sudah'); if (o.putar) o.putar = false; if (ctl) ctl.mulai(); }, lama));
+        if (ctl) ctl.siap();
+      } else if (ctl) ctl.ke(1);
+      else w.querySelector('#hero').scrollIntoView({ behavior: 'smooth' });
+      if (st.audio) st.audio.play().then(() => w.querySelector('.musik').classList.add('main')).catch(() => {});
+    };
+    if (!tirai && ctl) ctl.mulai();
+    if (f.sig && !story && live) {
+      // parallax ringan untuk dekor tema Signature
+      const sc = w.querySelector('.scroller'); let raf = 0;
+      const gulir = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; w.style.setProperty('--sy', sc.scrollTop); }); };
+      sc.addEventListener('scroll', gulir, { passive: true });
+    }
+    const hb = w.querySelector('.hitung');
+    if (hb) {
+      const tick = () => { const s = sisa(+hb.dataset.t - Date.now()), b = hb.querySelectorAll('b'); [s.d, s.h, s.m, s.s].forEach((v, i) => { b[i].textContent = v; }); };
+      tick(); st.timers.push(setInterval(tick, 1000));
+    }
+    w.querySelectorAll('.salin').forEach(b => { b.onclick = () => salin(b.dataset.salin, b); });
+    const lb = w.querySelector('.lightbox');
+    w.querySelectorAll('.gal-item').forEach(b => { b.onclick = () => { lb.querySelector('img').src = E.img(gal[+b.dataset.i], 1600); lb.hidden = false; }; });
+    lb.onclick = e => { if (e.target !== lb.querySelector('img')) lb.hidden = true; };
+    const fm = w.querySelector('.form-rsvp');
+    if (fm && fm.menu) { const sinkronMenu = () => { const h = fm.querySelector('input[name=hadir]:checked'); fm.menu.hidden = !h || h.value !== 'YA'; }; fm.addEventListener('change', sinkronMenu); sinkronMenu(); }
+    if (fm) fm.onsubmit = e => {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(fm).entries()), msg = fm.querySelector('.pesan-form'), btn = fm.querySelector('button[type=submit]');
+      if (!fd.nama || fd.nama.trim().length < 2) { msg.textContent = 'Nama wajib diisi.'; return; }
+      if (!fd.hadir) { msg.textContent = 'Pilih konfirmasi kehadiran.'; return; }
+      btn.disabled = true; msg.textContent = 'Mengirim…';
+      const kirim = o.hooks && o.hooks.rsvp ? o.hooks.rsvp(fd) : Promise.resolve({ success: true, message: 'Pratinjau: ucapan tidak benar-benar dikirim.' });
+      kirim.then(r => {
+        btn.disabled = false; msg.textContent = r.message || (r.success ? 'Terima kasih!' : 'Gagal mengirim.');
+        if (r.success) {
+          fm.reset();
+          if (fd.ucapan) { const l = w.querySelector('.ucapan-list'); if (l) l.insertAdjacentHTML('afterbegin', '<div class="ucapan baru"><b>' + esc(fd.nama) + '</b> <span class="lbl ' + esc(fd.hadir) + '">' + ({ YA: 'Hadir', TIDAK: 'Tidak hadir', RAGU: 'Ragu' }[fd.hadir]) + '</span><p>' + nl2br(fd.ucapan) + '</p></div>'); }
+        }
+      }).catch(() => { btn.disabled = false; msg.textContent = 'Koneksi bermasalah. Coba lagi.'; });
+    };
+    if (story) return;
+    if (live && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('tampak'); io.unobserve(x.target); } }), { threshold: .12 });
+      w.querySelectorAll('.sek').forEach(s => io.observe(s));
+    } else w.querySelectorAll('.sek').forEach(s => s.classList.add('tampak'));
+  }
+
+  // ---------------- Mode Story ----------------
+  function pasangStory(st, w, live) {
+    const box = w.querySelector('.story'), slides = [...box.querySelectorAll('.st-slide')], bars = [...box.querySelectorAll('.st-bar i')];
+    const n = slides.length, hint = box.querySelector('.st-hint'), daftar = box.querySelector('.st-daftar'), tAuto = box.querySelector('.st-auto');
+    let i = Math.min(st.si || 0, n - 1), jalan = false, tahan = 0, otomatis = !box.classList.contains('manual');
+    const tandai = () => {
+      slides.forEach((s, k) => { s.classList.toggle('aktif', k === i); s.classList.toggle('lalu', k < i); s.setAttribute('aria-hidden', k === i ? 'false' : 'true'); });
+      bars.forEach((b, k) => { b.className = k < i ? 'lalu' : ''; });
+      const b = bars[i], dur = +b.dataset.dur;
+      void b.offsetWidth;
+      b.className = 'kini' + (dur && jalan && otomatis ? '' : ' tetap'); b.style.setProperty('--dur', (dur || 6) + 's');
+      daftar.querySelectorAll('[data-ke]').forEach(x => x.classList.toggle('aktif', +x.dataset.ke === i));
+      st.wrap.classList.toggle('di-sampul', !!slides[i].querySelector('.pembuka'));
+      slides[i].querySelectorAll('.sek').forEach(x => x.classList.remove('tampak'));
+      st.timers.push(setTimeout(() => slides[i].querySelectorAll('.sek').forEach(x => x.classList.add('tampak')), 40));
+      box.classList.toggle('awal', i === 0); box.classList.toggle('akhir', i === n - 1);
+      st.si = i;
+    };
+    const ke = k => { if (k < 0 || k >= n) return; i = k; box.classList.remove('jeda'); tandai(); if (k > 0 && hint) hint.classList.add('hilang'); };
+    const maju = () => { if (i < n - 1) ke(i + 1); };
+    bars.forEach(b => b.addEventListener('animationend', () => { if (b.classList.contains('kini') && jalan) maju(); }));
+    const interaktif = t => t.closest('a,button,input,select,textarea,label,form,.gal-item,.kartu-rek,.lightbox,.st-daftar,.st-alat,iframe,.peta,.video-bingkai,.kartu-qr');
+    let x0 = 0, y0 = 0, t0 = 0;
+    box.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); if (!interaktif(e.target)) tahan = setTimeout(() => box.classList.add('jeda'), 220); });
+    box.addEventListener('pointerup', e => {
+      clearTimeout(tahan);
+      const dx = e.clientX - x0, dy = e.clientY - y0, lama = Date.now() - t0;
+      if (box.classList.contains('jeda') && lama > 220 && Math.abs(dx) < 12) { box.classList.remove('jeda'); return; }
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) { dx < 0 ? maju() : ke(i - 1); return; }
+      if (interaktif(e.target) || Math.abs(dy) > 12) return;
+      const r = box.getBoundingClientRect();
+      (e.clientX - r.left) < r.width * .3 ? ke(i - 1) : maju();
+    });
+    tAuto.addEventListener('pointerup', e => { e.stopPropagation(); otomatis = !otomatis; box.classList.toggle('manual', !otomatis); tAuto.setAttribute('aria-pressed', String(otomatis)); tandai(); });
+    box.querySelector('.st-menu').addEventListener('pointerup', e => { e.stopPropagation(); daftar.hidden = !daftar.hidden; box.classList.toggle('jeda', !daftar.hidden); });
+    daftar.addEventListener('pointerup', e => { e.stopPropagation(); const b = e.target.closest('[data-ke]'); if (b) { daftar.hidden = true; ke(+b.dataset.ke); } else if (e.target === daftar) { daftar.hidden = true; box.classList.remove('jeda'); } });
+    box.querySelector('.st-nav.kiri').addEventListener('pointerup', e => { e.stopPropagation(); ke(i - 1); });
+    box.querySelector('.st-nav.kanan').addEventListener('pointerup', e => { e.stopPropagation(); maju(); });
+    box.addEventListener('keydown', e => { if (e.target !== box) return; if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); maju(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); ke(i - 1); } });
+    box.addEventListener('focusin', e => { if (e.target.matches('input,textarea,select')) box.classList.add('jeda'); });
+    slides.forEach(s => s.addEventListener('scroll', () => { if (s.scrollTop > 8) box.classList.add('jeda'); }, { passive: true }));
+    const vis = () => { if (document.hidden) box.classList.add('jeda'); };
+    document.addEventListener('visibilitychange', vis);
+    st.lepas.push(() => document.removeEventListener('visibilitychange', vis));
+    tandai();
+    return {
+      siap: () => {},
+      mulai: () => { jalan = true; tandai(); },
+      ke: k => { jalan = true; ke(k); },
+      keBagian: sel => { const k = slides.findIndex(s => s.querySelector(sel)); if (k > -1) { jalan = true; ke(k); } return k > -1; }
+    };
+  }
+
+  function daftarMenu(m) { return (Array.isArray(m) ? m : String(m || '').split(',')).map(x => String(x).trim()).filter(Boolean).slice(0, 8); }
+  // ---------------- Tombol cepat (dok) & QR tamu ----------------
+  function qrSvg(teks) { return window.QR ? window.QR.svg(teks, { ukuran: 188, warna: '#111', latar: '#fff', tepi: 3 }) : '<span class="mut">QR</span>'; }
+  function dok(d, sRsvp, sHadiah, tamu) {
+    if (d.tampilDok === false) return '';
+    const b = [];
+    if (sRsvp) b.push('<button data-dok="rsvp"><span>💬</span>Ucapan</button>');
+    if (sHadiah) b.push('<button data-dok="hadiah"><span>🎁</span>Kado</button>');
+    if (tamu) b.push('<button data-dok="qr"><span>▦</span>QR tamu</button>');
+    return b.length ? '<nav class="dok" aria-label="Tombol cepat">' + b.join('') + '</nav>' : '';
+  }
+  function pasangDok(st, w, ctl, tamu) {
+    const nav = w.querySelector('.dok'); if (!nav) return;
+    if (!ctl) { const sc = w.querySelector('.scroller'), atur = () => nav.classList.toggle('muncul', sc.scrollTop > sc.clientHeight * .6); sc.addEventListener('scroll', atur, { passive: true }); atur(); }
+    else nav.classList.add('muncul');
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('[data-dok]'); if (!b) return;
+      const k = b.dataset.dok;
+      if (k === 'qr') {
+        const m = document.createElement('div'); m.className = 'modal-qr';
+        m.innerHTML = '<div class="kartu-qr besar">' + qrSvg('AAD-' + tamu.kode) + '<b class="kode-qr">' + esc(tamu.kode) + '</b><small>' + esc(tamu.nama) + '</small><p>Tunjukkan ke penerima tamu</p><button class="btn utama">Tutup</button></div>';
+        m.onclick = ev => { if (ev.target === m || ev.target.closest('.btn')) m.remove(); };
+        w.appendChild(m); return;
+      }
+      const sel = '.sek.' + k;
+      if (ctl) ctl.keBagian(sel);
+      else { const el = w.querySelector(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  }
+
+  // ---------------- Seri Signature: pembuka sinematik & lambang ----------------
+  /** Latar pembuka sinematik (bergerak saat tombol Buka ditekan). */
+  function sinema(f) {
+    const p = f.pembuka, i = (n, c) => Array.from({ length: n }, (_, k) => '<i class="' + (c || '') + '" style="--k:' + k + '"></i>').join('');
+    let h = '';
+    if (p === 'gerbang') h = '<i class="pintu kiri">' + ORN[f.O] + '</i><i class="pintu kanan">' + ORN[f.O] + '</i><i class="cahaya"></i>';
+    else if (p === 'segel') h = '<i class="amp-badan"></i><i class="amp-tutup"></i>';
+    else if (p === 'rasi') h = '<i class="langit-malam"></i>';
+    else if (p === 'mekar') h = '<i class="kabut"></i>';
+    else if (p === 'buku') h = '<i class="halaman"></i><i class="sampul"><b></b></i>';
+    else if (p === 'daun') h = '<span class="rimbun kiri">' + i(4, 'daun') + '</span><span class="rimbun kanan">' + i(4, 'daun') + '</span>';
+    else if (p === 'film') h = '<i class="grain"></i><span class="pita"><i class="jarum"></i><b>3</b><b>2</b><b>1</b></span><i class="kilat"></i>';
+    else if (p === 'candi') h = '<i class="bentar kiri"></i><i class="bentar kanan"></i>';
+    else if (p === 'lentera') h = '<span class="langit">' + i(7, 'fanous') + '</span>';
+    else if (p === 'salju') h = '<i class="kabut"></i>';
+    else if (p === 'neon') h = '<i class="kisi"></i><i class="bingkai-neon"></i>';
+    else if (p === 'balon') h = '<span class="gugus">' + i(7, 'bln') + '</span>';
+    return '<div class="sn sn-' + p + '" aria-hidden="true">' + h + '</div>';
+  }
+  /** Elemen di puncak isi pembuka (ikut beranimasi sendiri saat dibuka). */
+  function puncak(f) {
+    const p = f.pembuka, i = (n, c) => Array.from({ length: n }, (_, k) => '<i class="' + (c || '') + '" style="--k:' + k + '"></i>').join('');
+    let h;
+    if (p === 'segel') h = '<span class="lilin"><b></b><b></b><em>' + esc((f.sg.b || 'A')[0]) + '</em></span>';
+    else if (p === 'rasi') h = '<svg class="rasi" viewBox="0 0 200 180"><path class="rasi-garis" pathLength="1" d="M100 160L40 100L36 62L60 36L92 42L100 62L108 42L140 36L164 62L160 100Z"/>' + [[100, 160], [40, 100], [36, 62], [60, 36], [92, 42], [100, 62], [108, 42], [140, 36], [164, 62], [160, 100]].map((q, k) => '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="3.6" style="--k:' + k + '"/>').join('') + '</svg>';
+    else if (p === 'mekar') h = '<span class="kuntum">' + i(10, 'kelopak') + '<b></b></span>';
+    else if (p === 'salju') h = '<span class="globe"><i class="kubah">' + i(10, 'butir') + '</i><i class="alas"></i></span>';
+    else h = emblem(f);
+    return '<div class="puncak pk-' + p + '" aria-hidden="true">' + h + '</div>';
+  }
+  const LAMBANG = {
+    mahkota: '<path d="M14 40h52M18 36l-4-20 14 10 12-18 12 18 14-10-4 20z"/><circle cx="40" cy="6" r="2.4"/><circle cx="14" cy="14" r="2"/><circle cx="66" cy="14" r="2"/>',
+    bintang: '<path d="M40 4l5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1z"/><path d="M8 30h16M56 30h16"/>',
+    bunga: '<path d="M40 22c-6-10-2-18 0-20 2 2 6 10 0 20zm0 0c10-6 18-2 20 0-2 2-10 6-20 0zm0 0c6 10 2 18 0 20-2-2-6-10 0-20zm0 0c-10 6-18 2-20 0 2-2 10-6 20 0z"/><path d="M4 22h12M64 22h12"/>',
+    kubah: '<path d="M22 40V26c0-10 8-16 18-20 10 4 18 10 18 20v14M16 40h48"/><path d="M40 6V1"/><circle cx="40" cy="1" r="1.6"/>',
+    balon: '<ellipse cx="30" cy="16" rx="9" ry="11"/><ellipse cx="50" cy="14" rx="9" ry="11"/><path d="M30 27q2 7-2 13M50 25q-2 8 2 15"/>'
+  };
+  function emblem(f) {
+    const jenis = { gerbang: 'mahkota', segel: 'mahkota', buku: 'mahkota', candi: 'mahkota', rasi: 'bintang', salju: 'bintang', neon: 'bintang', film: 'bintang', mekar: 'bunga', daun: 'bunga', lentera: 'kubah', balon: 'balon' }[f.pembuka] || 'bintang';
+    return '<svg class="lambang" viewBox="0 0 80 44" aria-hidden="true">' + LAMBANG[jenis] + '</svg>';
+  }
+
+  // ================= KADO =================
+  function wadahKado(W, d) {
+    if (W === 1) return '<div class="wd amplop"><div class="belakang"></div><div class="kartu-dlm"><b>' + esc(d.penerima || 'Untukmu') + '</b></div><div class="depan"><span>Untuk ' + esc(d.penerima || 'kamu') + '</span></div><div class="tutup-wd"></div><div class="segel">♥</div></div>';
+    if (W === 2) return '<div class="wd angpao"><div class="badan"><div class="lingkar">福</div><span>' + esc(d.penerima || '') + '</span></div><div class="tutup-wd"></div><div class="kartu-dlm"><b>✦</b></div></div>';
+    if (W === 3) return '<div class="wd kotak"><div class="tutup-wd"><i class="pita-h"></i><i class="pita-v"></i><i class="simpul"></i></div><div class="badan"><i class="pita-v"></i></div></div>';
+    if (W === 4) return '<div class="wd gosok"><div class="hadiah-gosok"><b>🎁</b><span>Kado untukmu!</span></div><canvas class="lapis"></canvas><p class="hint">Gosok kartu ini</p></div>';
+    if (W === 6) return '<div class="wd balon">' + [1, 2, 3].map(i => '<i class="bln b' + i + '"><i class="tali"></i></i>').join('') + '<div class="kartu-dlm"><b>🎁</b><span>Untuk ' + esc(d.penerima || 'kamu') + '</span></div></div>';
+    if (W === 7) return '<div class="wd lentera"><i class="cahaya"></i><i class="rantai"></i><i class="atap"></i><div class="badan-l"><i class="jendela"></i></div><i class="kaki-l"></i></div>';
+    if (W === 8) return '<div class="wd medali"><div class="pita"><i></i><i></i></div><div class="koin"><span>★</span></div></div>';
+    return '<div class="wd misteri">' + [1, 2, 3].map(i => '<button class="kotak-m" data-i="' + i + '"><i class="tutup-m"></i><i class="badan-m">?</i></button>').join('') + '</div>';
+  }
+  function rKado(st) {
+    const o = st.o, live = o.mode === 'live', f = st.f;
+    const meta = live ? (o.meta || {}) : Object.assign({}, st.data, { tanya: st.data.kunci && st.data.kunci.tanya, terjadwal: !!(st.data.jadwal && new Date(st.data.jadwal + ':00+07:00') > new Date()) });
+    const d = live ? meta : st.data;
+    const hint = { 1: 'Ketuk amplop untuk membuka', 2: 'Ketuk angpao untuk membuka', 3: 'Ketuk kotak untuk membuka', 4: 'Gosok kartu untuk membuka', 5: 'Pilih satu kotak misteri', 6: 'Ketuk balon untuk meletuskan', 7: 'Ketuk lentera untuk menyalakan', 8: 'Ketuk medali untuk membalik' }[f.W];
+    st.wrap.innerHTML = '<div class="scroller"><section class="tutup-kado">' +
+      '<p class="kecil">Ada kado untukmu' + (d.pengirim ? ' dari' : '') + '</p>' + (d.pengirim ? '<h2 class="nama-besar">' + esc(d.pengirim) + '</h2>' : '') +
+      (d.judul ? '<p class="judul-kado">' + esc(d.judul) + '</p>' : '') +
+      '<div class="panggung">' + wadahKado(f.W, d) + '</div>' +
+      (meta.terjadwal ? '<div class="jadwal"><p>Kado ini baru bisa dibuka dalam</p><div class="hitung" data-t="' + new Date(meta.jadwal + ':00+07:00').getTime() + '"><span><b>0</b>Hari</span><span><b>0</b>Jam</span><span><b>0</b>Menit</span><span><b>0</b>Detik</span></div>' + (live ? '' : '<p class="mut">(Pratinjau: tetap bisa dibuka)</p>') + '</div>' : '') +
+      (meta.tanya ? '<form class="form-kunci"><label>' + esc(meta.tanya) + '</label><input name="jawab" autocomplete="off" placeholder="Jawabanmu" required><button class="btn utama">Buka</button><p class="pesan-form" role="status"></p></form>' : '<p class="hint-buka">' + hint + '</p>') +
+      '</section><section class="isi-kado" hidden></section>' + brand(st) + '</div>' + musikTombol(st, E.musikUrl(d.musik)) + '<canvas class="efek-c"></canvas>';
+    const w = st.wrap;
+    pasangMusik(st, false);
+    const hb = w.querySelector('.hitung');
+    if (hb) {
+      const tick = () => { const ms = +hb.dataset.t - Date.now(), s = sisa(ms), b = hb.querySelectorAll('b'); [s.d, s.h, s.m, s.s].forEach((v, i) => { b[i].textContent = v; }); if (ms <= 0 && live) { bersih(st); o.meta.terjadwal = false; render(st, true); } };
+      tick(); st.timers.push(setInterval(tick, 1000));
+    }
+    let membuka = false;
+    const buka = (jawab) => {
+      if (membuka) return; membuka = true;
+      const msg = w.querySelector('.pesan-form');
+      if (live && meta.terjadwal) { membuka = false; return; }
+      const p = live && o.hooks && o.hooks.bukaKado ? o.hooks.bukaKado(jawab || '') : Promise.resolve({ success: true, data: st.data });
+      if (msg) msg.textContent = 'Membuka…';
+      p.then(r => {
+        if (!r.success) { membuka = false; if (msg) msg.textContent = r.message; else alert(r.message); const wd = w.querySelector('.wd'); wd.classList.add('goyang'); setTimeout(() => wd.classList.remove('goyang'), 600); return; }
+        animasiBuka(st, r.data);
+      }).catch(() => { membuka = false; if (msg) msg.textContent = 'Koneksi bermasalah. Coba lagi.'; });
+    };
+    const fk = w.querySelector('.form-kunci');
+    if (fk) fk.onsubmit = e => { e.preventDefault(); buka(new FormData(fk).get('jawab')); };
+    const wd = w.querySelector('.wd');
+    if (f.W === 4) gosok(st, wd, () => { if (!fk) buka(''); });
+    else if (f.W === 5) w.querySelectorAll('.kotak-m').forEach(b => { b.onclick = () => { if (fk && !live) { } if (fk && live) { fk.querySelector('input').focus(); return; } w.querySelectorAll('.kotak-m').forEach(x => x.classList.toggle('pudar', x !== b)); b.classList.add('pilih'); buka(''); }; });
+    else wd.onclick = () => { if (fk) { fk.querySelector('input').focus(); return; } buka(''); };
+  }
+  function animasiBuka(st, isi) {
+    const w = st.wrap, wd = w.querySelector('.wd');
+    wd.classList.add('membuka');
+    if (st.audio) st.audio.play().then(() => { const m = w.querySelector('.musik'); if (m) m.classList.add('main'); }).catch(() => {});
+    setTimeout(() => {
+      const sek = w.querySelector('.isi-kado');
+      const fotos = (isi.foto || []).filter(Boolean), yt = ytId(isi.video);
+      sek.innerHTML = '<div class="kartu-isi muncul">' + '<p class="kecil">Untuk ' + esc(isi.penerima || 'kamu') + '</p><h2 class="judul-isi">' + esc(isi.judul || 'Kado untukmu') + '</h2>' +
+        (isi.pesan ? '<p class="pesan-kado">' + nl2br(isi.pesan) + '</p>' : '') +
+        (fotos.length ? '<div class="foto-kado n' + Math.min(fotos.length, 3) + '">' + fotos.map(x => '<img src="' + esc(E.img(x, 900)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">').join('') + '</div>' : '') +
+        (yt ? '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + yt + '" title="Video kado" allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe></div>' : '') +
+        (isi.voice ? '<button class="btn garis putar-voice">▶ Putar voice note</button><audio class="voice" controls hidden></audio>' : '') +
+        (isi.voucher && isi.voucher.kode ? '<div class="voucher"><small>' + esc(isi.voucher.ket || 'Kode hadiah') + '</small><b>' + esc(isi.voucher.kode) + '</b><button class="btn kecil salin" data-salin="' + esc(isi.voucher.kode) + '">Salin kode</button></div>' : '') +
+        (isi.tautan && isi.tautan.url ? '<a class="btn utama" href="' + esc(isi.tautan.url) + '" target="_blank" rel="noopener">' + esc(isi.tautan.label || 'Buka hadiah') + '</a>' : '') +
+        (isi.pengirim ? '<p class="dari">Dengan sayang, <b>' + esc(isi.pengirim) + '</b></p>' : '') +
+        (isi.tampilBalas !== false && !isi.sudahBalas ? '<form class="form-balas"><textarea name="pesan" rows="2" maxlength="500" placeholder="Tulis ucapan terima kasih…" required></textarea><button class="btn utama">Kirim balasan</button><p class="pesan-form" role="status"></p></form>' : (isi.sudahBalas ? '<p class="mut">Kamu sudah membalas kado ini 💙</p>' : '')) + '</div>';
+      sek.hidden = false;
+      w.querySelector('.tutup-kado').classList.add('selesai');
+      sek.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      efek(w.querySelector('.efek-c'), st.f.efek, st.c);
+      sek.querySelectorAll('.salin').forEach(b => { b.onclick = () => salin(b.dataset.salin, b); });
+      const pv = sek.querySelector('.putar-voice');
+      if (pv) pv.onclick = () => {
+        const au = sek.querySelector('.voice');
+        if (E.lokal[isi.voice]) { au.src = E.lokal[isi.voice]; au.hidden = false; au.play(); pv.remove(); return; }
+        if (!st.o.hooks || !st.o.hooks.media) { pv.textContent = 'Voice note (pratinjau)'; return; }
+        pv.textContent = 'Memuat…';
+        st.o.hooks.media(isi.voice).then(r => { if (r.success) { au.src = 'data:' + r.data.mime + ';base64,' + r.data.b64; au.hidden = false; au.play(); pv.remove(); } else pv.textContent = r.message; });
+      };
+      const fb = sek.querySelector('.form-balas');
+      if (fb) fb.onsubmit = e => {
+        e.preventDefault();
+        const msg = fb.querySelector('.pesan-form'), teks = new FormData(fb).get('pesan');
+        const p = st.o.hooks && st.o.hooks.balas ? st.o.hooks.balas(teks) : Promise.resolve({ success: true, message: 'Pratinjau: balasan tidak dikirim.' });
+        msg.textContent = 'Mengirim…';
+        p.then(r => { msg.textContent = r.message; if (r.success) fb.querySelector('textarea').disabled = true; });
+      };
+    }, 950);
+  }
+  function gosok(st, wd, selesai) {
+    const cv = wd.querySelector('.lapis'), ctx = cv.getContext('2d');
+    const siap = () => {
+      const r = cv.getBoundingClientRect(); if (!r.width) return setTimeout(siap, 100);
+      cv.width = r.width; cv.height = r.height;
+      ctx.fillStyle = st.c.ac; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = st.c.pr; for (let i = 0; i < 40; i++) { ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(Math.random() * cv.width, Math.random() * cv.height, Math.random() * 10 + 4, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1; ctx.fillStyle = st.c.onpr === '#FFFFFF' ? '#FFFFFF' : st.c.ink; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('GOSOK DI SINI', cv.width / 2, cv.height / 2 + 6);
+      ctx.globalCompositeOperation = 'destination-out';
+    };
+    siap();
+    let aktif = false, n = 0, beres = false;
+    const pos = e => { const r = cv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return [t.clientX - r.left, t.clientY - r.top]; };
+    const hapus = e => {
+      if (!aktif || beres) return; e.preventDefault();
+      const [x, y] = pos(e); ctx.beginPath(); ctx.arc(x, y, 22, 0, 7); ctx.fill();
+      if (++n % 12 === 0) {
+        const dt = ctx.getImageData(0, 0, cv.width, cv.height).data; let kosong = 0;
+        for (let i = 3; i < dt.length; i += 64) if (dt[i] === 0) kosong++;
+        if (kosong / (dt.length / 64) > .5) { beres = true; cv.style.transition = 'opacity .5s'; cv.style.opacity = 0; selesai(); }
+      }
+    };
+    cv.addEventListener('pointerdown', e => { aktif = true; hapus(e); });
+    cv.addEventListener('pointermove', hapus);
+    window.addEventListener('pointerup', () => { aktif = false; });
+    cv.addEventListener('touchmove', hapus, { passive: false });
+  }
+
+  // ================= KALENDER KEJUTAN =================
+  function rKalender(st) {
+    const o = st.o, live = o.mode === 'live', f = st.f;
+    const meta = live ? (o.meta || {}) : st.data;
+    const jml = live ? (o.items || []).length : (st.data.jumlah || 7);
+    const isiPreview = !live ? (o.kalender || E.contohKalender(jml, st.data.kategori || o.kategori)) : null;
+    const hariIni = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+    const items = live ? o.items : Array.from({ length: jml }, (_, i) => {
+      const no = i + 1; let tgl = '';
+      if (meta.mode === 'harian') tgl = addDays(meta.mulai || hariIni, i); else if (meta.mode === 'hariH') tgl = meta.hariH || hariIni;
+      return { no, tanggal: tgl, terbuka: !tgl || tgl <= hariIni };
+    });
+    const klaim = {};
+    (live ? (o.klaim || []) : []).forEach(k => { klaim[k.no] = k; });
+    st.kal = { items, klaim, isiPreview };
+    const aturan = { harian: 'Aturan main: 1 hari untuk 1 amplop', bebas: 'Semua amplop bisa langsung dibuka', hariH: 'Semua amplop terbuka di hari H' }[meta.mode] || '';
+    st.wrap.innerHTML = '<div class="scroller">' +
+      '<section class="pembuka-kal"><canvas class="jejak"></canvas><div class="pk-isi">' +
+      '<div class="foto-glow">' + foto(meta.foto, meta.pengirim || meta.penerima, 'foto-bulat') + '</div>' +
+      '<h1 class="judul-kal">' + esc(meta.judul || 'Ada Pesan Untukmu') + '</h1>' + (meta.sub ? '<p class="sub">' + nl2br(meta.sub) + '</p>' : '') +
+      '<button class="btn utama buka-kal">Buka Kejutan' + (meta.pengirim ? ' dari ' + esc(meta.pengirim) : '') + '</button></div>' +
+      '<div class="memuat" hidden><div class="spin">♥</div><p>' + esc(meta.loading || 'Menyiapkan kejutan…') + '</p></div></section>' +
+      '<section class="area-kal" hidden><p class="aturan">' + esc(aturan) + '</p><h2 class="judul-kal">' + jml + ' Amplop Kejutan</h2>' +
+      '<div class="tab-kal"><button class="aktif" data-tab="amplop">Amplop</button><button data-tab="dompet">Dompet kado <span class="jml-dompet">0</span></button></div>' +
+      '<div class="grid-kal">' + items.map(it => '<button class="amp" data-no="' + it.no + '"><span class="amp-bentuk"></span><span class="amp-no">' + pad(it.no, 2) + '</span><span class="amp-status"></span></button>').join('') + '</div>' +
+      '<div class="dompet" hidden></div>' + (meta.penutup ? '<p class="penutup-kal">' + nl2br(meta.penutup) + '</p>' : '') + '</section>' + brand(st) + '</div>' +
+      musikTombol(st, E.musikUrl(meta.musik)) + '<canvas class="efek-c"></canvas>' +
+      '<div class="modal-kal" hidden><div class="kartu-modal"><div class="ikon-m">👑</div><p class="lbl-m">Kado hari ini disahkan! 🎉</p><h3 class="judul-m"></h3><p class="no-m"></p><p class="desk-m"></p><div class="doa-m"></div><div class="media-m"></div><div class="kode-m"><small>Kode rahasia klaim</small><b></b></div><button class="btn utama klaim-m">Klaim &amp; simpan kado</button><button class="btn garis tutup-m">Tutup</button></div></div>';
+    const w = st.wrap;
+    pasangMusik(st, false);
+    perbaruiStatusKal(st);
+    jejakBintang(w.querySelector('.jejak'), st.c);
+    w.querySelector('.buka-kal').onclick = () => {
+      w.querySelector('.pk-isi').hidden = true; w.querySelector('.memuat').hidden = false;
+      if (st.audio) st.audio.play().then(() => w.querySelector('.musik').classList.add('main')).catch(() => {});
+      setTimeout(() => { w.querySelector('.pembuka-kal').hidden = true; w.querySelector('.area-kal').hidden = false; w.querySelector('.area-kal').classList.add('muncul'); }, live ? 1400 : 500);
+    };
+    w.querySelectorAll('.tab-kal button').forEach(b => { b.onclick = () => { w.querySelectorAll('.tab-kal button').forEach(x => x.classList.toggle('aktif', x === b)); const dom = b.dataset.tab === 'dompet'; w.querySelector('.grid-kal').hidden = dom; w.querySelector('.dompet').hidden = !dom; if (dom) renderDompet(st); }; });
+    w.querySelectorAll('.amp').forEach(b => { b.onclick = () => bukaAmplop(st, +b.dataset.no, b); });
+    const md = w.querySelector('.modal-kal');
+    md.querySelector('.tutup-m').onclick = () => { md.hidden = true; };
+    md.onclick = e => { if (e.target === md) md.hidden = true; };
+  }
+  function addDays(tgl, n) { const d = new Date(tgl + 'T12:00:00+07:00'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function perbaruiStatusKal(st) {
+    const w = st.wrap; let dompet = 0;
+    st.kal.items.forEach(it => {
+      const b = w.querySelector('.amp[data-no="' + it.no + '"]'); if (!b) return;
+      const k = st.kal.klaim[it.no] || {};
+      b.className = 'amp' + (!it.terbuka ? ' terkunci' : '') + (k.dibuka ? ' dibuka' : '') + (k.diklaim ? ' diklaim' : '');
+      b.querySelector('.amp-status').textContent = k.diklaim ? 'Diklaim' : k.dibuka ? 'Dibuka' : !it.terbuka ? tglPendekKal(it.tanggal) : 'Siap dibuka';
+      if (k.diklaim) dompet++;
+    });
+    w.querySelector('.jml-dompet').textContent = dompet;
+  }
+  function tglPendekKal(s) { if (!s) return ''; const p = s.split('-'); return +p[2] + ' ' + BLN[+p[1] - 1].slice(0, 3); }
+  function bukaAmplop(st, no, btn) {
+    const it = st.kal.items.find(x => x.no === no), k = st.kal.klaim[no] || {}, live = st.o.mode === 'live';
+    if (!it) return;
+    if (!it.terbuka && live) { btn.classList.add('goyang'); setTimeout(() => btn.classList.remove('goyang'), 600); toastKal(st, 'Sabar ya! Amplop ' + no + ' terbuka ' + tglPanjang(it.tanggal) + '.'); return; }
+    if (k.dibuka && k.isi) return tampilModal(st, no, k.isi, false);
+    if (!live) { const x = st.kal.isiPreview[no - 1] || E.contohKalender(no)[no - 1]; st.kal.klaim[no] = { no, dibuka: true, isi: x }; perbaruiStatusKal(st); return tampilModal(st, no, x, true); }
+    btn.classList.add('memuat-amp');
+    st.o.hooks.bukaAmplop(no).then(r => {
+      btn.classList.remove('memuat-amp');
+      if (!r.success) { toastKal(st, r.message); return; }
+      st.kal.klaim[no] = { no, dibuka: true, diklaim: r.data.diklaim, isi: r.data };
+      perbaruiStatusKal(st); tampilModal(st, no, r.data, true);
+    }).catch(() => { btn.classList.remove('memuat-amp'); toastKal(st, 'Koneksi bermasalah. Coba lagi.'); });
+  }
+  function tampilModal(st, no, isi, baru) {
+    const w = st.wrap, md = w.querySelector('.modal-kal'), k = st.kal.klaim[no] || {};
+    md.querySelector('.judul-m').textContent = isi.judul || 'Hadiah';
+    md.querySelector('.no-m').textContent = 'Amplop rahasia no. ' + pad(no, 2);
+    md.querySelector('.desk-m').textContent = isi.deskripsi || '';
+    md.querySelector('.doa-m').innerHTML = isi.pesan ? '<small>Pesan untukmu</small><p>' + nl2br(isi.pesan) + '</p>' : '';
+    md.querySelector('.doa-m').hidden = !isi.pesan;
+    md.querySelector('.media-m').innerHTML = isi.media ? '<img src="' + esc(E.img(isi.media, 900)) + '" alt="" referrerpolicy="no-referrer">' : '';
+    md.querySelector('.kode-m b').textContent = isi.kode || '-';
+    const kb = md.querySelector('.klaim-m');
+    kb.textContent = k.diklaim ? 'Sudah di dompet kado ✓' : 'Klaim & simpan kado'; kb.disabled = !!k.diklaim;
+    kb.onclick = () => {
+      const live = st.o.mode === 'live';
+      const p = live ? st.o.hooks.klaim(no) : Promise.resolve({ success: true, message: 'Pratinjau: kado diklaim.' });
+      kb.disabled = true; kb.textContent = 'Menyimpan…';
+      p.then(r => { if (r.success) { st.kal.klaim[no].diklaim = true; perbaruiStatusKal(st); kb.textContent = 'Sudah di dompet kado ✓'; efek(w.querySelector('.efek-c'), 'bintang', st.c, 1800); } else { kb.disabled = false; kb.textContent = 'Klaim & simpan kado'; toastKal(st, r.message); } });
+    };
+    md.hidden = false;
+    if (baru) efek(w.querySelector('.efek-c'), st.f.efek, st.c);
+  }
+  function renderDompet(st) {
+    const list = Object.values(st.kal.klaim).filter(k => k.diklaim && k.isi);
+    st.wrap.querySelector('.dompet').innerHTML = list.length ? list.sort((a, b) => a.no - b.no).map(k => '<div class="item-dompet"><span class="no-d">' + pad(k.no, 2) + '</span><div><b>' + esc(k.isi.judul) + '</b><p class="mut">' + esc(k.isi.deskripsi || '') + '</p></div><code>' + esc(k.isi.kode || '') + '</code></div>').join('') : '<p class="mut kosong">Belum ada kado yang diklaim. Buka amplop lalu klaim hadiahnya!</p>';
+  }
+  function toastKal(st, m) {
+    let t = st.wrap.querySelector('.toast-kal');
+    if (!t) { t = document.createElement('div'); t.className = 'toast-kal'; st.wrap.appendChild(t); }
+    t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 2600);
+  }
+  function jejakBintang(cv, c) {
+    if (!cv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = cv.getContext('2d'), ps = [];
+    let jalan = false;
+    const ukur = () => { cv.width = cv.clientWidth; cv.height = cv.clientHeight; };
+    ukur();
+    const tambah = e => {
+      const r = cv.getBoundingClientRect(), t = e.touches ? e.touches[0] : e;
+      for (let i = 0; i < 3; i++) ps.push({ x: t.clientX - r.left, y: t.clientY - r.top, vx: (Math.random() - .5) * 2, vy: (Math.random() - .5) * 2 - .5, a: 1, r: Math.random() * 3 + 2, col: i % 2 ? c.ac : '#F5C542' });
+      if (!jalan) { jalan = true; requestAnimationFrame(step); }
+    };
+    function step() {
+      if (cv.width !== cv.clientWidth) ukur();
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const p = ps[i]; p.x += p.vx; p.y += p.vy; p.a -= .02;
+        if (p.a <= 0) { ps.splice(i, 1); continue; }
+        ctx.globalAlpha = p.a; ctx.fillStyle = p.col; ctx.beginPath();
+        for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4, rr = k % 2 ? p.r * .4 : p.r; ctx.lineTo(p.x + Math.cos(ang) * rr, p.y + Math.sin(ang) * rr); }
+        ctx.fill();
+      }
+      if (ps.length) requestAnimationFrame(step); else jalan = false;
+    }
+    cv.parentElement.addEventListener('pointermove', tambah);
+    cv.parentElement.addEventListener('touchmove', tambah, { passive: true });
+  }
+
+  window.Engine = E;
+})();

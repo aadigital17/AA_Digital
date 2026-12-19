@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AA_Digital — Undangan Digital, Kado Interaktif & Kalender Kejutan</title>
+<meta name="description" content="Ribuan template undangan digital, kado digital interaktif, dan kalender kejutan. Pilih, bayar, edit sendiri, langsung bagikan.">
+<meta name="theme-color" content="#011230">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AA_Digital — Undangan, Kado & Kejutan Digital">
+<meta property="og:description" content="Belasan ribu template undangan digital, kado interaktif, dan kalender kejutan. Pesan, edit sendiri dari HP, langsung bagikan.">
+<meta property="og:image" content="assets/brand/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah">
+    <a class="logo" href="#/"><img class="logo-img" src="assets/brand/logo-128.png" alt="" width="40" height="40"><span id="nama-toko">AA<i>_</i>Digital</span></a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-nav="/">Beranda</a>
+      <a href="#/katalog/undangan" data-nav="/katalog-undangan">Undangan</a>
+      <a href="#/katalog/kado" data-nav="/katalog-kado">Kado</a>
+      <a href="#/katalog/kalender" data-nav="/katalog-kalender">Kalender</a>
+      <a href="#/produk" data-nav="/produk">Produk Digital</a>
+      <a href="#/pesanan" data-nav="/pesanan">Cek Pesanan</a>
+      <a href="#/buat" data-nav="/buat" class="nav-cta">✨ Buat Otomatis</a>
+    </nav>
+    <button class="ikon-btn menu-hp" id="menu-hp" aria-label="Menu"></button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- Beranda -->
+  <section data-hal id="hal-beranda" hidden>
+    <div class="hero-toko">
+      <div class="wadah">
+        <div>
+          <span class="badge info">✨ Siap pakai dalam 5 menit</span>
+          <h1 style="margin-top:12px">Undangan, kado &amp; kejutan <em>digital</em> yang bikin senyum</h1>
+          <p class="lead">Belasan ribu template dalam 7 tema: Islami, Adat Nusantara, Bunga &amp; Rustic, Anak &amp; Ceria, Modern, Sport, dan Klasik. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
+          <div class="hero-aksi">
+            <a class="btn utama" href="#/buat">✨ Buat otomatis</a>
+            <a class="btn" href="#/katalog/undangan">Lihat template undangan</a>
+            <a class="btn" href="#/katalog/kado">Kirim kado digital</a>
+          </div>
+          <div class="hero-stat" id="hero-stat"></div>
+        </div>
+        <div class="hero-ilu" id="hero-ilu" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><h2>Mau bikin apa hari ini?</h2></div>
+      <div class="lini-grid" id="lini-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-sig" id="seksi-sig">
+        <span class="lbl-sig">✦ Seri Signature</span>
+        <h2 style="margin-top:10px">Undangan premium dengan pembuka sinematik</h2>
+        <p class="mut">Gerbang keraton yang terbuka, segel lilin yang retak, buku dongeng, candi bentar, lentera terbang, sampai papan neon. Setiap tema dibuat tangan, lengkap dengan partikel bergerak dan huruf berkilau.</p>
+        <div class="sig-fitur"><span>🎬 Pembuka sinematik</span><span>📱 Mode Story</span><span>✨ Partikel &amp; kilau emas</span><span>🕌 Naskah sesuai agama &amp; adat</span></div>
+        <div class="sig-grid" id="sig-grid"></div>
+      </div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><h2>Pilih tema favoritmu</h2><p class="mut">Setiap tema punya ornamen, warna, dan huruf sendiri.</p></div><a class="btn kecil" href="#/katalog/undangan">Semua tema</a></div>
+      <div class="tema-grid" id="tema-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <a class="banner-oto" href="#/buat"><span class="bo-ik">✨</span><span><b>Tidak sempat memilih? Ceritakan saja.</b><br><span>Contoh: <i>“Undangan nikah Rani &amp; Dimas, 14 Februari 2027 di Gedung Melati, nuansa islami hijau.”</i> Kami pilihkan desain dan langsung mengisinya untukmu.</span></span><span class="btn utama">Coba sekarang</span></a>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><h2>Cara kerjanya gampang</h2></div>
+      <div class="langkah">
+        <div><h4>Pilih atau ceritakan</h4><p class="mut">Pilih dari belasan ribu desain, atau tulis keinginanmu dan sistem memilihkan yang cocok.</p></div>
+        <div><h4>Bayar via Lynk.id</h4><p class="mut">Pembayaran aman lewat QRIS, e-wallet, atau transfer bank.</p></div>
+        <div><h4>Edit &amp; bagikan</h4><p class="mut">Link editor pribadi dikirim ke WhatsApp. Isi sendiri, terbitkan, lalu sebar.</p></div>
+      </div>
+    </div></div>
+    <div class="seksi" id="unggulan"></div>
+    <div class="seksi seksi-testi" id="testimoni" hidden></div>
+  </section>
+
+  <!-- Buat otomatis -->
+  <section data-hal id="hal-buat" hidden>
+    <div class="buat-hero"><div class="wadah">
+      <span class="badge info">✨ Pembuatan otomatis</span>
+      <h1>Ceritakan keinginanmu, kami buatkan desainnya</h1>
+      <p class="lead">Tulis dengan bahasa sehari-hari atau isi formulir singkat. Sistem memilihkan template yang cocok dan mengisinya dengan data kamu, lengkap dengan naskah sesuai tema. Setelah bayar, undanganmu sudah jadi. Tinggal cek, lalu bagikan.</p>
+    </div></div>
+    <div class="wadah seksi">
+      <div class="buat-grid">
+        <div class="buat-form" id="buat-form"></div>
+        <div class="buat-hasil" id="buat-hasil"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Katalog -->
+  <section data-hal id="hal-katalog" hidden>
+    <div class="wadah seksi">
+      <div class="seksi-kepala"><div><h2 id="kat-judul">Katalog</h2><p class="mut" id="kat-sub"></p></div></div>
+      <div class="tab-lini" id="kat-tab"></div>
+      <div id="kat-personal"></div>
+      <div class="filter-bar">
+        <label class="cari"><span class="sr">Cari template</span><span id="ik-cari"></span><input id="kat-cari" type="search" placeholder="Cari nama atau kode template…" autocomplete="off"></label>
+        <select class="inp" id="kat-urut" style="width:auto;min-height:46px;border-radius:999px" aria-label="Urutkan">
+          <option value="populer">Terpopuler</option><option value="baru">Terbaru</option><option value="nama">Nama A–Z</option>
+        </select>
+      </div>
+      <div class="chips" id="kat-f1"></div>
+      <div class="chips" id="kat-f2"></div>
+      <div class="chips" id="kat-f3"></div>
+      <p class="mut kecil" id="kat-jumlah" style="margin:6px 0 12px"></p>
+      <div class="grid-tpl" id="kat-grid"></div>
+      <div class="muat-lagi"><button class="btn" id="kat-lagi" hidden>Muat lebih banyak</button></div>
+    </div>
+  </section>
+
+  <!-- Detail template -->
+  <section data-hal id="hal-detail" hidden>
+    <div class="wadah">
+      <div class="detail">
+        <div><div class="bingkai-hp"><div class="layar-hp"><div id="det-host"></div></div></div><div class="det-aksi-pratinjau" id="det-aksi" hidden></div></div>
+        <div class="info-detail" id="det-info"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Produk -->
+  <section data-hal id="hal-produk" hidden>
+    <div class="wadah seksi">
+      <div class="seksi-kepala"><div><h2>Produk Digital</h2><p class="mut">Ebook, template, dan file siap unduh. Link unduh pribadi dikirim setelah pembayaran.</p></div></div>
+      <div class="grid-tpl" id="produk-grid"></div>
+    </div>
+  </section>
+
+  <!-- Checkout -->
+  <section data-hal id="hal-checkout" hidden>
+    <div class="wadah seksi" style="max-width:720px">
+      <h2>Checkout</h2>
+      <div class="stepper" id="co-step"><span data-n="1" class="aktif">Data diri</span><span data-n="2">Bayar</span><span data-n="3">Konfirmasi</span></div>
+      <div id="co-isi"></div>
+    </div>
+  </section>
+
+  <!-- Cek pesanan -->
+  <section data-hal id="hal-pesanan" hidden>
+    <div class="wadah seksi" style="max-width:720px">
+      <h2>Cek Pesanan</h2>
+      <p class="mut" style="margin-bottom:14px">Masukkan kode pesanan dan email yang dipakai saat memesan.</p>
+      <form class="kotak" id="form-cek">
+        <div class="form-grid">
+          <label class="fld setengah"><span>Kode pesanan</span><input name="kode" placeholder="KD-XXXXXX" required autocomplete="off" style="text-transform:uppercase"></label>
+          <label class="fld setengah"><span>Email</span><input name="email" type="email" placeholder="nama@email.com" required autocomplete="email"></label>
+        </div>
+        <button class="btn utama blok" style="margin-top:14px">Cek status</button>
+      </form>
+      <div id="pesanan-saya"></div>
+      <div id="status-hasil" style="margin-top:16px"></div>
+    </div>
+  </section>
+
+  <!-- Kwitansi verifikasi / unduh / syarat -->
+  <section data-hal id="hal-kwitansi" hidden><div class="wadah seksi" style="max-width:560px" id="kw-isi"></div></section>
+  <section data-hal id="hal-unduh" hidden><div class="wadah seksi" style="max-width:560px" id="unduh-isi"></div></section>
+  <!-- Kebijakan: S&K, revisi & refund, privasi -->
+  <section data-hal id="hal-syarat" hidden>
+    <div class="wadah seksi dok">
+      <nav class="dok-tab"><a href="#/syarat" class="aktif">Syarat &amp; Ketentuan</a><a href="#/refund">Revisi &amp; Refund</a><a href="#/privasi">Privasi</a></nav>
+      <h1>Syarat &amp; Ketentuan</h1>
+      <p class="mut">Berlaku sejak 12 Desember 2026. Dengan membuat pesanan di <span data-cfg="NAMA_TOKO">AA_Digital</span>, Anda menyetujui ketentuan berikut.</p>
+
+      <h2>1. Tentang layanan</h2>
+      <p><span data-cfg="NAMA_TOKO">AA_Digital</span> ("kami") menyediakan undangan digital, kado digital interaktif, kalender kejutan, dan produk unduhan ("Produk"). Produk dipesan lewat situs ini, lalu diedit sendiri oleh pembeli ("Anda") melalui link editor pribadi.</p>
+
+      <h2>2. Pemesanan &amp; pembayaran</h2>
+      <ul>
+        <li>Harga tertera dalam Rupiah dan sudah termasuk biaya layanan, kecuali disebutkan lain.</li>
+        <li>Pembayaran diproses oleh Lynk.id. Kami tidak menerima dan tidak menyimpan data kartu, PIN, atau rekening Anda.</li>
+        <li>Setiap pesanan mendapat kode unik (contoh: KD-AB12CD). Pesanan yang belum dibayar akan batal otomatis setelah batas waktu yang tertera di halaman pembayaran.</li>
+        <li>Setelah membayar, lakukan konfirmasi dengan nomor transaksi atau bukti bayar. Kami berusaha memverifikasi paling lambat 1×24 jam.</li>
+        <li>Setelah pembayaran terverifikasi, link editor, PIN awal, dan kwitansi resmi ber-QR dikirim ke WhatsApp dan/atau email Anda.</li>
+      </ul>
+
+      <h2>3. Link editor &amp; PIN</h2>
+      <ul>
+        <li>Link editor dan PIN bersifat pribadi. Jangan bagikan keduanya kepada orang lain.</li>
+        <li>Perubahan yang dilakukan oleh siapa pun yang memegang link dan PIN Anda menjadi tanggung jawab Anda.</li>
+        <li>Bila link hilang atau bocor, hubungi admin untuk dibuatkan link baru. Link lama otomatis tidak berlaku.</li>
+      </ul>
+
+      <h2>4. Masa edit &amp; masa tayang</h2>
+      <p>Masa edit dan masa tayang mengikuti paket yang Anda pilih (tertera di halaman paket). Setelah masa edit berakhir, halaman tetap tayang sampai masa tayang habis. Perpanjangan dapat diminta melalui admin.</p>
+
+      <h2>5. Fitur Buat Otomatis</h2>
+      <p>Fitur ini mengisi nama, tanggal, tempat, dan naskah secara otomatis berdasarkan keterangan yang Anda tulis. Hasilnya adalah titik awal. Periksa kembali ejaan nama, gelar, tanggal, jam, dan alamat sebelum menerbitkan halaman. Semua isian tetap bisa Anda ubah sendiri di editor.</p>
+
+      <h2>6. Isi yang Anda unggah</h2>
+      <ul>
+        <li>Teks, foto, video, musik, nomor rekening/e-wallet, dan data tamu yang Anda masukkan sepenuhnya menjadi tanggung jawab Anda.</li>
+        <li>Dilarang memuat konten yang melanggar hukum, mengandung SARA, pornografi, ujaran kebencian, penipuan, atau melanggar hak cipta orang lain (termasuk musik berhak cipta tanpa izin).</li>
+        <li>Kami berhak menonaktifkan halaman yang melanggar ketentuan ini tanpa pengembalian dana.</li>
+      </ul>
+
+      <h2>7. Uang &amp; hadiah</h2>
+      <p>Aplikasi kami tidak memindahkan uang antarpengguna. Informasi rekening, angpao, atau voucher di dalam undangan/kado hanya ditampilkan apa adanya dari pengirim. Transaksi antara Anda dan tamu/penerima berada di luar tanggung jawab kami.</p>
+
+      <h2>8. Hak kekayaan intelektual</h2>
+      <p>Desain template, kode program, dan merek <span data-cfg="NAMA_TOKO">AA_Digital</span> adalah milik kami. Pembelian memberi Anda hak pakai untuk acara/momen yang dipesan. Template tidak boleh disalin, dijual ulang, atau dipakai untuk membuat produk serupa. Lisensi produk unduhan mengikuti deskripsi produknya. Bila tidak disebutkan, lisensinya untuk penggunaan pribadi.</p>
+
+      <h2>9. Ketersediaan layanan</h2>
+      <p>Layanan berjalan di atas infrastruktur pihak ketiga (Google, GitHub, Lynk.id, dan penyedia WhatsApp gateway). Kami berupaya agar halaman selalu dapat diakses, tetapi gangguan dari pihak ketiga dapat terjadi. Tanggung jawab kami paling besar senilai pesanan yang Anda bayar.</p>
+
+      <h2>10. Perubahan &amp; kontak</h2>
+      <p>Ketentuan ini dapat diperbarui sewaktu-waktu. Versi terbaru selalu tersedia di halaman ini. Pertanyaan: WhatsApp <span data-cfg="WA_ADMIN_PUBLIK">admin</span> atau email <span data-cfg="EMAIL_ADMIN_PUBLIK">admin</span>.</p>
+    </div>
+  </section>
+
+  <section data-hal id="hal-refund" hidden>
+    <div class="wadah seksi dok">
+      <nav class="dok-tab"><a href="#/syarat">Syarat &amp; Ketentuan</a><a href="#/refund" class="aktif">Revisi &amp; Refund</a><a href="#/privasi">Privasi</a></nav>
+      <h1>Kebijakan Revisi &amp; Refund</h1>
+      <p class="mut">Berlaku sejak 12 Desember 2026.</p>
+
+      <h2>Revisi</h2>
+      <ul>
+        <li><b>Edit mandiri tanpa batas</b> selama masa edit aktif: teks, foto, musik, daftar tamu, jadwal buka kado, isi amplop, dan ganti template dalam jenis produk yang sama.</li>
+        <li><b>Bantuan admin</b> untuk hal teknis (link baru, reset PIN, perpanjangan, kendala tampilan) tidak dipungut biaya.</li>
+        <li><b>Bantuan pengisian oleh admin</b> (misalnya mengetikkan ulang isi atau mengganti foto atas nama Anda) maksimal 2 kali per pesanan.</li>
+        <li>Desain khusus di luar template yang tersedia tidak termasuk dalam paket.</li>
+      </ul>
+
+      <h2>Refund (pengembalian dana)</h2>
+      <p>Produk kami berupa produk digital yang langsung dapat dipakai setelah link akses dikirim. Karena itu, pada dasarnya pembayaran tidak dapat dikembalikan, <b>kecuali</b> dalam kondisi berikut:</p>
+      <ol>
+        <li><b>Pembayaran ganda atau kelebihan bayar.</b> Selisihnya dikembalikan penuh.</li>
+        <li><b>Link akses tidak terkirim</b> lebih dari 3×24 jam setelah pembayaran terverifikasi dan admin tidak dapat menyelesaikannya. Anda boleh memilih refund penuh atau tetap dikirimi akses.</li>
+        <li><b>Gangguan dari sistem kami</b> yang membuat halaman tidak dapat dibuka lebih dari 3×24 jam berturut-turut selama masa tayang dan tidak dapat diperbaiki. Kompensasinya berupa perpanjangan masa tayang atau refund sebagian secara proporsional.</li>
+      </ol>
+      <p>Refund <b>tidak</b> berlaku untuk:</p>
+      <ul>
+        <li>berubah pikiran setelah link akses dikirim;</li>
+        <li>salah memilih template (template dapat diganti sendiri di editor);</li>
+        <li>kesalahan isian nama, tanggal, atau alamat;</li>
+        <li>acara batal atau ditunda (tanggal dapat diubah selama masa edit);</li>
+        <li>halaman dinonaktifkan karena melanggar Syarat &amp; Ketentuan.</li>
+      </ul>
+
+      <h2>Cara mengajukan</h2>
+      <ol>
+        <li>Hubungi WhatsApp <span data-cfg="WA_ADMIN_PUBLIK">admin</span> atau email <span data-cfg="EMAIL_ADMIN_PUBLIK">admin</span> paling lambat 7 hari sejak tanggal pembayaran.</li>
+        <li>Sertakan kode pesanan, bukti pembayaran, dan alasan pengajuan.</li>
+        <li>Pengajuan yang disetujui diproses paling lambat 7 hari kerja melalui transfer ke rekening atau e-wallet atas nama pemesan.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section data-hal id="hal-privasi" hidden>
+    <div class="wadah seksi dok">
+      <nav class="dok-tab"><a href="#/syarat">Syarat &amp; Ketentuan</a><a href="#/refund">Revisi &amp; Refund</a><a href="#/privasi" class="aktif">Privasi</a></nav>
+      <h1>Kebijakan Privasi</h1>
+      <p class="mut">Berlaku sejak 12 Desember 2026. Kebijakan ini menjelaskan cara <span data-cfg="NAMA_TOKO">AA_Digital</span> mengumpulkan, memakai, dan melindungi data pribadi Anda, dengan mengacu pada Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+
+      <h2>1. Data yang kami kumpulkan</h2>
+      <ul>
+        <li><b>Data pemesan:</b> nama, email, nomor WhatsApp, kode pesanan, nomor transaksi atau bukti bayar, dan riwayat pesanan.</li>
+        <li><b>Isi proyek:</b> nama tokoh/penerima, nama orang tua, tanggal dan lokasi acara, foto, tautan video, voice note, pesan, serta nomor rekening/e-wallet bila Anda mengisinya.</li>
+        <li><b>Data tamu &amp; penerima:</b> nama tamu, nomor WhatsApp tamu (bila Anda mengunggahnya), konfirmasi kehadiran, ucapan, dan balasan kado.</li>
+        <li><b>Data teknis terbatas:</b> jumlah kunjungan halaman (dalam bentuk total) dan waktu kado/amplop dibuka. Kami tidak memasang pelacak iklan.</li>
+        <li><b>Penyimpanan di perangkat Anda:</b> browser menyimpan sesi editor dan data checkout agar Anda tidak perlu mengetik ulang.</li>
+      </ul>
+
+      <h2>2. Untuk apa data dipakai</h2>
+      <ul>
+        <li>Memproses pesanan dan pembayaran, serta mengirim link akses, kwitansi, dan notifikasi.</li>
+        <li>Menampilkan halaman undangan/kado sesuai isian Anda dan mengirim ringkasan RSVP kepada Anda.</li>
+        <li>Layanan pelanggan, keamanan, dan pencegahan penyalahgunaan.</li>
+        <li>Informasi promo lewat WhatsApp hanya kepada pelanggan. Anda bisa berhenti menerimanya kapan saja dengan menghubungi admin.</li>
+      </ul>
+      <p>Kami <b>tidak menjual</b> data pribadi Anda dan tidak memakainya untuk iklan pihak ketiga.</p>
+
+      <h2>3. Pihak ketiga yang membantu kami</h2>
+      <ul>
+        <li><b>Google</b> (Drive, Sheets, Gmail): penyimpanan data dan pengiriman email.</li>
+        <li><b>Lynk.id</b>: pemrosesan pembayaran.</li>
+        <li><b>Fonnte</b>: pengiriman pesan WhatsApp.</li>
+        <li><b>GitHub Pages</b>, <b>Google Fonts</b>, dan CDN pustaka publik: penyajian situs. Layanan ini dapat menerima alamat IP perangkat Anda saat halaman dimuat.</li>
+      </ul>
+
+      <h2>4. Halaman yang Anda terbitkan bersifat publik</h2>
+      <p>Halaman undangan/kado yang sudah diterbitkan dapat dibuka oleh siapa pun yang memiliki link-nya. Foto di halaman undangan disimpan dengan akses "siapa saja yang memiliki link". Jangan mengunggah dokumen sensitif seperti KTP atau KK. Voice note dan isi kado yang terkunci baru dikirim oleh server pada waktunya.</p>
+
+      <h2>5. Keamanan</h2>
+      <p>PIN dan kata sandi disimpan dalam bentuk hash (tidak dapat dibaca kembali). Kunci rahasia aplikasi disimpan di server dan akses admin dibatasi. Meski demikian, tidak ada sistem yang sepenuhnya bebas risiko. Jagalah link editor dan PIN Anda.</p>
+
+      <h2>6. Berapa lama data disimpan</h2>
+      <ul>
+        <li>Data pesanan dan kwitansi disimpan untuk keperluan pembukuan.</li>
+        <li>Isi proyek dan data tamu disimpan selama masa tayang. Setelah itu kami dapat mengarsipkan atau menghapusnya.</li>
+        <li>Anda dapat meminta penghapusan lebih awal. Isi proyek, data tamu, dan media akan dihapus permanen.</li>
+      </ul>
+
+      <h2>7. Hak Anda</h2>
+      <p>Anda berhak meminta salinan data, memperbaiki data (sebagian besar bisa langsung di editor), meminta penghapusan, menarik persetujuan, dan menolak pesan promosi. Hubungi WhatsApp <span data-cfg="WA_ADMIN_PUBLIK">admin</span> atau email <span data-cfg="EMAIL_ADMIN_PUBLIK">admin</span> dengan menyebutkan kode pesanan. Kami tanggapi paling lambat 3×24 jam.</p>
+
+      <h2>8. Data anak</h2>
+      <p>Layanan ini ditujukan bagi pengguna dewasa. Data anak, misalnya pada undangan aqiqah, khitanan, atau ulang tahun anak, dimasukkan oleh orang tua atau wali yang bertanggung jawab atas isinya.</p>
+
+      <h2>9. Perubahan kebijakan</h2>
+      <p>Kebijakan ini dapat diperbarui sewaktu-waktu. Perubahan penting akan kami umumkan di situs ini.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="kaki">
+  <div class="wadah">
+    <div class="kaki-merek"><img src="assets/brand/logo-128.png" alt="" width="56" height="56"><div><b id="kaki-nama">AA_Digital</b><br><span>Undangan, kado &amp; kejutan digital.</span></div></div>
+    <div class="kaki-tautan"><a href="#/buat">Buat otomatis</a> · <a href="#/syarat">Syarat &amp; ketentuan</a> · <a href="#/refund">Revisi &amp; refund</a> · <a href="#/privasi">Kebijakan privasi</a> · <a href="#/pesanan">Cek pesanan</a> · <a href="admin.html" rel="nofollow">Admin</a></div>
+  </div>
+</footer>
+<a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
+
+<script src="js/config.js?v=1"></script>
+<script src="js/core.js?v=5"></script>
+<script src="js/engine.js?v=5"></script>
+<script src="js/otomatis.js?v=5"></script>
+<script src="js/toko.js?v=5"></script>
+</body>
+</html>
