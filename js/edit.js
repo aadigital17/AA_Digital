@@ -142,7 +142,7 @@
       '<span class="status-simpan" id="status-simpan"><i></i><span>Tersimpan</span></span>' +
       '<button class="btn kecil" id="btn-simpan">' + T.ikon('check', 16) + ' <span class="sembunyi-hp">Simpan</span></button>' + (ADMIN ? '' : '<button class="btn kecil utama" id="btn-bagikan">' + T.ikon('send', 16) + ' <span class="sembunyi-hp">Bagikan</span></button>') + '</div>' +
       '<nav class="ed-tab">' + tabs.map(t => '<button data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'aktif' : '') + '">' + T.ikon(t[1], 16) + t[2] + '</button>').join('') + '</nav></header>' +
-      (!bisaEdit() ? '<div class="wadah" style="margin-top:12px"><div class="info-box warn">' + T.ikon('lock') + ' Masa edit berakhir ' + T.tgl(p.aktifSampai) + '. Halaman tetap tayang sampai ' + T.tgl(p.tayangSampai) + '. Hubungi admin untuk perpanjang.</div></div>' : '') +
+      (!bisaEdit() ? '<div class="wadah" style="margin-top:12px"><div class="info-box warn">' + T.ikon('lock') + ' Masa edit berakhir ' + T.tgl(p.aktifSampai) + '. ' + (String(p.tayangSampai).slice(0, 4) >= '9000' ? 'Halaman tetap tayang selamanya (paket Lifetime).' : 'Halaman tetap tayang sampai ' + T.tgl(p.tayangSampai) + '. Hubungi admin untuk perpanjang.') + '</div></div>' : '') +
       (!ADMIN && !p.terbit ? '<div class="wadah" style="margin-top:12px;max-width:1400px"><div class="info-box">' + T.ikon('info') + '<span>Halaman belum terbit. Lengkapi isinya, lalu tekan <b>Bagikan → Terbitkan</b>.</span></div></div>' : '') +
       '<div id="ed-isi"></div>';
     $$('.ed-tab button').forEach(x => { x.onclick = () => { st.tab = x.dataset.tab; $$('.ed-tab button').forEach(y => y.classList.toggle('aktif', y === x)); tampilTab(); }; });
@@ -187,8 +187,17 @@
     'd.cerita': () => ({ judul: '', tanggal: '', isi: '' }),
     'd.hadiah': () => ({ bank: '', norek: '', an: '' }),
     'd.rundown': () => ({ jam: '', kegiatan: '' }),
-    'd.pengumuman': () => ({ judul: '', isi: '' })
+    'd.pengumuman': () => ({ judul: '', isi: '' }),
+    'd.pengisi': () => ({ peran: '', nama: '' }),
+    'd.kontak': () => ({ nama: '', peran: '', wa: '' }),
+    'd.dresscode.warna': () => '#C9A96E'
   };
+  function warnaFld(path, maks) {
+    const arr = getPath(root(), path) || [];
+    return '<div class="fld"><span>Palet warna pakaian <small>(' + arr.length + '/' + maks + ')</small></span><div class="warna-baris">' +
+      arr.map((w, i) => '<span class="warna-item"><input type="color" data-p="' + path + '.' + i + '" value="' + esc(/^#[0-9a-f]{6}$/i.test(w) ? w : '#cccccc') + '" aria-label="Warna ' + (i + 1) + '"' + dis() + '>' + (bisaEdit() ? '<button class="ikon-btn" data-hapus="' + path + '" data-i="' + i + '" aria-label="Hapus warna">' + T.ikon('x', 14) + '</button>' : '') + '</span>').join('') +
+      (bisaEdit() && arr.length < maks ? '<button class="btn kecil" data-tambah="' + path + '">' + T.ikon('plus', 16) + ' Warna</button>' : '') + '</div><small>Tamu melihat lingkaran warna ini di undangan. Kosongkan judul dan warna bila tidak ada dresscode.</small></div>';
+  }
   function repeater(path, judul, itemFn, maks, bantu) {
     const arr = getPath(root(), path) || [];
     return '<div class="kotak"><h3>' + esc(judul) + '</h3>' + (bantu ? '<p class="mut kecil" style="margin:-6px 0 12px">' + esc(bantu) + '</p>' : '') +
@@ -241,13 +250,17 @@
       (fi.cerita === false ? '' : repeater('d.cerita', 'Cerita kami', (pp) => fld(pp + '.judul', 'Judul', { lebar: 'setengah', maks: 60 }) + fld(pp + '.tanggal', 'Waktu', { lebar: 'setengah', maks: 30, ph: '2021' }) + fld(pp + '.isi', 'Cerita', { tipe: 'textarea', maks: 600 }), 6)) +
       (fi.hadiah === false ? '' : repeater('d.hadiah', 'Tanda kasih (rekening / e-wallet)', (pp) => fld(pp + '.bank', 'Bank / e-wallet', { lebar: 'setengah', maks: 40 }) + fld(pp + '.norek', 'Nomor', { lebar: 'setengah', maks: 40 }) + fld(pp + '.an', 'Atas nama', { maks: 60 }), 4, 'Hanya ditampilkan untuk tamu. Aplikasi tidak memproses transfer.') + kotak('Alamat kirim kado', fld('d.alamatKado', 'Alamat (opsional)', { tipe: 'textarea', rows: 2, maks: 300 }))) +
       repeater('d.rundown', 'Susunan acara (rundown)', (pp) => fld(pp + '.jam', 'Jam', { lebar: 'setengah', maks: 12, ph: '09.00' }) + fld(pp + '.kegiatan', 'Kegiatan', { lebar: 'setengah', maks: 120, ph: 'Akad nikah' }), 20, 'Tampil sebagai linimasa di undangan. Kosongkan bila tidak perlu.') +
+      repeater('d.pengisi', 'Pengisi acara / lineup', (pp) => fld(pp + '.peran', 'Peran', { lebar: 'setengah', maks: 40, ph: 'Pembawa acara' }) + fld(pp + '.nama', 'Nama', { lebar: 'setengah', maks: 80, ph: 'Rizky & Nadia' }), 12, 'MC, pengisi sambutan, band, pembicara, atau bintang tamu.') +
+      kotak('Dresscode', fld('d.dresscode.judul', 'Tema pakaian', { lebar: 'setengah', maks: 60, ph: 'Formal / Batik' }) + fld('d.dresscode.hindari', 'Mohon hindari (opsional)', { lebar: 'setengah', maks: 80, ph: 'Putih polos' }) + warnaFld('d.dresscode.warna', 5) + fld('d.dresscode.catatan', 'Catatan', { tipe: 'textarea', rows: 2, maks: 200 })) +
       repeater('d.pengumuman', 'Info penting / pengumuman', (pp) => fld(pp + '.judul', 'Judul', { maks: 60, ph: 'Dress code' }) + fld(pp + '.isi', 'Isi', { tipe: 'textarea', maks: 400, ph: 'Nuansa putih & sage. Mohon hadir 15 menit lebih awal.' }), 5) +
+      repeater('d.kontak', 'Contact person', (pp) => fld(pp + '.nama', 'Nama', { lebar: 'setengah', maks: 60 }) + fld(pp + '.peran', 'Peran', { lebar: 'setengah', maks: 40, ph: 'Panitia' }) + fld(pp + '.wa', 'Nomor WhatsApp', { tipe: 'tel', lebar: 'setengah', maks: 20, ph: '0812…' }), 4, 'Tamu bisa langsung chat WhatsApp dari undangan.') +
+      kotak('Ketentuan undangan', fld('d.ketentuan', 'Ketentuan (satu baris = satu poin)', { tipe: 'textarea', rows: 4, maks: 800, ph: 'Harap hadir 15 menit sebelum acara.\nUndangan berlaku untuk 2 orang.' })) +
       kotak('Video & peta', fld('d.video', 'Video YouTube (opsional)', { tipe: 'url', ph: 'https://youtu.be/…', bantu: 'Video prewedding/teaser. Dimuat hanya saat tamu menekan tombol putar.' }) +
         fld('d.tampilPeta', 'Peta lokasi di kartu acara', { tipe: 'switch', lebar: 'setengah', bantu: 'Tamu menekan "Tampilkan peta" untuk melihat peta Google tanpa keluar dari undangan.' })) +
       kotak('RSVP & tamu', fld('d.menuMakan', 'Pilihan menu hidangan (opsional)', { ph: 'Ayam bakar, Ikan, Vegetarian', bantu: 'Pisahkan dengan koma. Tamu yang hadir memilih salah satu; rekapnya ada di tab Ucapan.' }) +
         fld('d.tampilQr', 'Kartu tamu ber-QR untuk check-in', { tipe: 'switch', lebar: 'setengah', bantu: 'Muncul di link personal tiap tamu (?to=Nama). Petugas scan di lokasi.' }) +
         fld('d.tampilDok', 'Tombol cepat Ucapan · Kado · QR', { tipe: 'switch', lebar: 'setengah' })) +
-      kotak('Musik & tampilan', fld('d.format', 'Format tampilan', { tipe: 'select', opsi: [['gulir', 'Gulir biasa (scroll)'], ['story', 'Mode Story (geser per layar, seperti Instagram)']], bantu: 'Mode Story menampilkan undangan per layar dan maju otomatis. Tamu bisa ketuk kanan/kiri, geser, atau membuka daftar bagian (☰).' }) + fld('d.storyAuto', 'Story maju otomatis', { tipe: 'switch', lebar: 'setengah', bantu: 'Matikan bila ingin tamu menggeser sendiri.' }) + musikFld('d.musik') + fld('d.livestream', 'Link siaran langsung', { tipe: 'url', lebar: 'setengah', ph: 'https://youtube.com/…' }) + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', maks: 500 }) + fld('d.tampilRsvp', 'Tampilkan form RSVP', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilUcapan', 'Tampilkan ucapan tamu', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilHitung', 'Tampilkan hitung mundur', { tipe: 'switch', lebar: 'setengah' })) +
+      kotak('Musik & tampilan', fld('d.format', 'Format tampilan', { tipe: 'select', opsi: [['gulir', 'Gulir biasa (scroll)'], ['story', 'Mode Story (geser per layar, seperti Instagram)'], ['aplikasi', 'Mode Aplikasi (halaman penuh + menu bawah)']], bantu: 'Mode Story maju otomatis per layar. Mode Aplikasi membagi undangan menjadi halaman penuh dengan menu tab di bawah layar.' }) + fld('d.storyAuto', 'Story maju otomatis', { tipe: 'switch', lebar: 'setengah', bantu: 'Matikan bila ingin tamu menggeser sendiri.' }) + musikFld('d.musik') + fld('d.livestream', 'Link siaran langsung', { tipe: 'url', lebar: 'setengah', ph: 'https://youtube.com/…' }) + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', maks: 500 }) + fld('d.tampilRsvp', 'Tampilkan form RSVP', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilUcapan', 'Tampilkan ucapan tamu', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilHitung', 'Tampilkan hitung mundur', { tipe: 'switch', lebar: 'setengah' })) +
       kotak('Pesan WhatsApp untuk tamu', fld('d.pesanWa', 'Template pesan', { tipe: 'textarea', rows: 5, maks: 800, bantu: 'Gunakan {nama} untuk nama tamu dan {link} untuk link undangan personal.' }));
   }
   function formKado() {
@@ -569,7 +582,7 @@
         };
         const gambar = () => {
           const bolehSig = ADMIN || !!fitur().signature;
-          const hit = items.filter(it => { const f = E.parse(it[0]); return f && (bolehSig || !f.sig) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : f.tema === tema)); });
+          const hit = items.filter(it => { const f = E.parse(it[0]); return f && (bolehSig || !f.sig) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'konsep' ? f.kon : f.tema === tema && !f.kon)); });
           $('#pt-grid', m).innerHTML = hit.slice(0, n).map(it => '<button class="kartu-tpl" data-kode="' + it[0] + '" style="text-align:left">' + E.thumb(it[0], prs) + '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + it[0] + (it[0] === p.kode ? ' · dipakai' : '') + '</small></span></button>').join('');
           $('#pt-lagi', m).hidden = hit.length <= n;
           $$('#pt-grid [data-kode]', m).forEach(b => { b.onclick = () => coba(b.dataset.kode); });
@@ -578,7 +591,7 @@
         $('#pt-warna', m).onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; warna = b.dataset.w; $$('#pt-warna .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); };
         $('#pt-lagi', m).onclick = () => { n += 48; gambar(); };
         const ptt = $('#pt-tema', m);
-        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + E.D.tema.map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
+        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + '<button class="chip" data-t="konsep">◆ Konsep</button>' + E.D.tema.map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
         gambar();
       }
     });

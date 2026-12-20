@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=7">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 </head>
@@ -30,6 +30,7 @@
       <a href="#/katalog/kado" data-nav="/katalog-kado">Kado</a>
       <a href="#/katalog/kalender" data-nav="/katalog-kalender">Kalender</a>
       <a href="#/produk" data-nav="/produk">Produk Digital</a>
+      <a href="#/promo" data-nav="/promo">🎟️ Promo</a>
       <a href="#/pesanan" data-nav="/pesanan">Cek Pesanan</a>
       <a href="#/buat" data-nav="/buat" class="nav-cta">✨ Buat Otomatis</a>
     </nav>
@@ -45,7 +46,7 @@
         <div>
           <span class="badge info">✨ Siap pakai dalam 5 menit</span>
           <h1 style="margin-top:12px">Undangan, kado &amp; kejutan <em>digital</em> yang bikin senyum</h1>
-          <p class="lead">Belasan ribu template dalam 7 tema: Islami, Adat Nusantara, Bunga &amp; Rustic, Anak &amp; Ceria, Modern, Sport, dan Klasik. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
+          <p class="lead">Belasan ribu template dalam 10 tema: Islami, Adat Nusantara, Bunga &amp; Rustic, Anak &amp; Ceria, Modern, Sport, Klasik, Kantor, Sekolah, serta Natal &amp; Tahun Baru. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
           <div class="hero-aksi">
             <a class="btn utama" href="#/buat">✨ Buat otomatis</a>
             <a class="btn" href="#/katalog/undangan">Lihat template undangan</a>
@@ -70,11 +71,18 @@
       </div>
     </div></div>
     <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-kon">◆ Seri Konsep</span><h2 style="margin-top:10px">Undangan yang bercerita</h2><p class="mut">Paspor, boarding pass, playlist musik, malam penghargaan, koran edisi khusus, dan tiket konser. Tampil seperti aplikasi dengan menu di bawah layar.</p></div><a class="btn kecil" href="#/katalog/undangan/konsep">Lihat semua</a></div>
+      <div class="sig-grid kon-grid" id="kon-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><div><h2>Pilih tema favoritmu</h2><p class="mut">Setiap tema punya ornamen, warna, dan huruf sendiri.</p></div><a class="btn kecil" href="#/katalog/undangan">Semua tema</a></div>
       <div class="tema-grid" id="tema-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
       <a class="banner-oto" href="#/buat"><span class="bo-ik">✨</span><span><b>Tidak sempat memilih? Ceritakan saja.</b><br><span>Contoh: <i>“Undangan nikah Rani &amp; Dimas, 14 Februari 2027 di Gedung Melati, nuansa islami hijau.”</i> Kami pilihkan desain dan langsung mengisinya untukmu.</span></span><span class="btn utama">Coba sekarang</span></a>
+    </div></div>
+    <div class="seksi" id="seksi-promo" hidden><div class="wadah">
+      <a class="banner-promo" href="#/promo"><span class="bp-ik">🎟️</span><span class="bp-teks"><b id="bp-judul">Follow &amp; dapatkan diskon</b><span>Ikuti akun Instagram, TikTok, dan YouTube kami, kirim bukti, lalu terima kode diskon pribadi lewat WhatsApp.</span></span><span class="btn putih kecil">Klaim promo</span></a>
     </div></div>
     <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><h2>Cara kerjanya gampang</h2></div>
@@ -151,6 +159,11 @@
     </div>
   </section>
 
+  <!-- Promo follower -->
+  <section data-hal id="hal-promo" hidden>
+    <div class="wadah seksi" style="max-width:860px" id="promo-isi"></div>
+  </section>
+
   <!-- Cek pesanan -->
   <section data-hal id="hal-pesanan" hidden>
     <div class="wadah seksi" style="max-width:720px">
@@ -176,7 +189,7 @@
     <div class="wadah seksi dok">
       <nav class="dok-tab"><a href="#/syarat" class="aktif">Syarat &amp; Ketentuan</a><a href="#/refund">Revisi &amp; Refund</a><a href="#/privasi">Privasi</a></nav>
       <h1>Syarat &amp; Ketentuan</h1>
-      <p class="mut">Berlaku sejak 12 Desember 2026. Dengan membuat pesanan di <span data-cfg="NAMA_TOKO">AA_Digital</span>, Anda menyetujui ketentuan berikut.</p>
+      <p class="mut">Berlaku sejak 12 Desember 2026, diperbarui 20 Desember 2026. Dengan membuat pesanan di <span data-cfg="NAMA_TOKO">AA_Digital</span>, Anda menyetujui ketentuan berikut.</p>
 
       <h2>1. Tentang layanan</h2>
       <p><span data-cfg="NAMA_TOKO">AA_Digital</span> ("kami") menyediakan undangan digital, kado digital interaktif, kalender kejutan, dan produk unduhan ("Produk"). Produk dipesan lewat situs ini, lalu diedit sendiri oleh pembeli ("Anda") melalui link editor pribadi.</p>
@@ -187,7 +200,8 @@
         <li>Pembayaran diproses oleh Lynk.id. Kami tidak menerima dan tidak menyimpan data kartu, PIN, atau rekening Anda.</li>
         <li>Setiap pesanan mendapat kode unik (contoh: KD-AB12CD). Pesanan yang belum dibayar akan batal otomatis setelah batas waktu yang tertera di halaman pembayaran.</li>
         <li>Setelah membayar, lakukan konfirmasi dengan nomor transaksi atau bukti bayar. Kami berusaha memverifikasi paling lambat 1×24 jam.</li>
-        <li>Setelah pembayaran terverifikasi, link editor, PIN awal, dan kwitansi resmi ber-QR dikirim ke WhatsApp dan/atau email Anda.</li>
+        <li>Setelah pembayaran terverifikasi, link editor dan kwitansi resmi ber-QR dikirim ke WhatsApp dan/atau email Anda. Saat pertama membuka link editor, Anda membuat PIN 6 digit sendiri.</li>
+        <li><b>Promo follower:</b> kode diskon pribadi (FOL-…) diberikan setelah kami memeriksa bahwa Anda mengikuti semua akun yang disyaratkan. Satu orang, satu email, satu nomor WhatsApp, dan satu akun media sosial hanya bisa klaim sekali. Kode hanya berlaku untuk email yang mengklaim, sekali pakai, dan punya masa berlaku. Kode dapat dibatalkan bila data atau bukti ternyata tidak benar, atau bila Anda berhenti mengikuti sebelum kode dipakai. Harga promo dibayar lewat link Lynk.id khusus yang tampil di halaman pembayaran.</li>
       </ul>
 
       <h2>3. Link editor &amp; PIN</h2>
@@ -199,6 +213,7 @@
 
       <h2>4. Masa edit &amp; masa tayang</h2>
       <p>Masa edit dan masa tayang mengikuti paket yang Anda pilih (tertera di halaman paket). Setelah masa edit berakhir, halaman tetap tayang sampai masa tayang habis. Perpanjangan dapat diminta melalui admin.</p>
+      <p><b>Paket Lifetime (tayang selamanya)</b> berarti halaman Anda tidak punya tanggal berakhir dan tetap bisa dibuka selama layanan <span data-cfg="NAMA_TOKO">AA_Digital</span> beroperasi. Masa edit paket Lifetime tetap terbatas sesuai paket. Bila suatu saat layanan dihentikan, kami memberi tahu paling lambat 30 hari sebelumnya lewat WhatsApp/email agar Anda bisa menyimpan isi halaman (teks, foto, daftar ucapan). Halaman yang dinonaktifkan karena melanggar poin 6 tidak termasuk jaminan ini.</p>
 
       <h2>5. Fitur Buat Otomatis</h2>
       <p>Fitur ini mengisi nama, tanggal, tempat, dan naskah secara otomatis berdasarkan keterangan yang Anda tulis. Hasilnya adalah titik awal. Periksa kembali ejaan nama, gelar, tanggal, jam, dan alamat sebelum menerbitkan halaman. Semua isian tetap bisa Anda ubah sendiri di editor.</p>
@@ -328,10 +343,10 @@
 </footer>
 <a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
 
-<script src="js/config.js?v=1"></script>
-<script src="js/core.js?v=5"></script>
-<script src="js/engine.js?v=5"></script>
-<script src="js/otomatis.js?v=5"></script>
-<script src="js/toko.js?v=5"></script>
+<script src="js/config.js?v=7"></script>
+<script src="js/core.js?v=7"></script>
+<script src="js/engine.js?v=7"></script>
+<script src="js/otomatis.js?v=7"></script>
+<script src="js/toko.js?v=7"></script>
 </body>
 </html>

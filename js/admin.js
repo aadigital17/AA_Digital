@@ -10,11 +10,11 @@
   const A = $('#akar');
   const S = { me: null, boot: null, data: {}, hal: {}, poll: null, jedaPoll: 30000, job: false };
   const LINI_OPSI = [['', 'Semua lini'], ['UNDANGAN', 'Undangan'], ['KADO', 'Kado'], ['KALENDER', 'Kalender'], ['UNDUHAN', 'Unduhan']];
-  const SHEET_IMPORT = ['Template', 'Paket', 'Promo', 'Produk_Unduhan', 'Pengaturan', 'Pesanan', 'Pembayaran', 'Proyek', 'Tamu', 'RSVP_Ucapan', 'Kado_Log', 'Kalender_Isi', 'Kalender_Klaim', 'Unduhan_Log', 'CRM_Kontak', 'CRM_Interaksi', 'Log_Aktivitas'];
+  const SHEET_IMPORT = ['Template', 'Paket', 'Promo', 'PromoAkun', 'Produk_Unduhan', 'Pengaturan', 'KlaimPromo', 'Pesanan', 'Pembayaran', 'Proyek', 'Tamu', 'RSVP_Ucapan', 'Kado_Log', 'Kalender_Isi', 'Kalender_Klaim', 'Unduhan_Log', 'CRM_Kontak', 'CRM_Interaksi', 'Log_Aktivitas'];
   const owner = () => S.me && S.me.role === 'OWNER';
   const MENU = [
     ['', 'Utama'], ['dashboard', 'home', 'Dashboard'], ['pesanan', 'card', 'Pesanan'], ['verifikasi', 'check', 'Verifikasi bayar', 'verifikasi'], ['proyek', 'edit', 'Proyek klien'],
-    ['', 'Katalog'], ['studio', 'sparkle', 'Studio template'], ['paket', 'package', 'Paket & harga'], ['promo', 'tag', 'Promo'], ['produk', 'download', 'Produk unduhan'],
+    ['', 'Katalog'], ['studio', 'sparkle', 'Studio template'], ['paket', 'package', 'Paket & harga'], ['promo', 'tag', 'Promo'], ['follower', 'users', 'Promo follower', 'follower'], ['produk', 'download', 'Produk unduhan'],
     ['', 'Pelanggan'], ['ulasan', 'star', 'Ulasan & rating'], ['kontak', 'users', 'Kontak (CRM)'], ['blast', 'send', 'Blast WhatsApp'], ['notif', 'bell', 'Notifikasi'],
     ['', 'Sistem'], ['laporan', 'chart', 'Laporan'], ['import', 'database', 'Import data', '', true], ['database', 'database', 'Database', '', true], ['pengaturan', 'settings', 'Pengaturan'], ['log', 'list', 'Log aktivitas']
   ];
@@ -53,7 +53,7 @@
     if (S.boot) terapkanBoot(S.boot);
     T.sesudahOtomatis = true;
     const rt = T.router({
-      '/dashboard': halDashboard, '/pesanan': halPesanan, '/verifikasi': halVerifikasi, '/proyek': halProyek, '/studio': halStudio, '/paket': halPaket, '/promo': halPromo, '/produk': halProduk,
+      '/dashboard': halDashboard, '/pesanan': halPesanan, '/verifikasi': halVerifikasi, '/proyek': halProyek, '/studio': halStudio, '/paket': halPaket, '/promo': halPromo, '/follower': halFollower, '/produk': halProduk,
       '/kontak': halKontak, '/blast': halBlast, '/notif': halNotif, '/laporan': halLaporan, '/import': halImport, '/pengaturan': halPengaturan, '/log': halLog, '/ulasan': halUlasan, '/database': halDatabase, '*': halDashboard
     }, { setelah: k => { $$('#menu-adm a').forEach(a => a.classList.toggle('aktif', '/' + a.dataset.m === k)); const m = MENU.find(x => '/' + x[0] === k); $('#adm-judul').textContent = m ? m[2] : 'Dashboard'; } });
     mulaiPolling();
@@ -65,7 +65,7 @@
   /** Ambil lebih dulu: data menu yang paling sering dibuka (idle) + menu yang didekati kursor/jari (niat). */
   const MUAT = {
     dashboard: () => [['admin.boot', {}]], pesanan: () => [['pesanan.list', { status: '', lini: '', q: '', dari: '', sampai: '' }]], verifikasi: () => [['pembayaran.antrean', {}]], proyek: () => [['proyek.list', { lini: '', q: '' }]],
-    paket: () => [['paket.semua', {}]], promo: () => [['promo.list', {}]], produk: () => [['produk.list', {}]], blast: () => [['blast.list', {}]],
+    paket: () => [['paket.semua', {}]], promo: () => [['promo.list', {}]], follower: () => [['promo.klaim.list', { status: 'MENUNGGU' }]], produk: () => [['produk.list', {}]], blast: () => [['blast.list', {}]],
     notif: () => [['notif.setting', {}]], pengaturan: () => [['pengaturan.get', {}]], ulasan: () => [['ulasan.list', { status: '' }]], log: () => [['log.list', { q: '' }]]
   };
   function pasangPrefetch() {
@@ -91,6 +91,7 @@
     S.boot = b;
     $('#sb-nama').innerHTML = T.merek((b.sistem && b.sistem.namaToko) || 'AA_Digital');
     const c = $('#cnt-verifikasi'); if (c) { c.textContent = b.metrik.verifikasi; c.hidden = !b.metrik.verifikasi; }
+    const cf = $('#cnt-follower'); if (cf) { cf.textContent = b.metrik.klaimPromo || 0; cf.hidden = !b.metrik.klaimPromo; }
   }
   function mulaiPolling() {
     clearInterval(S.poll);
@@ -283,6 +284,7 @@
         { teks: 'Link akses baru', kelas: 'garis', aksi: async () => { const kirim = await T.konfirmasi('Buat link akses baru? Link lama langsung tidak berlaku. Kirim otomatis ke WA/email klien?', { ya: 'Buat & kirim' }); const x = await T.api('proyek.aksesBaru', { id, kirim }, { tulis: true }); if (T.hasil(x)) tampilAkses([{ kode: p.kodePesanan, no_kwitansi: '', aksesPublik: { edit: x.data.link } }]); return false; } },
         { teks: 'Reset PIN', kelas: 'garis', aksi: async () => { if (await T.konfirmasi('Reset PIN klien? Klien membuat PIN baru saat membuka link.')) T.hasil(await T.api('proyek.resetPin', { id }, { tulis: true })); return false; } },
         { teks: 'Perpanjang', kelas: 'garis', aksi: async () => { const h = await T.tanya('Perpanjang masa aktif', 'Tambah hari edit (tayang ikut diperpanjang sama)', '30'); if (h === null) return false; T.hasil(await T.api('proyek.perpanjang', { id, hari: +h, tayangHari: +h }, { tulis: true })); muatProyek(); return false; } },
+        { teks: '♾ Tayang selamanya', kelas: 'garis', aksi: async () => { if (String(p.tayangSampai).slice(0, 4) >= '9000') { T.toast('Halaman ini sudah tayang selamanya.', 'ok'); return false; } if (!await T.konfirmasi('Jadikan halaman ini tayang selamanya (upgrade Lifetime)? Masa edit tidak berubah.', { ya: 'Jadikan selamanya' })) return false; T.hasil(await T.api('proyek.perpanjang', { id, selamanya: true }, { tulis: true })); muatProyek(); return false; } },
         { teks: p.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan', kelas: p.status === 'AKTIF' ? 'bahaya' : 'ok', aksi: async () => { if (!await T.konfirmasi(p.status === 'AKTIF' ? 'Nonaktifkan proyek? Halaman publik & editor tidak bisa dibuka.' : 'Aktifkan kembali proyek?', { bahaya: p.status === 'AKTIF' })) return false; if (T.hasil(await T.api('proyek.status', { id, status: p.status === 'AKTIF' ? 'NONAKTIF' : 'AKTIF' }, { tulis: true }))) muatProyek(); } }
       ].concat(owner() && p.status !== 'DIHAPUS' ? [
         { teks: 'Hapus data permanen', kelas: 'bahaya', aksi: async () => { const k = await T.tanya('Hapus data proyek permanen', 'Untuk permintaan hapus data dari klien. Isi proyek, data tamu, RSVP, dan media akan dihapus dan tidak bisa dikembalikan. Ketik slug proyek untuk konfirmasi: ' + p.slug, ''); if (k === null) return false; if (T.hasil(await T.api('proyek.hapus', { id, konfirmasi: k }, { tulis: true }))) { muatProyek(); return true; } return false; } }
@@ -293,7 +295,7 @@
   // ================= STUDIO TEMPLATE =================
   const ST = { lini: 'UNDANGAN', status: '', q: '', page: 1 };
   /** Jumlah template kurasi (sama dengan generator di server). */
-  const totalKurasi = (lini, lm) => lini === 'UNDANGAN' ? E.D.signature.length * 3 + E.D.ornamen.reduce((s, o) => s + E.tema(o.tema).palet.length, 0) * Math.min(lm || E.N.L, E.N.L) : (lini === 'KADO' ? E.N.WK * E.N.AK : E.N.WC * E.N.AC) * E.N.P;
+  const totalKurasi = (lini, lm) => lini === 'UNDANGAN' ? E.D.signature.reduce((s, t) => s + t.varian.length, 0) + E.D.konsep.reduce((s, t) => s + t.varian.length, 0) + E.D.ornamen.reduce((s, o) => s + E.tema(o.tema).palet.length, 0) * Math.min(lm || E.N.L, E.N.L) : (lini === 'KADO' ? E.N.WK * E.N.AK : E.N.WC * E.N.AC) * E.N.P;
   const rb = n => n.toLocaleString('id-ID');
   function halStudio() {
     const { el, baru } = halaman('studio');
@@ -373,7 +375,7 @@
     el.innerHTML = '<div class="adm-alat"><span class="mut kecil" style="flex:1">Satu paket = satu produk di Lynk.id. Salin link produk Lynk.id ke kolom link pembayaran.</span><button class="btn utama kecil" id="pk-baru">' + T.ikon('plus', 16) + ' Paket baru</button></div><div id="pk-tabel">' + T.skeleton(4, 'baris') + '</div>';
     $('#pk-baru').onclick = () => formPaket({ status: 'AKTIF', fitur: { foto: 6, musik: true, branding: true } });
     muat('paket', 'paket.semua', {}, list => {
-      $('#pk-tabel').innerHTML = T.tabel([{ k: 'id_paket', label: 'ID', fmt: v => '<code>' + esc(v) + '</code>' }, { k: 'lini', label: 'Lini', fmt: v => T.badge(v, 'info') }, { k: 'nama', label: 'Nama' }, { k: 'harga', label: 'Harga', kelas: 'angka', fmt: v => T.rp(v) }, { k: 'link_lynk', label: 'Link bayar', fmt: v => v ? T.badge('Terisi', 'ok') : T.badge('Belum', 'warn') }, { k: 'status', label: 'Status', fmt: v => T.badge(v, v === 'AKTIF' ? 'ok' : 'mut') }], list, { kunci: 'id_paket', aksi: p => '<button class="btn kecil" data-pk="' + esc(p.id_paket) + '">Ubah</button>' });
+      $('#pk-tabel').innerHTML = T.tabel([{ k: 'id_paket', label: 'ID', fmt: v => '<code>' + esc(v) + '</code>' }, { k: 'lini', label: 'Lini', fmt: v => T.badge(v, 'info') }, { k: 'nama', label: 'Nama' }, { k: 'harga', label: 'Harga', kelas: 'angka', fmt: v => T.rp(v) }, { k: 'masa_tayang_hari', label: 'Tayang', fmt: v => String(v) === '0' ? T.badge('♾ Selamanya', 'info') : esc(v) + ' hari' }, { k: 'link_lynk', label: 'Link bayar', fmt: v => v ? T.badge('Terisi', 'ok') : T.badge('Belum', 'warn') }, { k: 'link_lynk_promo', label: 'Link promo', fmt: v => v ? T.badge('Terisi', 'ok') : '<span class="mut kecil">—</span>' }, { k: 'status', label: 'Status', fmt: v => T.badge(v, v === 'AKTIF' ? 'ok' : 'mut') }], list, { kunci: 'id_paket', aksi: p => '<button class="btn kecil" data-pk="' + esc(p.id_paket) + '">Ubah</button>' });
       $$('[data-pk]').forEach(b => { b.onclick = () => formPaket(list.find(x => x.id_paket === b.dataset.pk)); });
     });
   }
@@ -384,10 +386,12 @@
         { k: 'id_paket', label: 'ID paket', wajib: true, lebar: 'setengah', ph: 'UND-GOLD', ro: !!p.id_paket }, { k: 'lini', label: 'Lini', tipe: 'select', opsi: LINI_OPSI.slice(1, 4), lebar: 'setengah' },
         { k: 'nama', label: 'Nama paket', wajib: true, lebar: 'setengah' }, { k: 'harga', label: 'Harga (Rp)', tipe: 'number', min: 0, wajib: true, lebar: 'setengah' },
         { k: 'link_lynk', label: 'Link produk Lynk.id', tipe: 'url', ph: 'https://lynk.id/tokoanda/produk', bantu: 'Harga di Lynk.id harus sama dengan harga paket.' },
-        { k: 'masa_aktif_hari', label: 'Masa edit (hari)', tipe: 'number', min: 1, lebar: 'setengah' }, { k: 'masa_tayang_hari', label: 'Masa tayang (hari)', tipe: 'number', min: 1, lebar: 'setengah' },
+        { k: 'link_lynk_promo', label: 'Link Lynk.id harga promo follower (opsional)', tipe: 'url', ph: 'https://lynk.id/tokoanda/produk-follower', bantu: 'Produk Lynk.id terpisah dengan harga setelah diskon follower. Kosong = paket ini tidak ikut promo follower.' },
+        { k: 'masa_aktif_hari', label: 'Masa edit (hari)', tipe: 'number', min: 1, lebar: 'setengah' }, { k: 'masa_tayang_hari', label: 'Masa tayang (hari)', tipe: 'number', min: 0, lebar: 'setengah', bantu: 'Diabaikan bila "Tayang selamanya" dinyalakan.' },
+        { k: 'selamanya', label: '♾ Tayang selamanya (paket Lifetime)', tipe: 'switch' },
         { k: 'urutan', label: 'Urutan', tipe: 'number', lebar: 'setengah' }, { k: 'status', label: 'Status', tipe: 'select', opsi: [['AKTIF', 'Aktif'], ['NONAKTIF', 'Nonaktif'], ['ARSIP', 'Arsip']], lebar: 'setengah' },
         { k: 'deskripsi', label: 'Deskripsi singkat', tipe: 'textarea', rows: 2 }, { tipe: 'judul', label: 'Fitur paket' }
-      ].concat(FITUR.map(f => ({ k: 'f_' + f[0], label: f[1], tipe: f[2], lebar: 'setengah', min: 0 }))), Object.assign({}, p, ...FITUR.map(f => ({ ['f_' + f[0]]: fitur[f[0]] === undefined ? (f[2] === 'switch' ? false : '') : fitur[f[0]] })))),
+      ].concat(FITUR.map(f => ({ k: 'f_' + f[0], label: f[1], tipe: f[2], lebar: 'setengah', min: 0 }))), Object.assign({}, p, { selamanya: String(p.masa_tayang_hari) === '0' }, ...FITUR.map(f => ({ ['f_' + f[0]]: fitur[f[0]] === undefined ? (f[2] === 'switch' ? false : '') : fitur[f[0]] })))),
       tombol: [{ teks: 'Batal', kelas: 'garis', nilai: null }].concat(p.id_paket && owner() ? [{ teks: 'Arsipkan', kelas: 'bahaya', aksi: async () => { if (!await T.konfirmasi('Arsipkan paket ini?', { bahaya: true })) return false; if (T.hasil(await T.api('paket.hapus', { id_paket: p.id_paket }, { tulis: true }))) halPaket(); } }] : []).concat([{ teks: 'Simpan', kelas: 'utama', aksi: async m => {
         if (!T.validasi(m)) return false;
         const d = T.bacaForm(m), f = {};
@@ -418,6 +422,99 @@
     });
   }
 
+  // ================= PROMO FOLLOWER =================
+  const PLAT_OPSI = [['INSTAGRAM', 'Instagram'], ['TIKTOK', 'TikTok'], ['YOUTUBE', 'YouTube'], ['FACEBOOK', 'Facebook'], ['THREADS', 'Threads'], ['X', 'X (Twitter)'], ['LAINNYA', 'Lainnya']];
+  const PLAT_NAMA = Object.fromEntries(PLAT_OPSI);
+  const PROFIL = { INSTAGRAM: u => 'https://www.instagram.com/' + u + '/', TIKTOK: u => 'https://www.tiktok.com/@' + u, YOUTUBE: u => 'https://www.youtube.com/@' + u, FACEBOOK: u => 'https://www.facebook.com/' + u, THREADS: u => 'https://www.threads.net/@' + u, X: u => 'https://x.com/' + u };
+  const ST_KLAIM = { MENUNGGU: ['Menunggu dicek', 'warn'], DISETUJUI: ['Disetujui', 'ok'], DIPAKAI: ['Sudah dipakai', 'info'], DITOLAK: ['Ditolak', 'err'], DIBATALKAN: ['Dibatalkan', 'mut'] };
+  let FOL = null;
+  function halFollower() {
+    const { el, baru } = halaman('follower');
+    if (baru) {
+      el.innerHTML = '<div id="fol-ringkas"></div>' +
+        '<div class="adm-alat" style="margin-top:14px"><select class="inp" id="fol-st" style="width:auto"><option value="MENUNGGU" selected>Menunggu dicek</option><option value="DISETUJUI">Disetujui</option><option value="DIPAKAI">Sudah dipakai</option><option value="DITOLAK">Ditolak</option><option value="DIBATALKAN">Dibatalkan</option><option value="">Semua</option></select><span class="mut kecil" style="flex:1">Buka profil pembeli & daftar pengikut akun toko, centang yang sudah dicek, lalu setujui. Kode FOL-… terkirim otomatis ke WA/email pembeli.</span></div>' +
+        '<div id="fol-tabel">' + T.skeleton(3, 'baris') + '</div>' +
+        '<div class="kotak" style="margin-top:16px"><div class="adm-alat" style="margin:0 0 10px"><h3 style="flex:1">Akun syarat follow / subscribe</h3><button class="btn kecil utama" id="fol-akun-baru">' + T.ikon('plus', 16) + ' Tambah akun</button></div><div id="fol-akun"></div></div>' +
+        '<div class="kotak" style="margin-top:16px" id="fol-set"></div>';
+      $('#fol-st').onchange = muatFollower;
+      $('#fol-akun-baru').onclick = () => formAkunPromo({ platform: 'INSTAGRAM', wajib: true, urutan: ((FOL && FOL.akun.length) || 0) + 1 });
+    }
+    muatFollower();
+  }
+  async function muatFollower() {
+    const r = await T.api('promo.klaim.list', { status: $('#fol-st').value });
+    if (!r.success) return T.toast(r.message, 'err');
+    FOL = r.data;
+    const h = FOL.hitung || {}, st = FOL.set;
+    const cf = $('#cnt-follower'); if (cf) { cf.textContent = h.MENUNGGU || 0; cf.hidden = !h.MENUNGGU; }
+    $('#fol-ringkas').innerHTML = '<div class="metrik-grid">' +
+      [['Menunggu dicek', h.MENUNGGU || 0, 'warn'], ['Kode aktif', h.DISETUJUI || 0, 'ok'], ['Sudah dipakai', h.DIPAKAI || 0, ''], ['Ditolak / batal', (h.DITOLAK || 0) + (h.DIBATALKAN || 0), '']].map(x => '<div class="metrik"><small>' + x[0] + '</small><b' + (x[2] ? ' style="color:var(--' + x[2] + ')"' : '') + '>' + x[1] + '</b></div>').join('') + '</div>' +
+      (!st.aktif ? '<div class="info-box warn" style="margin-top:10px">Promo follower sedang <b>nonaktif</b>. Halaman promo di toko tidak menerima klaim.</div>' : '');
+    $('#fol-tabel').innerHTML = T.tabel([
+      { k: 'tanggal', label: 'Masuk', fmt: v => T.tgl(v, true) },
+      { k: 'nama', label: 'Pembeli', fmt: (v, k) => '<b>' + esc(v) + '</b><br><small class="mut">' + esc(k.email) + ' · ' + esc(k.wa) + '</small>' },
+      { k: 'akun', label: 'Username', fmt: v => Object.keys(v || {}).map(p => '<small class="mut">' + esc(PLAT_NAMA[p] || p) + '</small> <a href="' + esc((PROFIL[p] || (u => '#'))(v[p])) + '" target="_blank" rel="noopener">@' + esc(v[p]) + '</a>').join('<br>') },
+      { k: 'status', label: 'Status', fmt: (v, k) => T.badge((ST_KLAIM[v] || [v])[0], (ST_KLAIM[v] || [])[1]) + (k.kode ? '<br><code>' + esc(k.kode) + '</code>' : '') + (k.alasan ? '<br><small class="mut">' + esc(k.alasan) + '</small>' : '') }
+    ], FOL.items, { kunci: 'id', kosong: 'Tidak ada klaim di status ini.', aksi: k => '<button class="btn kecil' + (k.status === 'MENUNGGU' ? ' utama' : '') + '" data-klaim="' + esc(k.id) + '">' + (k.status === 'MENUNGGU' ? 'Periksa' : 'Detail') + '</button>' });
+    $$('[data-klaim]').forEach(b => { b.onclick = () => periksaKlaim(FOL.items.find(x => x.id === b.dataset.klaim)); });
+    $('#fol-akun').innerHTML = T.tabel([
+      { k: 'urutan', label: '#', fmt: (v, a) => esc(FOL.akun.indexOf(a) + 1) },
+      { k: 'platform', label: 'Platform', fmt: v => esc(PLAT_NAMA[v] || v) },
+      { k: 'handle', label: 'Akun', fmt: (v, a) => '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">@' + esc(v) + '</a>' },
+      { k: 'wajib', label: 'Wajib', fmt: v => v ? T.badge('Wajib', 'info') : T.badge('Opsional', '') }
+    ], FOL.akun, { kunci: 'id', kosong: 'Belum ada akun. Tambahkan akun Instagram/TikTok/YouTube toko.', aksi: a => '<button class="btn kecil" data-akun-ubah="' + esc(a.id) + '">Ubah</button> <button class="btn kecil garis" data-akun-hapus="' + esc(a.id) + '">Keluarkan</button>' });
+    $$('[data-akun-ubah]').forEach(b => { b.onclick = () => { const a = FOL.akun.find(x => x.id === b.dataset.akunUbah); formAkunPromo({ id_akun: a.id, platform: a.platform, handle: a.handle, url: a.url, wajib: a.wajib, urutan: FOL.akun.indexOf(a) + 1 }); }; });
+    $$('[data-akun-hapus]').forEach(b => { b.onclick = async () => { if (!await T.konfirmasi('Keluarkan akun ini dari syarat promo? Klaim yang sudah masuk tidak berubah.')) return; if (T.hasil(await T.api('promo.akun.hapus', { id_akun: b.dataset.akunHapus }, { tulis: true }))) muatFollower(); }; });
+    const setBox = $('#fol-set');
+    setBox.innerHTML = '<h3>Pengaturan promo</h3><p class="mut kecil" style="margin:4px 0 12px">Potongan berlaku untuk kode yang disetujui setelah perubahan. Kode lama tetap memakai potongan saat disetujui. Harga promo dibayar lewat <b>Link Lynk.id harga promo follower</b> di menu Paket &amp; harga.</p>' +
+      (owner() ? T.form([
+        { k: 'PROMO_FOLLOW_AKTIF', label: 'Promo aktif', tipe: 'switch' }, { k: 'PROMO_FOLLOW_JUDUL', label: 'Judul halaman promo', maks: 80 },
+        { k: 'PROMO_FOLLOW_TIPE', label: 'Jenis potongan', tipe: 'select', opsi: [['PERSEN', 'Persen (%)'], ['NOMINAL', 'Nominal (Rp)']], lebar: 'setengah' }, { k: 'PROMO_FOLLOW_NILAI', label: 'Besar potongan', tipe: 'number', min: 0, lebar: 'setengah' },
+        { k: 'PROMO_FOLLOW_BERLAKU', label: 'Berlaku untuk', lebar: 'setengah', bantu: 'SEMUA, UNDANGAN, KADO, KALENDER, UNDUHAN, atau PAKET:UND-BASIC' }, { k: 'PROMO_FOLLOW_HARI', label: 'Masa berlaku kode (hari)', tipe: 'number', min: 1, lebar: 'setengah' },
+        { k: 'PROMO_FOLLOW_KUOTA', label: 'Kuota kode (0 = tanpa batas)', tipe: 'number', min: 0, lebar: 'setengah' }, { k: 'PROMO_FOLLOW_BUKTI_MIN', label: 'Minimal tangkapan layar', tipe: 'number', min: 0, max: 6, lebar: 'setengah' }
+      ], { PROMO_FOLLOW_AKTIF: st.aktif, PROMO_FOLLOW_JUDUL: st.judul, PROMO_FOLLOW_TIPE: st.tipe, PROMO_FOLLOW_NILAI: st.nilai, PROMO_FOLLOW_BERLAKU: st.berlaku, PROMO_FOLLOW_HARI: st.hari, PROMO_FOLLOW_KUOTA: st.kuota, PROMO_FOLLOW_BUKTI_MIN: st.buktiMin }) + '<button class="btn utama" id="fol-simpan" style="margin-top:12px">Simpan pengaturan</button>'
+        : '<p>Potongan: <b>' + (st.tipe === 'NOMINAL' ? T.rp(st.nilai) : st.nilai + '%') + '</b> · berlaku ' + esc(st.berlaku) + ' · kode ' + st.hari + ' hari · kuota ' + (st.kuota || '∞') + '</p><p class="mut kecil">Hanya Owner yang bisa mengubah pengaturan ini.</p>');
+    const fs = $('#fol-simpan');
+    if (fs) fs.onclick = async () => { const d = T.bacaForm(setBox); d.PROMO_FOLLOW_AKTIF = d.PROMO_FOLLOW_AKTIF ? 'YA' : 'TIDAK'; if (T.hasil(await T.api('pengaturan.simpan', { setting: d }, { tulis: true }))) muatFollower(); };
+  }
+  function formAkunPromo(a) {
+    T.modal({
+      judul: a.id_akun ? 'Ubah akun syarat' : 'Tambah akun syarat', isi: T.form([
+        { k: 'platform', label: 'Platform', tipe: 'select', opsi: PLAT_OPSI, lebar: 'setengah' }, { k: 'handle', label: 'Username / handle (tanpa @)', wajib: true, lebar: 'setengah', ph: 'webinaja.aa' },
+        { k: 'url', label: 'Link akun (opsional)', tipe: 'url', bantu: 'Kosongkan agar dibuat otomatis dari username.' },
+        { k: 'urutan', label: 'Urutan tampil', tipe: 'number', min: 1, lebar: 'setengah' }, { k: 'wajib', label: 'Wajib diikuti', tipe: 'switch', lebar: 'setengah' }
+      ], a),
+      tombol: [{ teks: 'Batal', kelas: 'garis', nilai: null }, { teks: 'Simpan', kelas: 'utama', aksi: async m => { if (!T.validasi(m)) return false; const d = Object.assign(T.bacaForm(m), { id_akun: a.id_akun || '' }); if (!T.hasil(await T.api('promo.akun.simpan', d, { tulis: true }))) return false; muatFollower(); } }]
+    });
+  }
+  function periksaKlaim(k) {
+    const akun = (FOL && FOL.akun) || [];
+    const cekAwal = new Set(k.cek || []);
+    const linkPengikut = a => a.platform === 'INSTAGRAM' ? 'https://www.instagram.com/' + a.handle + '/followers/' : a.url;
+    const bisa = k.status === 'MENUNGGU';
+    const isi = '<div class="ringkas">' + [['Pembeli', k.nama], ['Email', k.email], ['WhatsApp', k.wa], ['Masuk', T.tgl(k.tanggal, true)], ['Status', (ST_KLAIM[k.status] || [k.status])[0] + (k.kode ? ' · ' + k.kode : '')]].concat(k.sampai ? [['Kode berlaku sampai', T.tgl(k.sampai, true)]] : []).concat(k.dicekOleh ? [['Dicek oleh', k.dicekOleh + ' · ' + T.tgl(k.dicekPada, true)]] : []).map(x => '<div><span class="mut">' + x[0] + '</span><span>' + esc(x[1]) + '</span></div>').join('') + '</div>' +
+      '<h4 style="margin:14px 0 6px">Akun pembeli</h4><div class="adm-alat" style="margin:0">' + Object.keys(k.akun || {}).map(p => '<a class="btn kecil garis" target="_blank" rel="noopener" href="' + esc((PROFIL[p] || (u => '#'))(k.akun[p])) + '">' + esc(PLAT_NAMA[p] || p) + ': @' + esc(k.akun[p]) + ' ↗</a>').join('') + '</div>' +
+      '<h4 style="margin:14px 0 6px">Bukti tangkapan layar (' + k.bukti + ')</h4><div class="bukti-grid" id="kl-bukti">' + (k.bukti ? Array.from({ length: k.bukti }, (_, i) => '<span class="bukti-it" data-bi="' + i + '"><span class="spinner"></span></span>').join('') : '<span class="mut kecil">Tanpa gambar.</span>') + '</div>' +
+      '<h4 style="margin:14px 0 6px">Centang setelah dicek di daftar pengikut</h4><p class="mut kecil" style="margin-bottom:8px">Instagram: buka daftar <b>Pengikut</b> lalu cari username pembeli. TikTok: profil → <b>Pengikut</b>. YouTube: YouTube Studio → <b>Dasbor → Subscriber terbaru</b> (hanya subscriber yang langganannya publik). Bila tidak bisa dipastikan, gunakan tangkapan layar.</p>' +
+      '<div class="cek-akun">' + akun.map(a => { const u = (k.akun || {})[a.platform]; return '<label class="cek-baris"><input type="checkbox" value="' + esc(a.id) + '"' + (cekAwal.has(a.id) ? ' checked' : '') + (bisa ? '' : ' disabled') + '><span><b>' + esc(PLAT_NAMA[a.platform] || a.platform) + ' @' + esc(a.handle) + '</b>' + (a.wajib ? '' : ' <small class="mut">(opsional)</small>') + '<br><small class="mut">' + (u ? 'cari @' + esc(u) + ' di pengikut' : 'pembeli tidak mengisi username ' + esc(PLAT_NAMA[a.platform] || a.platform)) + '</small></span><a class="btn kecil garis" target="_blank" rel="noopener" href="' + esc(linkPengikut(a)) + '">Buka ↗</a></label>'; }).join('') + '</div>';
+    const tombol = [{ teks: 'Tutup', kelas: 'garis', nilai: null }];
+    if (bisa) {
+      tombol.push({ teks: 'Tolak', kelas: 'bahaya', aksi: async m => { const al = await T.tanya('Tolak klaim', 'Alasan (dikirim ke pembeli)', 'Akun Anda belum terlihat di daftar pengikut @…', { multi: true }); if (al === null) return false; const cek = T.$$('.cek-akun input:checked', m).map(x => x.value); if (!T.hasil(await T.api('promo.klaim.putus', { id_klaim: k.id, aksi: 'TOLAK', alasan: al, cek }, { tulis: true }))) return false; muatFollower(); } });
+      tombol.push({ teks: 'Setujui & kirim kode', kelas: 'utama', aksi: async m => { const cek = T.$$('.cek-akun input:checked', m).map(x => x.value); const kurang = akun.filter(a => a.wajib && cek.indexOf(a.id) === -1); if (kurang.length) { T.toast('Centang dulu: ' + kurang.map(a => '@' + a.handle).join(', '), 'err'); return false; } const r = await T.api('promo.klaim.putus', { id_klaim: k.id, aksi: 'SETUJUI', cek }, { tulis: true }); if (!T.hasil(r)) return false; muatFollower(); } });
+    } else if (k.status === 'DISETUJUI') {
+      tombol.push({ teks: 'Batalkan kode', kelas: 'bahaya', aksi: async () => { const al = await T.tanya('Batalkan kode ' + k.kode, 'Alasan (dikirim ke pembeli)', 'Akun tidak lagi mengikuti semua akun yang disyaratkan.', { multi: true }); if (al === null) return false; if (!T.hasil(await T.api('promo.klaim.putus', { id_klaim: k.id, aksi: 'BATALKAN', alasan: al }, { tulis: true }))) return false; muatFollower(); } });
+    }
+    T.modal({ judul: 'Klaim ' + k.id, lebar: 'lebar', isi, tombol });
+    // muat bukti satu per satu
+    $$('#kl-bukti [data-bi]').forEach(async sp => {
+      const x = await T.api('promo.klaim.bukti', { id_klaim: k.id, i: +sp.dataset.bi });
+      if (!x.success) { sp.textContent = '!'; return; }
+      const src = 'data:' + x.data.mime + ';base64,' + x.data.b64;
+      sp.innerHTML = '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="Bukti ' + (+sp.dataset.bi + 1) + '"></a>';
+      sp.querySelector('a').onclick = e => { e.preventDefault(); const w = window.open(); if (w) w.document.write('<title>Bukti</title><img src="' + src + '" style="max-width:100%">'); };
+    });
+  }
+
   // ================= PRODUK =================
   function halProduk() {
     const { el } = halaman('produk');
@@ -431,7 +528,7 @@
   function formProduk(p) {
     T.modal({
       judul: p.id_produk ? 'Ubah produk' : 'Produk baru', lebar: 'lebar', isi: T.form([{ k: 'nama', label: 'Nama produk', wajib: true }, { k: 'deskripsi', label: 'Deskripsi', tipe: 'textarea', rows: 3 }, { k: 'harga', label: 'Harga (Rp)', tipe: 'number', min: 0, wajib: true, lebar: 'setengah' }, { k: 'kategori', label: 'Kategori', lebar: 'setengah' },
-        { k: 'link_lynk', label: 'Link produk Lynk.id', tipe: 'url' }, { k: 'file_id', label: 'ID / URL file Google Drive', bantu: 'Atau unggah file kecil di bawah' }, { k: 'gambar_id', label: 'ID gambar sampul (opsional)', lebar: 'setengah' }, { k: 'urutan', label: 'Urutan', tipe: 'number', lebar: 'setengah' }, { k: 'status', label: 'Status', tipe: 'select', opsi: [['AKTIF', 'Aktif'], ['NONAKTIF', 'Nonaktif']], lebar: 'setengah' }], p) +
+        { k: 'link_lynk', label: 'Link produk Lynk.id', tipe: 'url' }, { k: 'link_lynk_promo', label: 'Link Lynk.id harga promo follower (opsional)', tipe: 'url' }, { k: 'file_id', label: 'ID / URL file Google Drive', bantu: 'Atau unggah file kecil di bawah' }, { k: 'gambar_id', label: 'ID gambar sampul (opsional)', lebar: 'setengah' }, { k: 'urutan', label: 'Urutan', tipe: 'number', lebar: 'setengah' }, { k: 'status', label: 'Status', tipe: 'select', opsi: [['AKTIF', 'Aktif'], ['NONAKTIF', 'Nonaktif']], lebar: 'setengah' }], p) +
         '<div class="adm-alat" style="margin-top:12px"><label class="btn kecil garis">' + T.ikon('upload', 16) + ' Unggah file produk (≤10 MB)<input type="file" id="pd-file" hidden></label><label class="btn kecil garis">' + T.ikon('image', 16) + ' Unggah gambar sampul<input type="file" accept="image/*" id="pd-gbr" hidden></label><span class="mut kecil" id="pd-up"></span></div>',
       onBuka: m => {
         $('#pd-file', m).onchange = async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 10.5e6) return T.toast('File terlalu besar. Unggah ke Drive lalu tempel ID.', 'err'); $('#pd-up', m).textContent = 'Mengunggah…'; const b = await T.fileB64(f); const r = await T.api('produk.upload', { b64: b.b64, mime: b.mime, nama: f.name }, { tulis: true, timeout: 180000 }); $('#pd-up', m).textContent = ''; if (T.hasil(r, 'File terunggah.')) m.querySelector('[name=file_id]').value = r.data.file_id; };

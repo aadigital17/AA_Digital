@@ -224,6 +224,7 @@
     if (!s) return '-';
     const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
     if (!m) return String(s);
+    if (+m[1] >= 9000) return 'Selamanya';   // paket Lifetime (tayang selamanya)
     return +m[3] + ' ' + BLN[+m[2] - 1] + ' ' + m[1] + (jam && m[4] ? ' ' + m[4] + '.' + m[5] : '');
   };
   T.debounce = (f, ms) => { let t; return function () { const a = arguments; clearTimeout(t); t = setTimeout(() => f.apply(this, a), ms); }; };

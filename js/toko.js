@@ -54,7 +54,7 @@
   // ---------- Mode personal: "Coba di semua desain" (nama & tanggal pembeli dipakai di semua thumbnail) ----------
   S.personal = T.ls.get('personal') || null; // { kategori, isian }
   const persUnd = () => { const P = S.personal; return P && P.isian ? E.pers('UNDANGAN', { tokoh: P.isian.tokoh, acara: P.isian.acara }, P.kategori) : null; };
-  const thumbP = kode => E.thumb(kode, /^(UND|SIG)-/.test(kode) ? persUnd() : null);
+  const thumbP = kode => E.thumb(kode, /^(UND|SIG|KON)-/.test(kode) ? persUnd() : null);
   const kunciPers = () => JSON.stringify(S.personal || '');
   function setPersonal(kategori, isian) {
     const ok = isian && (isian.tokoh || []).some(t => t && t.nama);
@@ -62,7 +62,8 @@
     if (ok) T.ls.set('personal', S.personal); else T.ls.del('personal');
   }
   /** Template Signature hanya bisa dipakai dengan paket Signature (dan sebaliknya). */
-  const paketCocok = (p, lini, kode) => p.lini === lini && (lini !== 'UNDANGAN' || !!(p.fitur && p.fitur.signature) === /^SIG-/.test(kode || ''));
+  // Paket Signature khusus tema Signature; paket Lifetime (selamanya) berlaku untuk semua desain undangan.
+  const paketCocok = (p, lini, kode) => p.lini === lini && (lini !== 'UNDANGAN' || p.selamanya || !!(p.fitur && p.fitur.signature) === /^SIG-/.test(kode || ''));
   function kartuTpl(it, pita) {
     return '<a class="kartu-tpl" href="#/t/' + it[0] + '">' + (pita ? '<span class="pita">' + esc(pita) + '</span>' : '') + thumbP(it[0]) +
       '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + (it[3] ? '<i class="bintang-kecil">★ ' + String(it[3]).replace('.', ',') + '</i> (' + it[4] + ')' : esc(it[0])) + (it[2] ? ' · dipakai ' + it[2] + '×' : '') + '</small></span></a>';
@@ -83,6 +84,7 @@
   function beranda() {
     T.tampil('hal-beranda');
     E.muatSemuaFont();
+    infoPromo().then(p => { const b = $('#seksi-promo'); if (!b) return; b.hidden = !p.aktif || p.kuotaHabis; if (p.aktif) $('#bp-judul').textContent = 'Follow & dapatkan ' + p.label; });
     ambilMeta().then(m => {
       const j = m.jumlah || {}, total = (j.UNDANGAN || 0) + (j.KADO || 0) + (j.KALENDER || 0);
       $('#hero-stat').innerHTML = '<div><b>' + (total ? total.toLocaleString('id-ID') : '4.500') + '+</b><span>template siap pakai</span></div><div><b>5 menit</b><span>dari pilih sampai bagikan</span></div><div><b>100%</b><span>bisa diedit sendiri</span></div>';
@@ -107,6 +109,11 @@
       sg.dataset.siap = kunciPers();
       sg.innerHTML = E.D.signature.map(t => '<a class="kartu-sig" href="#/t/' + E.kode({ sig: true, S: t.id, V: 1 }) + '">' + thumbP(E.kode({ sig: true, S: t.id, V: 1 })) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(E.D.namaPembuka[t.pembuka]) + '</small></span></a>').join('');
     }
+    const kg = $('#kon-grid');
+    if (kg && kg.dataset.siap !== kunciPers()) {
+      kg.dataset.siap = kunciPers();
+      kg.innerHTML = E.D.konsep.map(t => '<a class="kartu-sig" href="#/t/' + E.kode({ kon: true, K: t.id, V: 1 }) + '">' + thumbP(E.kode({ kon: true, K: t.id, V: 1 })) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(t.deskripsi.split(':')[0]) + '</small></span></a>').join('');
+    }
     testimoni();
     const unggul = $('#unggulan');
     if (unggul.dataset.siap !== kunciPers()) {
@@ -126,7 +133,7 @@
 
   // ---------- Katalog + filter ----------
   function halKatalog(params) {
-    const slug = params[0] || 'undangan', lini = LINI[slug] || 'UNDANGAN', temaAwal = params[1] && (params[1] === 'signature' || E.D.tema.find(t => t.id === params[1])) ? params[1] : '';
+    const slug = params[0] || 'undangan', lini = LINI[slug] || 'UNDANGAN', temaAwal = params[1] && (params[1] === 'signature' || params[1] === 'konsep' || E.D.tema.find(t => t.id === params[1])) ? params[1] : '';
     T.tampil('hal-katalog');
     E.muatSemuaFont();
     $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === '/katalog-' + slug));
@@ -176,7 +183,7 @@
   function opsiFilter(lini) {
     const D = E.D, warna = [];
     D.palet.forEach(p => { if (!warna.find(w => w[0] === p.tag)) warna.push([p.tag, p.tag[0].toUpperCase() + p.tag.slice(1), p.c.pr]); });
-    if (lini === 'UNDANGAN') return { f1: ['Warna', warna], f2: ['Tema', [['signature', '✦ Signature']].concat(D.tema.map(t => [t.id, t.nama]))], f3: ['Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])] };
+    if (lini === 'UNDANGAN') return { f1: ['Warna', warna], f2: ['Tema', [['signature', '✦ Signature'], ['konsep', '◆ Konsep']].concat(D.tema.map(t => [t.id, t.nama]))], f3: ['Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])] };
     const wadah = lini === 'KADO' ? D.wadahKado : D.wadahKal, efek = lini === 'KADO' ? D.efekKado : D.efekKal;
     return { f1: ['Warna', warna], f2: ['Wadah', wadah.map(w => [String(w.id), w.nama])], f3: ['Efek', efek.map(e => [e, D.namaEfek[e] || e])] };
   }
@@ -186,7 +193,8 @@
     if (f.f1 && pal.tag !== f.f1) return false;
     if (p.lini === 'UNDANGAN') {
       if (f.f2 === 'signature') { if (!p.sig) return false; }
-      else if (f.f2 && p.tema !== f.f2) return false;
+      else if (f.f2 === 'konsep') { if (!p.kon) return false; }
+      else if (f.f2 && (p.tema !== f.f2 || p.kon)) return false;
       if (f.f3 && E.D.cover[p.cover - 1].gaya !== f.f3) return false;
     } else {
       if (f.f2 && String(p.W) !== f.f2) return false;
@@ -230,17 +238,20 @@
     if (!f) { $('#det-info').innerHTML = '<div class="info-box err">Kode template tidak valid.</div>'; return; }
     const info = E.info(kode), kats = (E.D.kategori[f.lini] || []);
     const P = f.lini === 'UNDANGAN' && S.personal && S.personal.isian ? S.personal : null;
-    const katAwal = P ? P.kategori : f.sig ? f.sg.cocok[0] : kats[0].id;
+    const katAwal = P ? P.kategori : f.sig ? f.sg.cocok[0] : f.kon ? f.kn.cocok[0] : kats[0].id;
     const kat = (S.co && S.co.kode === kode && S.co.kategori) || katAwal;
     const und = f.lini === 'UNDANGAN';
-    const DT = { format: (S.co && S.co.kode === kode && S.co.format) || (f.sig && f.sg.story ? 'story' : 'gulir') };
+    const DT = { format: (S.co && S.co.kode === kode && S.co.format) || (f.sig && f.sg.story ? 'story' : f.kon ? f.kn.format : 'gulir') };
     const contoh = k => { const d = P ? OTO.dataPratinjau('UNDANGAN', k, kode, P.isian) : E.contoh(f.lini, k, f.tema, E.agamaDari(k, f)); if (und) d.format = DT.format; return d; };
     const pr = P && persUnd();
     if (ctrlDetail) ctrlDetail.destroy();
     ctrlDetail = E.mount($('#det-host'), { kode, kategori: kat, mode: 'preview', data: contoh(kat), branding: '' });
     const ganti = k => '#/t/' + k;
     let pilihWarna, pilihTema = '';
-    if (f.sig) {
+    if (f.kon) {
+      pilihWarna = f.kn.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
+      pilihTema = '<h3 style="margin-top:12px">Konsep lain</h3><div class="chips" style="flex-wrap:wrap">' + E.D.konsep.map(t => '<a class="chip ' + (f.K === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ kon: true, K: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
+    } else if (f.sig) {
       pilihWarna = f.sg.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
       pilihTema = '<h3 style="margin-top:12px">Tema Signature lain</h3><div class="chips" style="flex-wrap:wrap">' + E.D.signature.map(t => '<a class="chip ' + (f.S === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ sig: true, S: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
     } else {
@@ -251,16 +262,16 @@
       if (und) pilihTema = '<h3 style="margin-top:12px">Tema &amp; ornamen</h3>' + E.D.tema.map(t => '<div class="chips grup-orn"><span class="lbl-grup">' + esc(t.nama) + '</span>' + E.D.ornamen.filter(o => o.tema === t.id).map(o => '<a class="chip ' + (f.O === o.id ? 'aktif' : '') + '" href="' + ganti(kodeO(o)) + '">' + esc(o.nama) + '</a>').join('') + '</div>').join('');
     }
     // Urutan jenis acara: yang cocok dengan tema Signature di atas
-    const urutKat = f.sig ? kats.slice().sort((x, y) => (f.sg.cocok.indexOf(y.id) > -1) - (f.sg.cocok.indexOf(x.id) > -1)) : kats;
+    const cocokKat = f.sig ? f.sg.cocok : f.kon ? f.kn.cocok : null, urutKat = cocokKat ? kats.slice().sort((x, y) => (cocokKat.indexOf(y.id) > -1) - (cocokKat.indexOf(x.id) > -1)) : kats;
     const opsiKat = und ? [...new Set(urutKat.map(k => k.grup || ''))].map(g => '<optgroup label="' + esc(g || 'Lainnya') + '">' + urutKat.filter(k => (k.grup || '') === g).map(k => '<option value="' + k.id + '"' + (k.id === kat ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('') + '</optgroup>').join('')
       : kats.map(k => '<option value="' + k.id + '"' + (k.id === kat ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('');
-    $('#det-info').innerHTML = '<a href="#/katalog/' + f.lini.toLowerCase() + (f.sig ? '/signature' : '') + '" class="btn kecil garis">' + T.ikon('kiri', 16) + ' Kembali ke katalog</a>' +
-      (f.sig ? '<div style="margin-top:14px"><span class="lbl-sig">✦ Seri Signature</span></div>' : '') +
-      '<h1 style="margin-top:' + (f.sig ? 8 : 14) + 'px">' + esc(E.nama(kode)) + '</h1><p class="mut">' + esc(LABEL[f.lini]) + ' · <code>' + esc(kode) + '</code></p>' +
-      (f.sig ? '<p style="margin:8px 0 0">' + esc(f.sg.deskripsi) + '</p>' : '') +
+    $('#det-info').innerHTML = '<a href="#/katalog/' + f.lini.toLowerCase() + (f.sig ? '/signature' : f.kon ? '/konsep' : '') + '" class="btn kecil garis">' + T.ikon('kiri', 16) + ' Kembali ke katalog</a>' +
+      (f.sig ? '<div style="margin-top:14px"><span class="lbl-sig">✦ Seri Signature</span></div>' : f.kon ? '<div style="margin-top:14px"><span class="lbl-kon">◆ Seri Konsep</span></div>' : '') +
+      '<h1 style="margin-top:' + (f.sig || f.kon ? 8 : 14) + 'px">' + esc(E.nama(kode)) + '</h1><p class="mut">' + esc(LABEL[f.lini]) + ' · <code>' + esc(kode) + '</code></p>' +
+      (f.sig ? '<p style="margin:8px 0 0">' + esc(f.sg.deskripsi) + '</p>' : f.kon ? '<p style="margin:8px 0 0">' + esc(f.kn.deskripsi) + '</p>' : '') +
       (pr ? '<div class="info-box ok" style="margin-top:12px">✨ Pratinjau memakai datamu: <b>' + esc(pr.nama) + '</b>' + (pr.tgl ? ' · ' + esc(pr.tgl) : '') + '. <a href="#/katalog/undangan">Ubah atau lihat di desain lain</a></div>' : '') +
       '<div class="spek">' + [info.pembuka && 'Pembuka ' + info.pembuka, info.tema && 'Tema ' + info.tema, info.layout && 'Layout ' + info.layout, info.ornamen && 'Ornamen ' + info.ornamen, info.wadah && 'Wadah ' + info.wadah, info.animasi && 'Animasi ' + info.animasi, 'Palet ' + info.palet].filter(Boolean).map(x => T.badge(x, 'info')).join('') + '</div>' +
-      '<div class="kotak"><h3>' + (f.sig ? 'Pilih varian warna' : 'Coba warna lain') + '</h3><div class="chips" style="flex-wrap:wrap">' + pilihWarna + '</div>' + pilihTema + '</div>' +
+      '<div class="kotak"><h3>' + (f.sig || f.kon ? 'Pilih varian warna' : 'Coba warna lain') + '</h3><div class="chips" style="flex-wrap:wrap">' + pilihWarna + '</div>' + pilihTema + '</div>' +
       '<div class="kotak"><label class="fld"><span>Jenis acara / momen</span><select id="det-kat">' + opsiKat + '</select><small>Isi contoh di pratinjau menyesuaikan pilihan ini' + (und ? ', termasuk salam pembuka sesuai agama/adat.' : '.') + '</small></label>' +
       '<h3 style="margin-top:16px">Pilih paket</h3><div class="paket-list" id="det-paket">' + T.skeleton(2, 'baris') + '</div>' +
       '<button class="btn utama blok" id="det-pakai">' + T.ikon('sparkle', 18) + ' Pakai template ini</button>' +
@@ -278,7 +289,7 @@
       // Tombol format tampilan (Gulir / Story) + putar pembuka
       const aksi = $('#det-aksi');
       aksi.hidden = false;
-      aksi.innerHTML = '<div class="fmt-tgl" role="group" aria-label="Format tampilan"><button type="button" data-fmt="gulir">Gulir</button><button type="button" data-fmt="story">📱 Story</button></div><button type="button" class="btn kecil garis" id="det-putar">▶ Putar pembuka</button>';
+      aksi.innerHTML = '<div class="fmt-tgl" role="group" aria-label="Format tampilan"><button type="button" data-fmt="gulir">Gulir</button><button type="button" data-fmt="story">📱 Story</button><button type="button" data-fmt="aplikasi">▦ Aplikasi</button></div><button type="button" class="btn kecil garis" id="det-putar">▶ Putar pembuka</button>';
       const tandaiFmt = () => $$('#det-aksi [data-fmt]').forEach(b => b.classList.toggle('aktif', b.dataset.fmt === DT.format));
       tandaiFmt();
       $$('#det-aksi [data-fmt]').forEach(b => { b.onclick = () => { DT.format = b.dataset.fmt; tandaiFmt(); ctrlDetail.update(contoh(katSkrg()), { putar: false }); }; });
@@ -286,14 +297,14 @@
     }
     paket(list => {
       const pk = (list || []).filter(p => paketCocok(p, f.lini, kode));
-      $('#det-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket"><input type="radio" name="paket" value="' + esc(p.id) + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b><p class="mut kecil">' + esc(p.deskripsi || '') + '</p><ul>' + fiturTeks(p).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><span class="harga">' + T.rp(p.harga) + '</span></label>').join('') : '<p class="mut">Paket ' + (f.sig ? 'Signature ' : '') + 'belum tersedia.</p>';
+      $('#det-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket"><input type="radio" name="paket" value="' + esc(p.id) + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' + (p.selamanya ? ' <span class="badge-lt">♾ Lifetime</span>' : '') + (p.promo && PROMO && PROMO.aktif ? ' <span class="badge-fol">🎟️ bisa diskon follower</span>' : '') + '<p class="mut kecil">' + esc(p.deskripsi || '') + '</p><ul>' + fiturTeks(p).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><span class="harga">' + T.rp(p.harga) + '</span></label>').join('') : '<p class="mut">Paket ' + (f.sig ? 'Signature ' : '') + 'belum tersedia.</p>';
     });
     $('#det-pakai').onclick = () => {
       const pk = $('#det-paket input:checked');
       if (!pk) return T.toast('Pilih paket dulu.', 'err');
       S.co = { lini: f.lini, kode, id_paket: pk.value, kategori: katSkrg() };
       if (P) S.co.isian = Object.assign({}, P.isian);
-      if (und && DT.format === 'story') { S.co.isian = Object.assign(S.co.isian || {}, { format: 'story' }); S.co.format = 'story'; }
+      if (und && DT.format !== 'gulir') { S.co.isian = Object.assign(S.co.isian || {}, { format: DT.format }); S.co.format = DT.format; }
       T.ls.set('co', S.co);
       T.go('#/checkout');
     };
@@ -310,7 +321,8 @@
     if (f.cerita) o.push('cerita cinta');
     if (f.branding === false) o.push('tanpa branding');
     if (p.aktif) o.push('edit ' + p.aktif + ' hari');
-    if (p.tayang) o.push('tayang ' + p.tayang + ' hari');
+    if (p.selamanya) o.push('♾ tayang selamanya');
+    else if (p.tayang) o.push('tayang ' + p.tayang + ' hari');
     return o;
   }
 
@@ -327,7 +339,7 @@
     E.muatSemuaFont();
     const pl = LINI[params[0]], pk = params[1] && E.parse(params[1]);
     if (pl && pl !== B.lini) { B.lini = pl; B.liniManual = true; B.kategori = (E.D.kategori[pl][0] || {}).id; B.f = {}; B.pref = {}; B.manual = {}; }
-    if (pk && pk.lini === B.lini) { B.pilih = pk.kode; B.pilihManual = true; if (pk.tema) { B.pref.tema = pk.tema; B.manual.tema = 1; } if (pk.sig) { B.pref.signature = '1'; B.manual.signature = 1; } }
+    if (pk && pk.lini === B.lini) { B.pilih = pk.kode; B.pilihManual = true; if (pk.tema) { B.pref.tema = pk.tema; B.manual.tema = 1; } if (pk.sig) { B.pref.signature = '1'; B.manual.signature = 1; } if (pk.kon) { B.pref.konsep = String(pk.K); B.manual.konsep = 1; delete B.pref.tema; } }
     if (!B.siap) { B.siap = true; gambarFormBuat(); } else { gambarDataBuat(); gambarPrefBuat(); }
     hitungRek();
   }
@@ -364,7 +376,7 @@
     (h.tokoh || []).forEach((t, i) => { set('tokoh.' + i + '.nama', t.nama); set('tokoh.' + i + '.panggilan', t.nama.split(' ')[0]); });
     if (h.usia && B.kategori === 'ultah') set('tokoh.0.ortu', 'Ulang tahun ke-' + h.usia);
     set('tanggal', h.tanggal); set('jam', h.jam); set('tempat', h.tempat); set('penerima', h.penerima); set('pengirim', h.pengirim); set('mulai', h.mulai);
-    ['tema', 'warna', 'gaya', 'sub', 'wadah', 'signature', 'format'].forEach(k => { if (!B.manual[k]) { if (h[k] !== undefined) B.pref[k] = h[k]; else if (!diam) delete B.pref[k]; } });
+    ['tema', 'warna', 'gaya', 'sub', 'wadah', 'signature', 'konsep', 'format'].forEach(k => { if (!B.manual[k]) { if (h[k] !== undefined) B.pref[k] = h[k]; else if (!diam) delete B.pref[k]; } });
     $('#b-deteksi').innerHTML = B.cerita.trim() ? (OTO.ringkas(h).length ? '<span class="mut kecil">Terbaca:</span> ' + OTO.ringkas(h).map(x => '<span class="badge info">' + esc(x) + '</span>').join(' ') : '<span class="mut kecil">Belum ada yang terbaca. Coba sebutkan nama, tanggal, atau tema.</span>') : '';
   }
   function fieldBuat(k, label, o) {
@@ -407,8 +419,8 @@
     const D = E.D, warna = [];
     D.palet.forEach(p => { if (!warna.find(w => w[0] === p.tag)) warna.push([p.tag, p.tag[0].toUpperCase() + p.tag.slice(1), p.c.pr]); });
     let h = '';
-    if (B.lini === 'UNDANGAN') h += chipsPref('signature', 'Seri', [['1', '✦ Signature (pembuka sinematik)']], 'Semua') + chipsPref('tema', 'Tema', D.tema.map(t => [t.id, t.nama])) + chipsPref('warna', 'Warna', warna) + chipsPref('gaya', 'Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])) +
-      chipsPref('format', 'Tampilan', [['story', '📱 Story (geser seperti Instagram)']], 'Gulir biasa');
+    if (B.lini === 'UNDANGAN') h += chipsPref('signature', 'Seri', [['1', '✦ Signature (pembuka sinematik)']], 'Semua') + chipsPref('konsep', 'Konsep', D.konsep.map(t => [String(t.id), t.nama]), 'Semua') + chipsPref('tema', 'Tema', D.tema.map(t => [t.id, t.nama])) + chipsPref('warna', 'Warna', warna) + chipsPref('gaya', 'Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])) +
+      chipsPref('format', 'Tampilan', [['story', '📱 Story (geser seperti Instagram)'], ['aplikasi', '▦ Aplikasi (menu di bawah)']], 'Gulir biasa');
     else h += chipsPref('wadah', B.lini === 'KADO' ? 'Wadah kado' : 'Bentuk amplop', (B.lini === 'KADO' ? D.wadahKado : D.wadahKal).map(w => [w.id, w.nama])) + chipsPref('warna', 'Warna', warna);
     $('#b-pref').innerHTML = h;
     $$('#b-pref [data-pk]').forEach(b => { b.onclick = () => { const k = b.dataset.pk; if (b.dataset.pv) B.pref[k] = b.dataset.pv; else delete B.pref[k]; if (k === 'tema') delete B.pref.sub; B.manual[k] = 1; if (k === 'format') { gambarPrefBuat(); pratinjauBuat(); return; } B.pilih = ''; B.pilihManual = false; gambarPrefBuat(); hitungRek(); }; });
@@ -497,19 +509,22 @@
           { k: 'email', label: 'Email', tipe: 'email', wajib: true, lebar: 'setengah', auto: 'email', ph: 'nama@email.com', bantu: 'Kwitansi & link akses dikirim ke sini' },
           { k: 'wa', label: 'Nomor WhatsApp', tipe: 'tel', wajib: true, lebar: 'setengah', auto: 'tel', ph: '08xxxxxxxxxx', bantu: 'Link editor pribadi dikirim ke WA ini' }
         ].concat(kats.length ? [{ k: 'kategori', label: 'Jenis acara / momen', tipe: 'select', opsi: kats.map(k => [k.id, k.nama]), def: co.kategori }] : [])
-          .concat([{ k: 'promo', label: 'Kode promo (opsional)', lebar: 'setengah', ph: 'KODEPROMO' }, { tipe: 'html', html: '<div id="co-ringkas" class="ringkas"></div>' }, { k: 'setuju', label: 'Saya setuju dengan Syarat & Ketentuan, Kebijakan Revisi & Refund, dan Kebijakan Privasi', tipe: 'switch', wajib: true }, { tipe: 'html', html: '<p class="mut kecil">Baca: <a href="#/syarat" target="_blank">Syarat &amp; Ketentuan</a> · <a href="#/refund" target="_blank">Revisi &amp; Refund</a> · <a href="#/privasi" target="_blank">Privasi</a></p>' }]), pre) +
+          .concat([{ k: 'promo', label: 'Kode promo (opsional)', lebar: 'setengah', ph: 'KODEPROMO / FOL-XXXXXX', def: kodeFolTersimpan(), bantu: 'Kode follower (FOL-…) hanya berlaku untuk email yang mengklaimnya.' }, { tipe: 'html', html: '<p class="mut kecil promo-ajak">🎟️ Belum punya kode? <a href="#/promo">Follow akun kami &amp; dapatkan diskon</a></p>' }, { tipe: 'html', html: '<div id="co-ringkas" class="ringkas"></div>' }, { k: 'setuju', label: 'Saya setuju dengan Syarat & Ketentuan, Kebijakan Revisi & Refund, dan Kebijakan Privasi', tipe: 'switch', wajib: true }, { tipe: 'html', html: '<p class="mut kecil">Baca: <a href="#/syarat" target="_blank">Syarat &amp; Ketentuan</a> · <a href="#/refund" target="_blank">Revisi &amp; Refund</a> · <a href="#/privasi" target="_blank">Privasi</a></p>' }]), pre) +
         '<button class="btn utama blok" style="margin-top:16px" type="submit">Buat pesanan</button></form>';
       const harga = item.harga;
       let potongan = 0;
       const ringkas = () => { $('#co-ringkas').innerHTML = '<div><span>Harga</span><span>' + T.rp(harga) + '</span></div>' + (potongan ? '<div><span>Potongan promo</span><span>−' + T.rp(potongan) + '</span></div>' : '') + '<div class="total"><span>Total bayar</span><span>' + T.rp(Math.max(harga - potongan, 0)) + '</span></div>'; };
       ringkas();
-      const fp = $('#co-form [name=promo]');
-      fp.addEventListener('change', async () => {
+      const fp = $('#co-form [name=promo]'), fe = $('#co-form [name=email]');
+      const cekPromo = async (diam) => {
         potongan = 0; ringkas();
         if (!fp.value.trim()) return;
-        const r = await T.api('promo.cek', { kode: fp.value.trim(), id_paket: co.id_paket, id_produk: co.id_produk });
-        if (r.success) { potongan = r.data.potongan; ringkas(); T.toast(r.message, 'ok'); } else T.toast(r.message, 'err');
-      });
+        const r = await T.api('promo.cek', { kode: fp.value.trim(), id_paket: co.id_paket, id_produk: co.id_produk, email: fe.value.trim() });
+        if (r.success) { potongan = r.data.potongan; ringkas(); T.toast(r.message, 'ok'); } else if (!diam) T.toast(r.message, 'err');
+      };
+      fp.addEventListener('change', () => cekPromo(false));
+      fe.addEventListener('change', () => { if (/^FOL-/i.test(fp.value.trim())) cekPromo(true); });
+      if (fp.value && fe.value) cekPromo(true);
       $('#co-form').onsubmit = async e => {
         e.preventDefault();
         const f = e.target;
@@ -692,9 +707,120 @@
   }
 
   // ---------- Router ----------
+  // ---------- Promo follower ----------
+  const IKON_PLAT = { INSTAGRAM: 'kamera', TIKTOK: 'music', YOUTUBE: 'play', FACEBOOK: 'users', THREADS: 'link', X: 'send', LAINNYA: 'link' };
+  let PROMO = null;
+  async function infoPromo(segar) {
+    if (PROMO && !segar) return PROMO;
+    const r = await T.api('promo.info', {});
+    PROMO = r.success ? r.data : { aktif: false, akun: [], isian: [], paket: [] };
+    return PROMO;
+  }
+  infoPromo();
+  function kodeFolTersimpan() {
+    const k = T.ls.get('kodePromo'), pb = T.ls.get('pembeli') || {};
+    return k && k.kode && (!pb.email || pb.email === k.email) ? k.kode : '';
+  }
+  function halPromo() {
+    T.tampil('hal-promo'); scrollTo(0, 0);
+    const box = $('#promo-isi');
+    box.innerHTML = '<div class="kotak">' + T.skeleton(4, 'baris') + '</div>';
+    infoPromo(true).then(p => {
+      if (!p.aktif) { box.innerHTML = '<div class="kotak" style="text-align:center"><h2>Promo follower sedang tidak berjalan</h2><p class="mut" style="margin-top:8px">Pantau akun media sosial kami untuk promo berikutnya.</p><a class="btn utama" style="margin-top:14px" href="#/">Kembali ke beranda</a></div>'; return; }
+      const dibuka = new Set(T.ls.get('promoDibuka') || []), pre = T.ls.get('pembeli') || {}, klaim = T.ls.get('klaimPromo');
+      const wajib = p.akun.filter(a => a.wajib);
+      const kata = a => a.platform === 'YOUTUBE' ? 'Subscribe' : 'Follow';
+      box.innerHTML =
+        '<div class="promo-hero"><span class="badge-fol besar">🎟️ Promo follower</span><h1>' + esc(p.judul) + '</h1>' +
+        '<p>Follow &amp; subscribe semua akun di bawah, kirim bukti, lalu terima <b>kode ' + esc(p.label) + '</b> pribadi lewat WhatsApp dan email.</p>' +
+        '<ol class="promo-langkah"><li><b>Ikuti semua akun</b><span>Ketuk tiap kartu, lalu ' + (wajib.some(a => a.platform === 'YOUTUBE') ? 'follow / subscribe' : 'follow') + '.</span></li><li><b>Kirim bukti</b><span>Username Anda + tangkapan layar.</span></li><li><b>Terima kode</b><span>Dicek admin maks. 1×24 jam. Kode berlaku ' + p.hari + ' hari.</span></li></ol></div>' +
+        (p.kuotaHabis ? '<div class="info-box warn" style="margin:14px 0">Kuota promo sudah habis. Klaim baru tidak bisa diproses.</div>' : '') +
+        '<div id="promo-status"></div>' +
+        '<div class="kotak promo-blok"><div class="promo-kepala"><h2>1. Ikuti akun berikut</h2><span class="badge" id="promo-prog"></span></div>' +
+        '<div class="akun-grid">' + p.akun.map(a => '<a class="kartu-akun pl-' + esc(a.platform) + (dibuka.has(a.id) ? ' dibuka' : '') + '" href="' + esc(a.url) + '" target="_blank" rel="noopener" data-akun="' + esc(a.id) + '">' +
+          '<span class="ka-ik">' + T.ikon(IKON_PLAT[a.platform] || 'link', 20) + '</span><span class="ka-teks"><small>' + esc(a.nama) + (a.wajib ? '' : ' · opsional') + '</small><b>@' + esc(a.handle) + '</b></span>' +
+          '<span class="ka-aksi">' + kata(a) + ' ↗</span><span class="ka-cek">' + T.ikon('check', 16) + '</span></a>').join('') + '</div>' +
+        '<p class="mut kecil" style="margin-top:10px">Tombol membuka aplikasi/website di tab baru. Setelah follow, kembali ke halaman ini.</p></div>' +
+        (p.paket.length ? '<div class="kotak promo-blok"><h2>Harga khusus follower</h2><div class="promo-harga">' + p.paket.map(x => '<div><span>' + esc(x.nama) + '</span><s>' + T.rp(x.harga) + '</s><b>' + T.rp(x.hargaPromo) + '</b></div>').join('') + '</div></div>' : '') +
+        '<form class="kotak promo-blok" id="form-klaim"><h2>2. Kirim bukti</h2><p class="mut kecil" style="margin-bottom:12px">Kami mencocokkan username Anda di daftar pengikut setiap akun. Satu email, satu nomor WhatsApp, dan satu akun hanya bisa klaim sekali.</p>' +
+        T.form([
+          { k: 'nama', label: 'Nama lengkap', wajib: true, maks: 60, def: pre.nama || '' },
+          { k: 'email', label: 'Email', tipe: 'email', wajib: true, lebar: 'setengah', def: pre.email || '', bantu: 'Kode hanya berlaku untuk email ini' },
+          { k: 'wa', label: 'Nomor WhatsApp', tipe: 'tel', wajib: true, lebar: 'setengah', def: pre.wa || '', bantu: 'Kode dikirim ke sini' }
+        ].concat(p.isian.map(x => ({ k: 'u_' + x.platform, label: x.label + ' Anda', wajib: true, lebar: 'setengah', ph: '@username', maks: 60 })))) +
+        '<div class="fld" style="margin-top:12px"><span>Tangkapan layar bukti follow / subscribe ' + (p.buktiMin ? '(minimal ' + p.buktiMin + ', maks. ' + p.maksBukti + ')' : '(opsional, maks. ' + p.maksBukti + ')') + '</span>' +
+        '<small class="mut">Contoh: halaman profil akun kami yang menunjukkan tombol <b>Mengikuti</b> / <b>Subscribed</b>. Boleh digabung dalam kolase.</small>' +
+        '<div class="bukti-grid" id="klaim-bukti"></div><label class="btn garis kecil" style="margin-top:8px;width:max-content">' + T.ikon('image', 16) + ' Pilih gambar<input type="file" accept="image/*" multiple id="klaim-file" hidden></label></div>' +
+        '<label class="setuju-klaim"><input type="checkbox" name="setuju"> <span>Saya benar-benar sudah mengikuti semua akun di atas dan tidak akan berhenti mengikuti. Saya paham kode bisa dibatalkan bila data atau bukti tidak benar.</span></label>' +
+        '<button class="btn utama blok" style="margin-top:14px" type="submit"' + (p.kuotaHabis ? ' disabled' : '') + '>Kirim klaim promo</button></form>' +
+        '<form class="kotak promo-blok" id="form-cek-klaim"><h2>Sudah pernah klaim?</h2><div class="form-grid"><label class="fld setengah"><span>ID klaim</span><input name="id" placeholder="KLM…" required autocomplete="off" style="text-transform:uppercase" value="' + esc((klaim && klaim.id) || '') + '"></label><label class="fld setengah"><span>Email</span><input name="email" type="email" required value="' + esc((klaim && klaim.email) || pre.email || '') + '"></label></div><button class="btn blok" style="margin-top:12px">Cek status &amp; kode</button></form>';
+      const prog = () => { const n = wajib.filter(a => dibuka.has(a.id)).length; const b = $('#promo-prog'); b.textContent = n + '/' + wajib.length + ' dibuka'; b.className = 'badge ' + (n === wajib.length ? 'ok' : 'info'); };
+      prog();
+      $$('[data-akun]', box).forEach(a => a.addEventListener('click', () => { dibuka.add(a.dataset.akun); T.ls.set('promoDibuka', [...dibuka]); a.classList.add('dibuka'); prog(); }));
+      const bukti = [];
+      const gambarBukti = () => {
+        $('#klaim-bukti').innerHTML = bukti.map((b, i) => '<span class="bukti-it"><img src="' + b.dataUrl + '" alt="Bukti ' + (i + 1) + '"><button type="button" data-hapus-bukti="' + i + '" aria-label="Hapus">' + T.ikon('x', 14) + '</button></span>').join('');
+        $$('[data-hapus-bukti]').forEach(x => { x.onclick = () => { bukti.splice(+x.dataset.hapusBukti, 1); gambarBukti(); }; });
+      };
+      $('#klaim-file').onchange = async e => {
+        for (const f of [...e.target.files]) {
+          if (bukti.length >= p.maksBukti) { T.toast('Maksimal ' + p.maksBukti + ' gambar.', 'err'); break; }
+          try { bukti.push(await T.kompresGambar(f, 1280, .78)); } catch (er) { T.toast(er.message, 'err'); }
+        }
+        e.target.value = ''; gambarBukti();
+      };
+      $('#form-klaim').onsubmit = async e => {
+        e.preventDefault();
+        const f = e.target;
+        if (!T.validasi(f)) return;
+        const d = T.bacaForm(f);
+        if (!T.emailValid(d.email)) return T.toast('Format email tidak valid.', 'err');
+        if (!T.hpValid(d.wa)) return T.toast('Nomor WhatsApp harus diawali 08, 10–15 digit.', 'err');
+        if (bukti.length < p.buktiMin) return T.toast('Unggah minimal ' + p.buktiMin + ' tangkapan layar.', 'err');
+        if (!f.setuju.checked) return T.toast('Centang pernyataan di atas tombol kirim.', 'err');
+        const belum = wajib.filter(a => !dibuka.has(a.id));
+        if (belum.length && !await T.konfirmasi('Anda belum membuka ' + belum.length + ' akun dari halaman ini (' + belum.map(a => '@' + esc(a.handle)).join(', ') + '). Yakin sudah mengikuti semuanya? Klaim akan ditolak bila ada yang belum.', { ya: 'Sudah, kirim' })) return;
+        const akun = {};
+        p.isian.forEach(x => { akun[x.platform] = d['u_' + x.platform]; });
+        const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Mengirim…';
+        const r = await T.api('promo.klaim', { nama: d.nama, email: d.email, wa: d.wa, akun, bukti: bukti.map(b => ({ b64: b.b64, mime: b.mime })), setuju: true }, { tulis: true });
+        btn.disabled = false; btn.textContent = 'Kirim klaim promo';
+        if (!r.success) return T.toast(r.message, 'err');
+        T.ls.set('pembeli', Object.assign({}, pre, { nama: d.nama, email: d.email, wa: d.wa }));
+        T.ls.set('klaimPromo', { id: r.data.id_klaim, email: d.email });
+        const ck = $('#form-cek-klaim');
+        $('[name=id]', ck).value = r.data.id_klaim; $('[name=email]', ck).value = d.email;
+        f.outerHTML = '<div class="kotak promo-blok" style="text-align:center" id="klaim-terkirim"><div class="info-box ok" style="justify-content:center">' + T.ikon('check') + ' Klaim terkirim</div><p style="margin:12px 0 4px">ID klaim Anda</p><div class="kode-besar">' + esc(r.data.id_klaim) + '</div>' +
+          '<p class="mut kecil" style="margin-top:10px">' + esc(r.message) + ' Simpan ID ini untuk mengecek status.</p><button class="btn kecil garis" type="button" id="salin-klaim" style="margin-top:8px">' + T.ikon('copy', 16) + ' Salin ID</button></div>';
+        $('#salin-klaim').onclick = () => T.salin(r.data.id_klaim, 'ID klaim disalin');
+        $('#klaim-terkirim').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+      $('#form-cek-klaim').onsubmit = e => { e.preventDefault(); const d = T.bacaForm(e.target); statusKlaim(d.id.trim().toUpperCase(), d.email.trim(), true); };
+      if (klaim && klaim.id) statusKlaim(klaim.id, klaim.email, false);
+    });
+  }
+  async function statusKlaim(id, email, gulir) {
+    const box = $('#promo-status');
+    const r = await T.api('promo.status', { id_klaim: id, email });
+    if (!r.success) { if (gulir) T.toast(r.message, 'err'); return; }
+    const k = r.data;
+    T.ls.set('klaimPromo', { id: k.id_klaim, email });
+    let isi = '';
+    if (k.status === 'MENUNGGU') isi = '<div class="info-box">' + T.ikon('info') + '<span>Klaim <b>' + esc(k.id_klaim) + '</b> sedang dicek admin. Kode dikirim ke WhatsApp &amp; email Anda setelah disetujui.</span></div>';
+    else if (k.status === 'DISETUJUI') {
+      T.ls.set('kodePromo', { kode: k.kode, email });
+      isi = '<div class="kode-promo"><small>Kode promo pribadi Anda · ' + esc(k.potongan) + '</small><b>' + esc(k.kode) + '</b><span>Berlaku sampai ' + T.tgl(k.sampai) + ' · hanya untuk ' + esc(email) + ' · sekali pakai</span>' +
+        '<div class="hero-aksi" style="justify-content:center"><button class="btn putih kecil" type="button" id="salin-fol">' + T.ikon('copy', 16) + ' Salin kode</button><a class="btn utama kecil" href="#/katalog/undangan">Pakai sekarang</a></div></div>';
+    } else if (k.status === 'DIPAKAI') { T.ls.del('kodePromo'); isi = '<div class="info-box ok">' + T.ikon('check') + '<span>Kode <b>' + esc(k.kode) + '</b> sudah dipakai untuk pesanan ' + esc(k.kodePesanan || '') + '. Terima kasih!</span></div>'; }
+    else { T.ls.del('kodePromo'); isi = '<div class="info-box warn">' + T.ikon('info') + '<span>Klaim <b>' + esc(k.id_klaim) + '</b> ' + esc(k.label) + '. ' + (k.alasan ? 'Alasan: ' + esc(k.alasan) + '. ' : '') + (k.status === 'DITOLAK' ? 'Perbaiki lalu kirim klaim baru di bawah.' : '') + '</span></div>'; }
+    box.innerHTML = isi;
+    const sb = $('#salin-fol'); if (sb) sb.onclick = () => T.salin(k.kode, 'Kode promo disalin');
+    if (gulir) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   T.router({
     '/': beranda, '/katalog': halKatalog, '/t': halDetail, '/produk': halProduk, '/checkout': halCheckout,
-    '/pesanan': halPesanan, '/kwitansi': halKwitansi, '/unduh': halUnduh, '/buat': halBuat,
+    '/pesanan': halPesanan, '/kwitansi': halKwitansi, '/unduh': halUnduh, '/buat': halBuat, '/promo': halPromo,
     '/syarat': () => { T.tampil('hal-syarat'); scrollTo(0, 0); }, '/refund': () => { T.tampil('hal-refund'); scrollTo(0, 0); }, '/privasi': () => { T.tampil('hal-privasi'); scrollTo(0, 0); }, '*': beranda
   }, { setelah: k => { if (k !== '/katalog' && k !== '/pesanan') $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === k)); } });
 })();
