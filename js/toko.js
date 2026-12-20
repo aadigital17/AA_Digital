@@ -63,7 +63,42 @@
   }
   /** Template Signature hanya bisa dipakai dengan paket Signature (dan sebaliknya). */
   // Paket Signature khusus tema Signature; paket Lifetime (selamanya) berlaku untuk semua desain undangan.
-  const paketCocok = (p, lini, kode) => p.lini === lini && (lini !== 'UNDANGAN' || p.selamanya || !!(p.fitur && p.fitur.signature) === /^SIG-/.test(kode || ''));
+  // v2.3: paket Basic dibatasi ke tema dasar (fitur.tema); Seri Konsep & Ilustrasi mulai paket Premium. Sama dengan cekTemplatePaket_ di server.
+  const paketCocok = (p, lini, kode) => {
+    if (p.lini !== lini) return false;
+    if (lini !== 'UNDANGAN') return true;
+    const fi = p.fitur || {}, f = E.parse(kode || ''), sigSaja = fi.signature && !p.selamanya;
+    if (!f) return !sigSaja;
+    if (f.sig ? !fi.signature : sigSaja) return false;
+    const tema = Array.isArray(fi.tema) ? fi.tema : [];
+    return !(tema.length && (f.sig || f.kon || tema.indexOf(f.tema) === -1));
+  };
+  /** Kartu pilihan paket (detail template & buat otomatis). Paket yang disorot terpilih lebih dulu. */
+  const indeksAwal = pk => Math.max(0, pk.findIndex(p => p.sorot));
+  function hargaHtml(p, kecil) {
+    return (p.hargaCoret ? '<s class="coret">' + T.rp(p.hargaCoret) + '</s>' : '') + '<span class="harga-angka">' + T.rp(p.harga) + '</span>' +
+      (p.hargaCoret && p.promoSampai && !kecil ? '<small class="promo-sd">Harga peluncuran s.d. ' + esc(T.tgl(p.promoSampai)) + '</small>' : '');
+  }
+  function kartuPilihPaket(p, nama, cek) {
+    const poin = p.keunggulan && p.keunggulan.length ? p.keunggulan : fiturTeks(p);
+    return '<label class="paket' + (p.sorot ? ' sorot' : '') + '"><input type="radio" name="' + nama + '" value="' + esc(p.id) + '"' + (cek ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' +
+      (p.label ? ' <span class="badge-label">' + esc(p.label) + '</span>' : '') + (p.selamanya ? ' <span class="badge-lt">♾ Lifetime</span>' : '') + (p.promo && PROMO && PROMO.aktif ? ' <span class="badge-fol">🎟️ bisa diskon follower</span>' : '') +
+      '<p class="mut kecil">' + esc(p.slogan || p.deskripsi || '') + '</p><ul>' + poin.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><span class="harga">' + hargaHtml(p, true) + '</span></label>';
+  }
+  function kartuHarga(p) {
+    const poin = p.keunggulan && p.keunggulan.length ? p.keunggulan : fiturTeks(p);
+    const ke = p.lini === 'UNDANGAN' ? '#/katalog/undangan' + (p.fitur && p.fitur.signature && !p.selamanya ? '/signature' : '') : '#/katalog/' + (p.lini === 'KADO' ? 'kado' : 'kalender');
+    return '<article class="kartu-harga' + (p.sorot ? ' sorot' : '') + (p.selamanya ? ' lifetime' : '') + '">' + (p.label ? '<span class="pita-harga">' + esc(p.label) + '</span>' : '') +
+      '<h3>' + esc(p.nama.replace(/^(Undangan|Kado|Kalender)\s+/, '')) + '</h3><div class="harga-besar">' + hargaHtml(p) + '</div>' + (p.slogan ? '<p class="slogan">' + esc(p.slogan) + '</p>' : '') +
+      '<ul class="poin-harga">' + poin.map(x => { const i = x.indexOf(':'); return '<li>' + (i > 0 && i < 48 ? '<b>' + esc(x.slice(0, i)) + '</b>' + esc(x.slice(i)) : esc(x)) + '</li>'; }).join('') + '</ul>' +
+      '<a class="btn ' + (p.sorot || p.selamanya ? 'utama' : 'garis') + ' blok" href="' + ke + '">Pilih tema</a></article>';
+  }
+  function isiHarga(el, list) { if (el) el.innerHTML = list.length ? list.map(kartuHarga).join('') : '<p class="mut">Paket belum tersedia.</p>'; }
+  function halHarga() {
+    T.tampil('hal-harga');
+    $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === '/harga'));
+    paket(list => { list = list || []; isiHarga($('#harga-und'), list.filter(p => p.lini === 'UNDANGAN')); isiHarga($('#harga-kad'), list.filter(p => p.lini === 'KADO')); isiHarga($('#harga-kal'), list.filter(p => p.lini === 'KALENDER')); });
+  }
   function kartuTpl(it, pita) {
     return '<a class="kartu-tpl" href="#/t/' + it[0] + '">' + (pita ? '<span class="pita">' + esc(pita) + '</span>' : '') + thumbP(it[0]) +
       '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + (it[3] ? '<i class="bintang-kecil">★ ' + String(it[3]).replace('.', ',') + '</i> (' + it[4] + ')' : esc(it[0])) + (it[2] ? ' · dipakai ' + it[2] + '×' : '') + '</small></span></a>';
@@ -112,8 +147,15 @@
     const kg = $('#kon-grid');
     if (kg && kg.dataset.siap !== kunciPers()) {
       kg.dataset.siap = kunciPers();
-      kg.innerHTML = E.D.konsep.map(t => '<a class="kartu-sig" href="#/t/' + E.kode({ kon: true, K: t.id, V: 1 }) + '">' + thumbP(E.kode({ kon: true, K: t.id, V: 1 })) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(t.deskripsi.split(':')[0]) + '</small></span></a>').join('');
+      kg.innerHTML = E.D.konsep.filter(t => !t.seri).map(t => '<a class="kartu-sig" href="#/t/' + E.kode({ kon: true, K: t.id, V: 1 }) + '">' + thumbP(E.kode({ kon: true, K: t.id, V: 1 })) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(t.deskripsi.split(':')[0]) + '</small></span></a>').join('');
     }
+    const ig = $('#ilu-grid');
+    if (ig && ig.dataset.siap !== kunciPers()) {
+      ig.dataset.siap = kunciPers();
+      ig.innerHTML = E.D.konsep.filter(t => t.seri === 'ilustrasi').map(t => '<a class="kartu-sig" href="#/t/' + E.kode({ kon: true, K: t.id, V: 1 }) + '">' + thumbP(E.kode({ kon: true, K: t.id, V: 1 })) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(t.varian.map(v => v.nama).join(' · ')) + '</small></span></a>').join('');
+    }
+    const hb = $('#harga-beranda');
+    if (hb && !hb.dataset.siap) paket(list => { hb.dataset.siap = '1'; isiHarga(hb, (list || []).filter(p => p.lini === 'UNDANGAN')); });
     testimoni();
     const unggul = $('#unggulan');
     if (unggul.dataset.siap !== kunciPers()) {
@@ -133,7 +175,7 @@
 
   // ---------- Katalog + filter ----------
   function halKatalog(params) {
-    const slug = params[0] || 'undangan', lini = LINI[slug] || 'UNDANGAN', temaAwal = params[1] && (params[1] === 'signature' || params[1] === 'konsep' || E.D.tema.find(t => t.id === params[1])) ? params[1] : '';
+    const slug = params[0] || 'undangan', lini = LINI[slug] || 'UNDANGAN', temaAwal = params[1] && (params[1] === 'signature' || params[1] === 'konsep' || params[1] === 'ilustrasi' || E.D.tema.find(t => t.id === params[1])) ? params[1] : '';
     T.tampil('hal-katalog');
     E.muatSemuaFont();
     $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === '/katalog-' + slug));
@@ -183,7 +225,7 @@
   function opsiFilter(lini) {
     const D = E.D, warna = [];
     D.palet.forEach(p => { if (!warna.find(w => w[0] === p.tag)) warna.push([p.tag, p.tag[0].toUpperCase() + p.tag.slice(1), p.c.pr]); });
-    if (lini === 'UNDANGAN') return { f1: ['Warna', warna], f2: ['Tema', [['signature', '✦ Signature'], ['konsep', '◆ Konsep']].concat(D.tema.map(t => [t.id, t.nama]))], f3: ['Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])] };
+    if (lini === 'UNDANGAN') return { f1: ['Warna', warna], f2: ['Tema', [['signature', '✦ Signature'], ['konsep', '◆ Konsep'], ['ilustrasi', '🎨 Ilustrasi']].concat(D.tema.map(t => [t.id, t.nama]))], f3: ['Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])] };
     const wadah = lini === 'KADO' ? D.wadahKado : D.wadahKal, efek = lini === 'KADO' ? D.efekKado : D.efekKal;
     return { f1: ['Warna', warna], f2: ['Wadah', wadah.map(w => [String(w.id), w.nama])], f3: ['Efek', efek.map(e => [e, D.namaEfek[e] || e])] };
   }
@@ -193,8 +235,9 @@
     if (f.f1 && pal.tag !== f.f1) return false;
     if (p.lini === 'UNDANGAN') {
       if (f.f2 === 'signature') { if (!p.sig) return false; }
-      else if (f.f2 === 'konsep') { if (!p.kon) return false; }
-      else if (f.f2 && (p.tema !== f.f2 || p.kon)) return false;
+      else if (f.f2 === 'konsep') { if (!p.kon || p.ilu) return false; }
+      else if (f.f2 === 'ilustrasi') { if (!p.ilu) return false; }
+      else if (f.f2 && (p.tema !== f.f2 || (p.kon && !p.ilu))) return false;
       if (f.f3 && E.D.cover[p.cover - 1].gaya !== f.f3) return false;
     } else {
       if (f.f2 && String(p.W) !== f.f2) return false;
@@ -250,7 +293,7 @@
     let pilihWarna, pilihTema = '';
     if (f.kon) {
       pilihWarna = f.kn.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
-      pilihTema = '<h3 style="margin-top:12px">Konsep lain</h3><div class="chips" style="flex-wrap:wrap">' + E.D.konsep.map(t => '<a class="chip ' + (f.K === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ kon: true, K: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
+      pilihTema = '<h3 style="margin-top:12px">' + (f.ilu ? 'Ilustrasi lain' : 'Konsep lain') + '</h3><div class="chips" style="flex-wrap:wrap">' + E.D.konsep.filter(t => !t.seri === !f.ilu).map(t => '<a class="chip ' + (f.K === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ kon: true, K: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
     } else if (f.sig) {
       pilihWarna = f.sg.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
       pilihTema = '<h3 style="margin-top:12px">Tema Signature lain</h3><div class="chips" style="flex-wrap:wrap">' + E.D.signature.map(t => '<a class="chip ' + (f.S === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ sig: true, S: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
@@ -265,8 +308,8 @@
     const cocokKat = f.sig ? f.sg.cocok : f.kon ? f.kn.cocok : null, urutKat = cocokKat ? kats.slice().sort((x, y) => (cocokKat.indexOf(y.id) > -1) - (cocokKat.indexOf(x.id) > -1)) : kats;
     const opsiKat = und ? [...new Set(urutKat.map(k => k.grup || ''))].map(g => '<optgroup label="' + esc(g || 'Lainnya') + '">' + urutKat.filter(k => (k.grup || '') === g).map(k => '<option value="' + k.id + '"' + (k.id === kat ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('') + '</optgroup>').join('')
       : kats.map(k => '<option value="' + k.id + '"' + (k.id === kat ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('');
-    $('#det-info').innerHTML = '<a href="#/katalog/' + f.lini.toLowerCase() + (f.sig ? '/signature' : f.kon ? '/konsep' : '') + '" class="btn kecil garis">' + T.ikon('kiri', 16) + ' Kembali ke katalog</a>' +
-      (f.sig ? '<div style="margin-top:14px"><span class="lbl-sig">✦ Seri Signature</span></div>' : f.kon ? '<div style="margin-top:14px"><span class="lbl-kon">◆ Seri Konsep</span></div>' : '') +
+    $('#det-info').innerHTML = '<a href="#/katalog/' + f.lini.toLowerCase() + (f.sig ? '/signature' : f.ilu ? '/ilustrasi' : f.kon ? '/konsep' : '') + '" class="btn kecil garis">' + T.ikon('kiri', 16) + ' Kembali ke katalog</a>' +
+      (f.sig ? '<div style="margin-top:14px"><span class="lbl-sig">✦ Seri Signature</span></div>' : f.ilu ? '<div style="margin-top:14px"><span class="lbl-ilu">🎨 Seri Ilustrasi</span></div>' : f.kon ? '<div style="margin-top:14px"><span class="lbl-kon">◆ Seri Konsep</span></div>' : '') +
       '<h1 style="margin-top:' + (f.sig || f.kon ? 8 : 14) + 'px">' + esc(E.nama(kode)) + '</h1><p class="mut">' + esc(LABEL[f.lini]) + ' · <code>' + esc(kode) + '</code></p>' +
       (f.sig ? '<p style="margin:8px 0 0">' + esc(f.sg.deskripsi) + '</p>' : f.kon ? '<p style="margin:8px 0 0">' + esc(f.kn.deskripsi) + '</p>' : '') +
       (pr ? '<div class="info-box ok" style="margin-top:12px">✨ Pratinjau memakai datamu: <b>' + esc(pr.nama) + '</b>' + (pr.tgl ? ' · ' + esc(pr.tgl) : '') + '. <a href="#/katalog/undangan">Ubah atau lihat di desain lain</a></div>' : '') +
@@ -297,7 +340,8 @@
     }
     paket(list => {
       const pk = (list || []).filter(p => paketCocok(p, f.lini, kode));
-      $('#det-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket"><input type="radio" name="paket" value="' + esc(p.id) + '"' + (i === 0 ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' + (p.selamanya ? ' <span class="badge-lt">♾ Lifetime</span>' : '') + (p.promo && PROMO && PROMO.aktif ? ' <span class="badge-fol">🎟️ bisa diskon follower</span>' : '') + '<p class="mut kecil">' + esc(p.deskripsi || '') + '</p><ul>' + fiturTeks(p).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><span class="harga">' + T.rp(p.harga) + '</span></label>').join('') : '<p class="mut">Paket ' + (f.sig ? 'Signature ' : '') + 'belum tersedia.</p>';
+      const ia = indeksAwal(pk);
+      $('#det-paket').innerHTML = pk.length ? pk.map((p, i) => kartuPilihPaket(p, 'paket', i === ia)).join('') : '<p class="mut">Paket ' + (f.sig ? 'Signature ' : '') + 'belum tersedia.</p>';
     });
     $('#det-pakai').onclick = () => {
       const pk = $('#det-paket input:checked');
@@ -314,10 +358,12 @@
     if (f.signature) o.push('tema Seri Signature + pembuka sinematik');
     if (f.foto) o.push(f.foto + ' foto');
     if (f.maks_amplop) o.push('hingga ' + f.maks_amplop + ' amplop');
-    if (f.tamu) o.push(f.tamu.toLocaleString('id-ID') + ' tamu');
-    if (f.musik) o.push('musik latar');
+    if (f.tamu === 0) o.push('tamu sepuasnya'); else if (f.tamu) o.push(f.tamu.toLocaleString('id-ID') + ' tamu');
+    if (f.musik) o.push(f.musik_sendiri ? 'musik latar + unggah lagu sendiri' : 'musik latar');
     if (f.voice) o.push('voice note');
-    if (f.video) o.push('video');
+    if (typeof f.video === 'number' && f.video > 0) o.push(f.video + ' video'); else if (f.video === true) o.push('video');
+    if (f.revisi > 0) o.push(f.revisi + 'x revisi'); else if (f.revisi === 0) o.push('revisi tanpa batas');
+    if (f.checkin) o.push('QR check-in tamu');
     if (f.cerita) o.push('cerita cinta');
     if (f.branding === false) o.push('tanpa branding');
     if (p.aktif) o.push('edit ' + p.aktif + ' hari');
@@ -419,7 +465,7 @@
     const D = E.D, warna = [];
     D.palet.forEach(p => { if (!warna.find(w => w[0] === p.tag)) warna.push([p.tag, p.tag[0].toUpperCase() + p.tag.slice(1), p.c.pr]); });
     let h = '';
-    if (B.lini === 'UNDANGAN') h += chipsPref('signature', 'Seri', [['1', '✦ Signature (pembuka sinematik)']], 'Semua') + chipsPref('konsep', 'Konsep', D.konsep.map(t => [String(t.id), t.nama]), 'Semua') + chipsPref('tema', 'Tema', D.tema.map(t => [t.id, t.nama])) + chipsPref('warna', 'Warna', warna) + chipsPref('gaya', 'Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])) +
+    if (B.lini === 'UNDANGAN') h += chipsPref('signature', 'Seri', [['1', '✦ Signature (pembuka sinematik)']], 'Semua') + chipsPref('konsep', 'Konsep & Ilustrasi', D.konsep.map(t => [String(t.id), (t.seri ? '🎨 ' : '') + t.nama]), 'Semua') + chipsPref('tema', 'Tema', D.tema.map(t => [t.id, t.nama])) + chipsPref('warna', 'Warna', warna) + chipsPref('gaya', 'Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])) +
       chipsPref('format', 'Tampilan', [['story', '📱 Story (geser seperti Instagram)'], ['aplikasi', '▦ Aplikasi (menu di bawah)']], 'Gulir biasa');
     else h += chipsPref('wadah', B.lini === 'KADO' ? 'Wadah kado' : 'Bentuk amplop', (B.lini === 'KADO' ? D.wadahKado : D.wadahKal).map(w => [w.id, w.nama])) + chipsPref('warna', 'Warna', warna);
     $('#b-pref').innerHTML = h;
@@ -450,7 +496,8 @@
       const lama = ($('#b-paket input:checked') || {}).value;
       const pk = (list || []).filter(p => paketCocok(p, lini, kode));
       const ada = pk.some(p => p.id === lama);
-      $('#b-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket"><input type="radio" name="b-paket" value="' + esc(p.id) + '"' + ((ada ? p.id === lama : i === 0) ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b><p class="mut kecil">' + esc(p.deskripsi || '') + '</p></div><span class="harga">' + T.rp(p.harga) + '</span></label>').join('') : '<p class="mut">Paket ' + (/^SIG-/.test(kode || '') ? 'Signature ' : '') + 'belum tersedia.</p>';
+      const ia = indeksAwal(pk);
+      $('#b-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket' + (p.sorot ? ' sorot' : '') + '"><input type="radio" name="b-paket" value="' + esc(p.id) + '"' + ((ada ? p.id === lama : i === ia) ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' + (p.label ? ' <span class="badge-label">' + esc(p.label) + '</span>' : '') + '<p class="mut kecil">' + esc(p.slogan || p.deskripsi || '') + '</p></div><span class="harga">' + hargaHtml(p, true) + '</span></label>').join('') : '<p class="mut">Paket ' + (/^SIG-/.test(kode || '') ? 'Signature ' : '') + 'belum tersedia.</p>';
     });
   }
   function isianBuat() {
@@ -820,7 +867,7 @@
 
   T.router({
     '/': beranda, '/katalog': halKatalog, '/t': halDetail, '/produk': halProduk, '/checkout': halCheckout,
-    '/pesanan': halPesanan, '/kwitansi': halKwitansi, '/unduh': halUnduh, '/buat': halBuat, '/promo': halPromo,
+    '/harga': halHarga, '/pesanan': halPesanan, '/kwitansi': halKwitansi, '/unduh': halUnduh, '/buat': halBuat, '/promo': halPromo,
     '/syarat': () => { T.tampil('hal-syarat'); scrollTo(0, 0); }, '/refund': () => { T.tampil('hal-refund'); scrollTo(0, 0); }, '/privasi': () => { T.tampil('hal-privasi'); scrollTo(0, 0); }, '*': beranda
   }, { setelah: k => { if (k !== '/katalog' && k !== '/pesanan') $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === k)); } });
 })();

@@ -24,9 +24,15 @@
   async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }
   const lini = () => st.boot.proyek.lini;
   const fitur = () => st.boot.fitur || {};
-  const bisaEdit = () => ADMIN || st.boot.proyek.bisaEdit;
+  const rev = () => st.boot.proyek.revisi || {};
+  const bisaEdit = () => ADMIN || (st.boot.proyek.bisaEdit && !rev().terkunci);
+  const bolehGantiTema = () => ADMIN || bisaEdit() || !!fitur().ganti_tema;
+  const maksVideo = () => { const v = fitur().video; return v === undefined || v === true ? 1 : Math.max(0, +v || 0); };
+  /** Aturan template per paket (sama dengan server cekTemplatePaket_). */
+  const tplBoleh = f => { if (ADMIN || !f) return true; const fi = fitur(); if (f.sig && !fi.signature) return false; const tm = Array.isArray(fi.tema) ? fi.tema : []; return !(tm.length && (f.sig || f.kon || tm.indexOf(f.tema) === -1)); };
   const bisaUnggah = () => !ADMIN && bisaEdit();
   const dis = () => (bisaEdit() ? '' : ' disabled');
+  const disT = () => (ADMIN || st.boot.proyek.bisaEdit ? '' : ' disabled'); // daftar tamu tidak ikut terkunci revisi
 
   // ---------- Layar pesan & masuk ----------
   function layarPesan(ikon, judul, teks, aksi) {
@@ -142,11 +148,19 @@
       '<span class="status-simpan" id="status-simpan"><i></i><span>Tersimpan</span></span>' +
       '<button class="btn kecil" id="btn-simpan">' + T.ikon('check', 16) + ' <span class="sembunyi-hp">Simpan</span></button>' + (ADMIN ? '' : '<button class="btn kecil utama" id="btn-bagikan">' + T.ikon('send', 16) + ' <span class="sembunyi-hp">Bagikan</span></button>') + '</div>' +
       '<nav class="ed-tab">' + tabs.map(t => '<button data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'aktif' : '') + '">' + T.ikon(t[1], 16) + t[2] + '</button>').join('') + '</nav></header>' +
-      (!bisaEdit() ? '<div class="wadah" style="margin-top:12px"><div class="info-box warn">' + T.ikon('lock') + ' Masa edit berakhir ' + T.tgl(p.aktifSampai) + '. ' + (String(p.tayangSampai).slice(0, 4) >= '9000' ? 'Halaman tetap tayang selamanya (paket Lifetime).' : 'Halaman tetap tayang sampai ' + T.tgl(p.tayangSampai) + '. Hubungi admin untuk perpanjang.') + '</div></div>' : '') +
-      (!ADMIN && !p.terbit ? '<div class="wadah" style="margin-top:12px;max-width:1400px"><div class="info-box">' + T.ikon('info') + '<span>Halaman belum terbit. Lengkapi isinya, lalu tekan <b>Bagikan → Terbitkan</b>.</span></div></div>' : '') +
+      (!ADMIN && !p.bisaEdit ? '<div class="wadah" style="margin-top:12px"><div class="info-box warn">' + T.ikon('lock') + ' Masa edit berakhir ' + T.tgl(p.aktifSampai) + '. ' + (String(p.tayangSampai).slice(0, 4) >= '9000' ? 'Halaman tetap tayang selamanya (paket Lifetime).' : 'Halaman tetap tayang sampai ' + T.tgl(p.tayangSampai) + '. Hubungi admin untuk perpanjang.') + '</div></div>' : '') +
+      (!ADMIN && !p.terbit ? '<div class="wadah" style="margin-top:12px;max-width:1400px"><div class="info-box">' + T.ikon('info') + '<span>Halaman belum terbit. Lengkapi isinya, lalu tekan <b>Bagikan → Terbitkan</b>.' + (rev().batas ? ' Sebelum terbit Anda bebas mengedit; setelah terbit tersedia <b>' + rev().total + 'x revisi</b>.' : '') + '</span></div></div>' : '') +
+      (!ADMIN && p.bisaEdit && rev().terkunci ? '<div class="wadah" style="margin-top:12px;max-width:1400px"><div class="info-box warn">' + T.ikon('lock') + '<span style="flex:1">Undangan sudah terbit dan terkunci. Sisa revisi: <b>' + rev().sisa + ' dari ' + rev().total + '</b>. Satu kali revisi membuka editor selama 24 jam.</span>' + (rev().sisa > 0 ? '<button class="btn kecil utama" id="buka-revisi">Buka revisi</button>' : '<a class="btn kecil" href="index.html#/pesanan">Hubungi admin</a>') + '</div></div>' : '') +
+      (!ADMIN && rev().buka ? '<div class="wadah" style="margin-top:12px;max-width:1400px"><div class="info-box ok">' + T.ikon('edit') + '<span>Revisi terbuka sampai ' + esc(T.tgl(rev().bukaSampai, true)) + '. Sisa kesempatan berikutnya: ' + rev().sisa + '.</span></div></div>' : '') +
       '<div id="ed-isi"></div>';
     $$('.ed-tab button').forEach(x => { x.onclick = () => { st.tab = x.dataset.tab; $$('.ed-tab button').forEach(y => y.classList.toggle('aktif', y === x)); tampilTab(); }; });
     $('#btn-simpan').onclick = () => simpan(true);
+    const br = $('#buka-revisi');
+    if (br) br.onclick = async () => {
+      if (!await T.konfirmasi('Buka revisi sekarang? Ini memakai 1 dari ' + rev().sisa + ' kesempatan revisi tersisa. Editor terbuka selama 24 jam.')) return;
+      const r = await T.api('klien.revisi.buka', {}, { tulis: true });
+      if (T.hasil(r)) { st.boot.proyek.revisi = r.data.revisi; T.ls.set('bootKlien', st.boot); renderEditor(true); }
+    };
     if ($('#btn-bagikan')) $('#btn-bagikan').onclick = bagikan;
     setStatus(st.dirty ? 'kotor' : 'ok', st.dirty ? 'Belum disimpan' : 'Tersimpan');
     tampilTab();
@@ -190,6 +204,7 @@
     'd.pengumuman': () => ({ judul: '', isi: '' }),
     'd.pengisi': () => ({ peran: '', nama: '' }),
     'd.kontak': () => ({ nama: '', peran: '', wa: '' }),
+    'd.videos': () => ({ url: '', judul: '' }),
     'd.dresscode.warna': () => '#C9A96E'
   };
   function warnaFld(path, maks) {
@@ -217,12 +232,41 @@
     return '<div class="fld"><span>' + esc(label) + ' <small>(' + arr.length + '/' + maks + ')</small></span><div class="unggah">' + arr.map((id, i) => miniFoto(id, path, i)).join('') +
       (bisaUnggah() && arr.length < maks ? '<button class="tambah-foto" data-unggah="' + path + '" data-mode="banyak" data-maks="' + maks + '">' + T.ikon('plus', 22) + 'Tambah</button>' : '') + '</div><small>Foto dikompres otomatis sebelum diunggah.</small></div>';
   }
+  // Musik latar: daftar lagu toko (assets/music/list.json, boleh dikelompokkan lewat "sub" & dibatasi "lini"),
+  // plus unggah MP3 / link sendiri untuk paket yang mengizinkan (fitur.musik_sendiri; proyek lama tanpa kunci ini tetap boleh link).
+  const bolehMusikSendiri = () => ADMIN || fitur().musik_sendiri !== false;
   function musikFld(path) {
-    const v = getPath(root(), path) || '', url = /^https?:/.test(v);
-    const opsi = [['', 'Tanpa musik']].concat(st.musik.map(m => [m.id, m.judul])).concat([['__url', 'Link MP3 sendiri…']]);
-    return '<label class="fld setengah"><span>Musik latar</span><select data-musik="' + path + '"' + dis() + '>' + opsi.map(o => '<option value="' + esc(o[0]) + '"' + ((url ? '__url' : v) === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>' +
-      '<input type="url" data-p="' + path + '" placeholder="https://…/lagu.mp3" value="' + esc(url ? v : '') + '"' + (url ? '' : ' hidden') + dis() + '><small>Gunakan musik bebas royalti atau milik sendiri.</small></label>';
+    const v = getPath(root(), path) || '', url = /^https?:/.test(v), drive = /drive\.google\.com\/uc\?/.test(v), judulM = st.data.musikJudul || '';
+    const daftar = st.musik.filter(m => m && m.id && (!m.lini || [].concat(m.lini).indexOf(lini()) > -1));
+    const grup = {};
+    daftar.forEach(m => { const g = m.sub || 'Daftar lagu'; (grup[g] = grup[g] || []).push(m); });
+    const opt = (val, teks) => '<option value="' + esc(val) + '"' + ((url ? (drive ? '__file' : '__url') : v) === val ? ' selected' : '') + '>' + esc(teks) + '</option>';
+    const sendiri = bolehMusikSendiri();
+    let h = opt('', 'Tanpa musik') + Object.keys(grup).map(g => '<optgroup label="' + esc(g) + '">' + grup[g].map(m => opt(m.id, m.judul + (m.artis ? ' — ' + m.artis : ''))).join('') + '</optgroup>').join('');
+    if (sendiri) h += '<optgroup label="Lagu sendiri">' + (bisaUnggah() || drive ? opt('__file', drive ? '🎵 ' + (judulM || 'Lagu unggahan Anda') : 'Unggah lagu sendiri (MP3)…') : '') + opt('__url', 'Link MP3 sendiri…') + '</optgroup>';
+    else if (url) h += opt('__url', 'Link lama (tidak tersedia di paket ini)');
+    return '<label class="fld setengah"><span>Musik latar</span><select data-musik="' + path + '"' + dis() + '>' + h + '</select>' +
+      '<input type="url" data-p="' + path + '" placeholder="https://…/lagu.mp3" value="' + esc(url && !drive ? v : '') + '"' + (url && !drive && sendiri ? '' : ' hidden') + dis() + '>' +
+      (drive ? '<small>🎵 ' + esc(judulM || 'Lagu unggahan Anda') + (bisaUnggah() ? ' · <a href="#" data-gantimusik="' + path + '">ganti lagu</a>' : '') + '</small>' : '') +
+      '<small>' + (sendiri ? 'Unggah MP3 maks 8 MB. Pakai lagu yang Anda berhak gunakan (bebas royalti, berlisensi, atau milik sendiri).' : 'Unggah atau link lagu sendiri tersedia di paket Premium & Lifetime.') + '</small></label>';
   }
+  function pilihMusik(path) {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,.mp3,.m4a,.aac,.ogg,.wav';
+    inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return gambarForm();
+      if (f.size > 8 * 1024 * 1024) { T.toast('Ukuran lagu maks 8 MB. Kompres dulu ke MP3 128 kbps.', 'err'); return gambarForm(); }
+      st.upload++; setStatus('simpan', 'Mengunggah lagu…');
+      const b = await T.fileB64(f), mime = f.type || (/\.mp3$/i.test(f.name) ? 'audio/mpeg' : 'audio/mp4');
+      const r = await T.api('klien.upload', { jenis: 'musik', b64: b.b64, mime }, { tulis: true, timeout: 240000 });
+      st.upload--;
+      if (!T.hasil(r, 'Lagu terunggah.')) return gambarForm();
+      setPath(root(), path, r.data.url); st.data.musikJudul = f.name.replace(/\.[^.]+$/, '').slice(0, 80);
+      E.lokal[r.data.url] = b.dataUrl; // pratinjau langsung tanpa menunggu Drive
+      gambarForm(); tandaiKotor();
+    };
+    inp.click();
+  }
+
 
   // ---------- Tab Isi ----------
   function tabIsi(box) {
@@ -248,17 +292,18 @@
       kotak('Kutipan', fld('d.kutipan', 'Kutipan / doa', { tipe: 'textarea', maks: 500 }) + fld('d.kutipanSumber', 'Sumber', { maks: 80 })) +
       '<div class="kotak">' + fotoBanyak('d.galeri', 'Galeri foto', fi.foto || 6) + '</div>' +
       (fi.cerita === false ? '' : repeater('d.cerita', 'Cerita kami', (pp) => fld(pp + '.judul', 'Judul', { lebar: 'setengah', maks: 60 }) + fld(pp + '.tanggal', 'Waktu', { lebar: 'setengah', maks: 30, ph: '2021' }) + fld(pp + '.isi', 'Cerita', { tipe: 'textarea', maks: 600 }), 6)) +
-      (fi.hadiah === false ? '' : repeater('d.hadiah', 'Tanda kasih (rekening / e-wallet)', (pp) => fld(pp + '.bank', 'Bank / e-wallet', { lebar: 'setengah', maks: 40 }) + fld(pp + '.norek', 'Nomor', { lebar: 'setengah', maks: 40 }) + fld(pp + '.an', 'Atas nama', { maks: 60 }), 4, 'Hanya ditampilkan untuk tamu. Aplikasi tidak memproses transfer.') + kotak('Alamat kirim kado', fld('d.alamatKado', 'Alamat (opsional)', { tipe: 'textarea', rows: 2, maks: 300 }))) +
+      (fi.hadiah === false ? '' : repeater('d.hadiah', 'Tanda kasih (rekening / e-wallet)', (pp) => fld(pp + '.bank', 'Bank / e-wallet', { lebar: 'setengah', maks: 40 }) + fld(pp + '.norek', 'Nomor', { lebar: 'setengah', maks: 40 }) + fld(pp + '.an', 'Atas nama', { maks: 60 }), 4, 'Hanya ditampilkan untuk tamu. Aplikasi tidak memproses transfer.') + kotak('QRIS & alamat kado', '<div class="setengah">' + fotoSatu('d.qris', 'Gambar QRIS (opsional)') + '</div>' + fld('d.alamatKado', 'Alamat kirim kado (opsional)', { tipe: 'textarea', rows: 2, maks: 300, lebar: 'setengah' }), 'Unggah tangkapan layar QRIS dari aplikasi bank/e-wallet Anda. Tamu memindainya sendiri; aplikasi tidak memproses pembayaran.')) +
       repeater('d.rundown', 'Susunan acara (rundown)', (pp) => fld(pp + '.jam', 'Jam', { lebar: 'setengah', maks: 12, ph: '09.00' }) + fld(pp + '.kegiatan', 'Kegiatan', { lebar: 'setengah', maks: 120, ph: 'Akad nikah' }), 20, 'Tampil sebagai linimasa di undangan. Kosongkan bila tidak perlu.') +
       repeater('d.pengisi', 'Pengisi acara / lineup', (pp) => fld(pp + '.peran', 'Peran', { lebar: 'setengah', maks: 40, ph: 'Pembawa acara' }) + fld(pp + '.nama', 'Nama', { lebar: 'setengah', maks: 80, ph: 'Rizky & Nadia' }), 12, 'MC, pengisi sambutan, band, pembicara, atau bintang tamu.') +
       kotak('Dresscode', fld('d.dresscode.judul', 'Tema pakaian', { lebar: 'setengah', maks: 60, ph: 'Formal / Batik' }) + fld('d.dresscode.hindari', 'Mohon hindari (opsional)', { lebar: 'setengah', maks: 80, ph: 'Putih polos' }) + warnaFld('d.dresscode.warna', 5) + fld('d.dresscode.catatan', 'Catatan', { tipe: 'textarea', rows: 2, maks: 200 })) +
       repeater('d.pengumuman', 'Info penting / pengumuman', (pp) => fld(pp + '.judul', 'Judul', { maks: 60, ph: 'Dress code' }) + fld(pp + '.isi', 'Isi', { tipe: 'textarea', maks: 400, ph: 'Nuansa putih & sage. Mohon hadir 15 menit lebih awal.' }), 5) +
       repeater('d.kontak', 'Contact person', (pp) => fld(pp + '.nama', 'Nama', { lebar: 'setengah', maks: 60 }) + fld(pp + '.peran', 'Peran', { lebar: 'setengah', maks: 40, ph: 'Panitia' }) + fld(pp + '.wa', 'Nomor WhatsApp', { tipe: 'tel', lebar: 'setengah', maks: 20, ph: '0812…' }), 4, 'Tamu bisa langsung chat WhatsApp dari undangan.') +
       kotak('Ketentuan undangan', fld('d.ketentuan', 'Ketentuan (satu baris = satu poin)', { tipe: 'textarea', rows: 4, maks: 800, ph: 'Harap hadir 15 menit sebelum acara.\nUndangan berlaku untuk 2 orang.' })) +
-      kotak('Video & peta', fld('d.video', 'Video YouTube (opsional)', { tipe: 'url', ph: 'https://youtu.be/…', bantu: 'Video prewedding/teaser. Dimuat hanya saat tamu menekan tombol putar.' }) +
-        fld('d.tampilPeta', 'Peta lokasi di kartu acara', { tipe: 'switch', lebar: 'setengah', bantu: 'Tamu menekan "Tampilkan peta" untuk melihat peta Google tanpa keluar dari undangan.' })) +
+      (maksVideo() ? repeater('d.videos', 'Video (' + maksVideo() + ' maks.)', (pp) => fld(pp + '.url', 'Link YouTube atau Google Drive', { tipe: 'url', ph: 'https://youtu.be/… atau https://drive.google.com/file/d/…' }) + fld(pp + '.judul', 'Judul (opsional)', { maks: 80, ph: 'Pre-wedding di Bromo' }), maksVideo(),
+        'Video prewedding/teaser. Untuk Google Drive, atur berbagi ke "Siapa saja yang memiliki link". Video dimuat hanya saat tamu menekan tombol putar.') : '<div class="kotak"><h3>Video</h3><p class="mut kecil">Video pre-wedding tersedia mulai paket Premium. Hubungi admin untuk upgrade paket.</p></div>') +
+      kotak('Peta', fld('d.tampilPeta', 'Peta lokasi di kartu acara', { tipe: 'switch', lebar: 'setengah', bantu: 'Tamu menekan "Tampilkan peta" untuk melihat peta Google tanpa keluar dari undangan.' })) +
       kotak('RSVP & tamu', fld('d.menuMakan', 'Pilihan menu hidangan (opsional)', { ph: 'Ayam bakar, Ikan, Vegetarian', bantu: 'Pisahkan dengan koma. Tamu yang hadir memilih salah satu; rekapnya ada di tab Ucapan.' }) +
-        fld('d.tampilQr', 'Kartu tamu ber-QR untuk check-in', { tipe: 'switch', lebar: 'setengah', bantu: 'Muncul di link personal tiap tamu (?to=Nama). Petugas scan di lokasi.' }) +
+        (fitur().checkin === false ? '<p class="mut kecil setengah">QR check-in tamu & layar sapa tersedia di paket Lifetime.</p>' : fld('d.tampilQr', 'Kartu tamu ber-QR untuk check-in', { tipe: 'switch', lebar: 'setengah', bantu: 'Muncul di link personal tiap tamu (?to=Nama). Petugas scan di lokasi.' })) +
         fld('d.tampilDok', 'Tombol cepat Ucapan · Kado · QR', { tipe: 'switch', lebar: 'setengah' })) +
       kotak('Musik & tampilan', fld('d.format', 'Format tampilan', { tipe: 'select', opsi: [['gulir', 'Gulir biasa (scroll)'], ['story', 'Mode Story (geser per layar, seperti Instagram)'], ['aplikasi', 'Mode Aplikasi (halaman penuh + menu bawah)']], bantu: 'Mode Story maju otomatis per layar. Mode Aplikasi membagi undangan menjadi halaman penuh dengan menu tab di bawah layar.' }) + fld('d.storyAuto', 'Story maju otomatis', { tipe: 'switch', lebar: 'setengah', bantu: 'Matikan bila ingin tamu menggeser sendiri.' }) + musikFld('d.musik') + fld('d.livestream', 'Link siaran langsung', { tipe: 'url', lebar: 'setengah', ph: 'https://youtube.com/…' }) + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', maks: 500 }) + fld('d.tampilRsvp', 'Tampilkan form RSVP', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilUcapan', 'Tampilkan ucapan tamu', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilHitung', 'Tampilkan hitung mundur', { tipe: 'switch', lebar: 'setengah' })) +
       kotak('Pesan WhatsApp untuk tamu', fld('d.pesanWa', 'Template pesan', { tipe: 'textarea', rows: 5, maks: 800, bantu: 'Gunakan {nama} untuk nama tamu dan {link} untuk link undangan personal.' }));
@@ -306,17 +351,19 @@
     if (el.dataset && el.dataset.musik) {
       const inp = el.parentElement.querySelector('input[type=url]');
       if (el.value === '__url') { inp.hidden = false; inp.focus(); return; }
-      inp.hidden = true; inp.value = ''; setPath(root(), el.dataset.musik, el.value); tandaiKotor();
+      if (el.value === '__file') { if (!/drive\.google\.com\/uc\?/.test(getPath(root(), el.dataset.musik) || '')) pilihMusik(el.dataset.musik); return; }
+      inp.hidden = true; inp.value = ''; st.data.musikJudul = ''; setPath(root(), el.dataset.musik, el.value); tandaiKotor();
     }
     if (el.dataset && (el.dataset.p === 'd.mode' || el.dataset.p === 'd.jumlah')) { sesuaikanKal(); gambarForm(); }
   });
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-tambah],[data-hapus],[data-unggah],[data-hapusfoto],[data-rekam],[data-unggahvoice],[data-hapusvoice]');
+    const t = e.target.closest('[data-tambah],[data-hapus],[data-unggah],[data-hapusfoto],[data-rekam],[data-unggahvoice],[data-hapusvoice],[data-gantimusik]');
     if (!t || !L.contains(t)) return;
     e.preventDefault();
     if (t.dataset.tambah) { const arr = getPath(root(), t.dataset.tambah) || []; arr.push(BARU[t.dataset.tambah]()); setPath(root(), t.dataset.tambah, arr); gambarForm(); tandaiKotor(); return; }
     if (t.dataset.hapus) { if (!await T.konfirmasi('Hapus bagian ini?')) return; getPath(root(), t.dataset.hapus).splice(+t.dataset.i, 1); gambarForm(); tandaiKotor(); return; }
     if (t.dataset.hapusfoto) { const i = +t.dataset.i; if (i < 0) setPath(root(), t.dataset.hapusfoto, ''); else getPath(root(), t.dataset.hapusfoto).splice(i, 1); rerenderSetelahFoto(); tandaiKotor(); return; }
+    if (t.dataset.gantimusik) return pilihMusik(t.dataset.gantimusik);
     if (t.dataset.unggah !== undefined) return pilihFoto(t.dataset.unggah, t.dataset.mode, +t.dataset.maks || 1);
     if (t.hasAttribute('data-hapusvoice')) { st.data.voice = ''; gambarForm(); tandaiKotor(); return; }
     if (t.hasAttribute('data-unggahvoice')) return pilihAudio();
@@ -382,7 +429,7 @@
 
   // ---------- Simpan ----------
   async function simpan(paksa) {
-    if (!bisaEdit()) return paksa && T.toast('Masa edit sudah berakhir.', 'err');
+    if (!bisaEdit()) return paksa && T.toast(rev().terkunci ? 'Undangan terkunci. Tekan "Buka revisi" untuk mengubah isi.' : 'Masa edit sudah berakhir.', 'err');
     if (st.upload > 0) { setStatus('simpan', 'Menunggu unggahan…'); setTimeout(() => simpan(paksa), 1500); return; }
     if (!st.dirty && !paksa) return;
     if (st.menyimpan) { st.antre = true; return; }
@@ -398,7 +445,11 @@
       if (lini() === 'KADO' && srv && srv.kunci) { st.data.kunci = { tanya: srv.kunci.tanya, ada: srv.kunci.ada }; if (st.tab === 'isi') gambarForm(); }
       if (!ADMIN) T.ls.set('bootKlien', Object.assign({}, st.boot, { data: st.data, kalender: st.kal }));
       if (paksa) T.toast('Tersimpan.', 'ok');
-    } else { setStatus('kotor', 'Gagal menyimpan'); T.toast(r.message, 'err'); }
+    } else {
+      setStatus('kotor', 'Gagal menyimpan'); T.toast(r.message, 'err');
+      // Jendela revisi 24 jam habis saat mengedit: muat ulang status agar editor terkunci dengan benar
+      if (!ADMIN && r.code === 'TERKUNCI') { const b = await T.api('klien.boot', {}); if (b.success) { st.boot.proyek = b.data.proyek; renderEditor(true); } }
+    }
     if (st.antre) { st.antre = false; simpan(false); }
   }
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); simpan(true); } });
@@ -435,12 +486,13 @@
   function pesanTamu(nama) { return (st.data.pesanWa || 'Kepada Yth. {nama}\n\nKami mengundang Anda. Info lengkap:\n{link}').replace(/\{nama\}/g, nama).replace(/\{link\}/g, linkTamu(nama)); }
   async function tabTamu(box) {
     if (!st.tamu) st.tamu = st.boot.tamu || [];
-    const lim = fitur().tamu || 300;
+    const lim = fitur().tamu === 0 ? 3000 : (fitur().tamu || 300);
     const hadirN = st.tamu.filter(t => t.hadir), orang = hadirN.reduce((s, t) => s + Math.max(1, t.jumlahHadir || 1), 0);
     box.innerHTML = '<div class="ed-badan" style="max-width:960px">' +
+      (fitur().checkin === false ? '<div class="kotak kotak-checkin"><h3>📲 Check-in tamu di lokasi</h3><p class="mut kecil">QR check-in tamu dan layar sapa tersedia di paket <b>Lifetime</b>. Hubungi admin untuk upgrade paket.</p></div>' :
       '<div class="kotak kotak-checkin"><h3>📲 Check-in tamu di lokasi</h3><p class="mut kecil" style="margin:-6px 0 10px">Setiap tamu punya kode QR di link undangannya. Bagikan <b>link petugas</b> ke penerima tamu (cukup HP, tanpa login) dan buka <b>layar sapa</b> di TV/proyektor: nama tamu muncul saat mereka tiba.</p>' +
       '<div class="metrik-grid kecil3"><div class="metrik biru"><small>Sudah hadir</small><b>' + hadirN.length + ' / ' + st.tamu.length + '</b></div><div class="metrik"><small>Jumlah orang</small><b>' + orang + '</b></div></div>' +
-      '<div class="adm-alat" style="margin-top:10px"><button class="btn utama kecil" id="ptg-buat"' + dis() + '>' + T.ikon('link', 16) + ' Buat link petugas & layar sapa</button><button class="btn kecil garis" id="ptg-segar">' + T.ikon('refresh', 16) + ' Segarkan kehadiran</button></div><div id="ptg-hasil"></div></div>' +
+      '<div class="adm-alat" style="margin-top:10px"><button class="btn utama kecil" id="ptg-buat"' + disT() + '>' + T.ikon('link', 16) + ' Buat link petugas & layar sapa</button><button class="btn kecil garis" id="ptg-segar">' + T.ikon('refresh', 16) + ' Segarkan kehadiran</button></div><div id="ptg-hasil"></div></div>') +
       '<div class="kotak"><h3>Tambah tamu</h3><p class="mut kecil" style="margin:-6px 0 10px">Satu nama per baris. Tambahkan nomor WA setelah tanda strip bila ingin kirim langsung: <code>Budi Santoso - 0812xxxx</code></p>' +
       '<textarea class="inp" id="tamu-teks" rows="4" placeholder="Budi Santoso - 081234567890\nKeluarga Pak RT"></textarea><div class="adm-alat" style="margin-top:10px"><button class="btn utama" id="tamu-tambah">' + T.ikon('plus', 16) + ' Tambahkan</button><label class="btn garis">' + T.ikon('upload', 16) + ' Impor CSV<input type="file" accept=".csv,text/csv" id="tamu-csv" hidden></label><span class="mut kecil">Kolom CSV: nama, wa, grup · Batas paket: ' + lim.toLocaleString('id-ID') + ' tamu</span></div></div>' +
       '<div class="kotak"><div class="adm-alat"><label class="cari"><span class="ik">' + T.ikon('search', 18) + '</span><input id="tamu-cari" placeholder="Cari tamu…" value="' + esc(st.cari) + '"></label><b id="tamu-jml"></b><button class="btn kecil garis" id="tamu-salin">' + T.ikon('copy', 16) + ' Salin semua link</button><button class="btn kecil garis" id="tamu-csv-unduh">' + T.ikon('download', 16) + ' CSV</button><button class="btn kecil bahaya" id="tamu-hapus" hidden>' + T.ikon('trash', 16) + ' Hapus terpilih</button></div><div id="tamu-list"></div></div></div>';
@@ -454,7 +506,7 @@
     };
     gambar();
     $('#tamu-cari').oninput = T.debounce(e => { st.cari = e.target.value; gambar(); }, 200);
-    $('#ptg-buat').onclick = async () => {
+    if ($('#ptg-buat')) $('#ptg-buat').onclick = async () => {
       if (!await T.konfirmasi('Buat link petugas baru? Link petugas sebelumnya otomatis tidak berlaku.')) return;
       const r = await T.api('klien.petugas', {}, { tulis: true, sesudah: [['klien.boot', {}]] });
       if (!T.hasil(r)) return;
@@ -463,7 +515,7 @@
         '<label class="fld" style="margin-top:10px"><span>Layar sapa (buka di laptop/TV, layar penuh)</span><input class="inp" readonly id="ptg-sapa" value="' + esc(r.data.sapa) + '"></label><div class="adm-alat"><button class="btn kecil" data-salinlink="' + esc(r.data.sapa) + '">' + T.ikon('copy', 16) + ' Salin</button><a class="btn kecil garis" target="_blank" rel="noopener" href="' + esc(r.data.sapa) + '">Buka</a></div><p class="mut kecil">Simpan link ini. Siapa pun yang memegang link petugas bisa mencatat kehadiran.</p></div>';
       $$('[data-salinlink]').forEach(b => { b.onclick = () => T.salin(b.dataset.salinlink, 'Link disalin'); });
     };
-    $('#ptg-segar').onclick = async () => { const r = await T.api('klien.boot', {}, { segar: true }); if (r.success) { st.tamu = r.data.tamu || []; st.boot.tamu = st.tamu; tabTamu(box); } };
+    if ($('#ptg-segar')) $('#ptg-segar').onclick = async () => { const r = await T.api('klien.boot', {}, { segar: true }); if (r.success) { st.tamu = r.data.tamu || []; st.boot.tamu = st.tamu; tabTamu(box); } };
     const kirim = async rows => {
       if (!rows.length) return T.toast('Tidak ada nama untuk ditambahkan.', 'err');
       const r = await T.api('klien.tamu.simpan', { tamu: rows }, { tulis: true });
@@ -533,7 +585,7 @@
   function tabAtur(box) {
     const p = st.boot.proyek;
     box.innerHTML = '<div class="ed-badan" style="max-width:900px">' +
-      '<div class="kotak"><h3>Template</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="width:110px;border-radius:14px;overflow:hidden;border:1px solid var(--line)">' + E.thumb(p.kode, E.pers(p.lini, st.data, p.kategori)) + '</div><div style="flex:1;min-width:200px"><b>' + esc(E.nama(p.kode)) + '</b><p class="mut kecil">' + esc(p.kode) + '</p>' + (bisaEdit() ? '<button class="btn kecil" id="ganti-tpl" style="margin-top:8px">' + T.ikon('grid', 16) + ' Coba di semua desain</button>' : '') + '<p class="mut kecil" style="margin-top:6px">Isi Anda tetap aman saat ganti template.</p></div></div></div>' +
+      '<div class="kotak"><h3>Template</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="width:110px;border-radius:14px;overflow:hidden;border:1px solid var(--line)">' + E.thumb(p.kode, E.pers(p.lini, st.data, p.kategori)) + '</div><div style="flex:1;min-width:200px"><b>' + esc(E.nama(p.kode)) + '</b><p class="mut kecil">' + esc(p.kode) + '</p>' + (bolehGantiTema() ? '<button class="btn kecil" id="ganti-tpl" style="margin-top:8px">' + T.ikon('grid', 16) + ' Coba di semua desain</button>' : '') + '<p class="mut kecil" style="margin-top:6px">' + (!ADMIN && fitur().ganti_tema ? 'Paket Lifetime: bebas ganti tema kapan pun. ' : '') + 'Isi Anda tetap aman saat ganti template.' + (!ADMIN && !bolehGantiTema() && rev().terkunci ? ' Buka revisi untuk mengganti tema.' : '') + '</p></div></div></div>' +
       (ADMIN ? '' : '<div class="kotak"><h3>Alamat halaman</h3><p class="mut kecil" style="margin:-6px 0 10px">' + esc(st.boot.linkPublik) + '</p><div class="adm-alat"><input class="inp" id="slug" value="' + esc(p.slug) + '" maxlength="40" style="flex:1"><button class="btn" id="simpan-slug"' + dis() + '>Simpan alamat</button></div><small class="mut">Huruf kecil, angka, dan tanda hubung. Link lama tidak berlaku setelah diganti.</small></div>' +
         (p.lini === 'UNDANGAN' ? '<div class="kotak"><h3>Kartu undangan cetak</h3><p class="mut kecil" style="margin-bottom:10px">PDF A5 berisi nama, acara, dan QR code menuju undangan online.</p><button class="btn" id="kartu-pdf">' + T.ikon('download', 16) + ' Unduh kartu PDF</button></div>' : '') +
         '<div class="kotak"><h3>Keamanan</h3><div class="form-grid"><label class="fld setengah"><span>PIN lama</span><input id="pin-lama" inputmode="numeric" maxlength="6" type="password"></label><label class="fld setengah"><span>PIN baru</span><input id="pin-baru" inputmode="numeric" maxlength="6" type="password"></label></div><div class="adm-alat" style="margin-top:12px"><button class="btn" id="ganti-pin">Ganti PIN</button><button class="btn garis" id="keluar">' + T.ikon('logout', 16) + ' Keluar dari perangkat ini</button></div></div>') + '</div>';
@@ -581,8 +633,7 @@
           if (T.hasil(r, 'Desain diganti.')) { if (ctlCoba) ctlCoba.destroy(); p.kode = kode; if (!ADMIN) T.ls.set('bootKlien', st.boot); tutup(true); tampilTab(); }
         };
         const gambar = () => {
-          const bolehSig = ADMIN || !!fitur().signature;
-          const hit = items.filter(it => { const f = E.parse(it[0]); return f && (bolehSig || !f.sig) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'konsep' ? f.kon : f.tema === tema && !f.kon)); });
+          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'konsep' ? f.kon && !f.ilu : tema === 'ilustrasi' ? f.ilu : f.tema === tema && !f.kon)); });
           $('#pt-grid', m).innerHTML = hit.slice(0, n).map(it => '<button class="kartu-tpl" data-kode="' + it[0] + '" style="text-align:left">' + E.thumb(it[0], prs) + '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + it[0] + (it[0] === p.kode ? ' · dipakai' : '') + '</small></span></button>').join('');
           $('#pt-lagi', m).hidden = hit.length <= n;
           $$('#pt-grid [data-kode]', m).forEach(b => { b.onclick = () => coba(b.dataset.kode); });
@@ -591,7 +642,7 @@
         $('#pt-warna', m).onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; warna = b.dataset.w; $$('#pt-warna .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); };
         $('#pt-lagi', m).onclick = () => { n += 48; gambar(); };
         const ptt = $('#pt-tema', m);
-        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + '<button class="chip" data-t="konsep">◆ Konsep</button>' + E.D.tema.map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
+        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
         gambar();
       }
     });
@@ -608,7 +659,7 @@
         '<a class="btn kecil" style="color:#16A34A" target="_blank" rel="noopener" href="' + T.waBagikan(p.lini === 'UNDANGAN' ? pesanTamu('Bapak/Ibu/Saudara/i').replace(/[?&]to=[^\s]*/, '') : ((st.data.judul || 'Ada kejutan untukmu!') + '\n' + link)) + '">' + T.ikon('wa', 16) + ' WhatsApp</a></div>' +
         (p.lini !== 'UNDANGAN' ? '<p class="mut kecil" style="margin-top:8px">Personal: tambahkan <code>&amp;to=Nama</code> di akhir link agar nama penerima muncul.</p>' : '<p class="mut kecil" style="margin-top:8px">Untuk link personal per tamu, gunakan tab <b>Tamu</b>.</p>') +
         '<div id="bg-qr" style="display:flex;justify-content:center;margin:14px 0"></div>',
-      tombol: [{ teks: p.terbit ? 'Sembunyikan dari publik' : 'Terbitkan sekarang', kelas: p.terbit ? 'garis' : 'utama', aksi: async () => { const r = await T.api('klien.terbitkan', { terbit: !p.terbit }, { tulis: true }); if (T.hasil(r)) { p.terbit = r.data.terbit; T.ls.set('bootKlien', st.boot); renderEditor(true); } } }],
+      tombol: [{ teks: p.terbit ? 'Sembunyikan dari publik' : 'Terbitkan sekarang', kelas: p.terbit ? 'garis' : 'utama', aksi: async () => { const r = await T.api('klien.terbitkan', { terbit: !p.terbit }, { tulis: true }); if (T.hasil(r)) { p.terbit = r.data.terbit; if (r.data.revisi) p.revisi = r.data.revisi; T.ls.set('bootKlien', st.boot); renderEditor(true); } } }],
       onBuka: async m => {
         $('#bg-salin', m).onclick = () => T.salin(link, 'Link disalin');
         try { await T.muatScript(T.LIB.qrcode); new window.QRCode($('#bg-qr', m), { text: link, width: 160, height: 160 }); } catch (e) { /* QR opsional */ }

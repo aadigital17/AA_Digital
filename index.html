@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=9">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 </head>
@@ -29,6 +29,7 @@
       <a href="#/katalog/undangan" data-nav="/katalog-undangan">Undangan</a>
       <a href="#/katalog/kado" data-nav="/katalog-kado">Kado</a>
       <a href="#/katalog/kalender" data-nav="/katalog-kalender">Kalender</a>
+      <a href="#/harga" data-nav="/harga">Harga</a>
       <a href="#/produk" data-nav="/produk">Produk Digital</a>
       <a href="#/promo" data-nav="/promo">🎟️ Promo</a>
       <a href="#/pesanan" data-nav="/pesanan">Cek Pesanan</a>
@@ -73,6 +74,14 @@
     <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><div><span class="lbl-kon">◆ Seri Konsep</span><h2 style="margin-top:10px">Undangan yang bercerita</h2><p class="mut">Paspor, boarding pass, playlist musik, malam penghargaan, koran edisi khusus, dan tiket konser. Tampil seperti aplikasi dengan menu di bawah layar.</p></div><a class="btn kecil" href="#/katalog/undangan/konsep">Lihat semua</a></div>
       <div class="sig-grid kon-grid" id="kon-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-ilu">🎨 Seri Ilustrasi</span><h2 style="margin-top:10px">Berwarna, bergambar, dan bergerak</h2><p class="mut">Gapura bunga cat air, kartun pasangan, pantai tropis, batik pastel, lentera malam, desa hijau, pesta balon, sampai dunia laut. Ilustrasinya ikut berganti warna di setiap varian.</p></div><a class="btn kecil" href="#/katalog/undangan/ilustrasi">Lihat semua</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="ilu-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><h2>Pilih paket undangan</h2><p class="mut">Sekali bayar, tanpa biaya bulanan. Semua paket sudah termasuk link tamu personal dan musik latar.</p></div><a class="btn kecil" href="#/harga">Bandingkan paket</a></div>
+      <div class="harga-grid" id="harga-beranda"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><div><h2>Pilih tema favoritmu</h2><p class="mut">Setiap tema punya ornamen, warna, dan huruf sendiri.</p></div><a class="btn kecil" href="#/katalog/undangan">Semua tema</a></div>
@@ -160,6 +169,16 @@
   </section>
 
   <!-- Promo follower -->
+  <section data-hal id="hal-harga" hidden>
+    <div class="wadah seksi">
+      <div class="harga-kepala"><h1>Harga &amp; paket</h1><p class="mut">Sekali bayar lewat Lynk.id. Pilih paket sesuai acaramu, lalu pilih tema di katalog.</p></div>
+      <h2 class="harga-judul">Undangan digital</h2><div class="harga-grid" id="harga-und"></div>
+      <h2 class="harga-judul">Kado digital</h2><div class="harga-grid kecil" id="harga-kad"></div>
+      <h2 class="harga-judul">Kalender kejutan</h2><div class="harga-grid kecil" id="harga-kal"></div>
+      <p class="mut kecil" style="margin-top:18px">Harga coret adalah harga normal paket sebelum periode harga peluncuran. "Tayang selamanya" berarti selama layanan AA_Digital beroperasi, sesuai Syarat &amp; Ketentuan.</p>
+    </div>
+  </section>
+
   <section data-hal id="hal-promo" hidden>
     <div class="wadah seksi" style="max-width:860px" id="promo-isi"></div>
   </section>
@@ -212,8 +231,8 @@
       </ul>
 
       <h2>4. Masa edit &amp; masa tayang</h2>
-      <p>Masa edit dan masa tayang mengikuti paket yang Anda pilih (tertera di halaman paket). Setelah masa edit berakhir, halaman tetap tayang sampai masa tayang habis. Perpanjangan dapat diminta melalui admin.</p>
-      <p><b>Paket Lifetime (tayang selamanya)</b> berarti halaman Anda tidak punya tanggal berakhir dan tetap bisa dibuka selama layanan <span data-cfg="NAMA_TOKO">AA_Digital</span> beroperasi. Masa edit paket Lifetime tetap terbatas sesuai paket. Bila suatu saat layanan dihentikan, kami memberi tahu paling lambat 30 hari sebelumnya lewat WhatsApp/email agar Anda bisa menyimpan isi halaman (teks, foto, daftar ucapan). Halaman yang dinonaktifkan karena melanggar poin 6 tidak termasuk jaminan ini.</p>
+      <p>Masa edit dan masa tayang mengikuti paket yang Anda pilih (tertera di halaman paket). Setelah masa edit berakhir, halaman tetap tayang sampai masa tayang habis. Perpanjangan dapat diminta melalui admin. Paket Basic tayang sampai 30 hari setelah tanggal acara terakhir yang Anda isi.</p>
+      <p><b>Paket Lifetime (tayang selamanya)</b> berarti halaman Anda tidak punya tanggal berakhir dan tetap bisa dibuka selama layanan <span data-cfg="NAMA_TOKO">AA_Digital</span> beroperasi. Masa edit isi paket Lifetime tetap terbatas sesuai paket (1 tahun), sedangkan ganti tema tetap bisa dilakukan kapan pun. Bila suatu saat layanan dihentikan, kami memberi tahu paling lambat 30 hari sebelumnya lewat WhatsApp/email agar Anda bisa menyimpan isi halaman (teks, foto, daftar ucapan). Halaman yang dinonaktifkan karena melanggar poin 6 tidak termasuk jaminan ini.</p>
 
       <h2>5. Fitur Buat Otomatis</h2>
       <p>Fitur ini mengisi nama, tanggal, tempat, dan naskah secara otomatis berdasarkan keterangan yang Anda tulis. Hasilnya adalah titik awal. Periksa kembali ejaan nama, gelar, tanggal, jam, dan alamat sebelum menerbitkan halaman. Semua isian tetap bisa Anda ubah sendiri di editor.</p>
@@ -221,6 +240,7 @@
       <h2>6. Isi yang Anda unggah</h2>
       <ul>
         <li>Teks, foto, video, musik, nomor rekening/e-wallet, dan data tamu yang Anda masukkan sepenuhnya menjadi tanggung jawab Anda.</li>
+        <li>Paket Premium, Signature, dan Lifetime dapat mengunggah lagu latar sendiri. Pastikan Anda berhak memakai lagu tersebut (milik sendiri, berlisensi, atau bebas royalti). Kami dapat menghapus lagu bila ada keberatan dari pemegang hak cipta.</li>
         <li>Dilarang memuat konten yang melanggar hukum, mengandung SARA, pornografi, ujaran kebencian, penipuan, atau melanggar hak cipta orang lain (termasuk musik berhak cipta tanpa izin).</li>
         <li>Kami berhak menonaktifkan halaman yang melanggar ketentuan ini tanpa pengembalian dana.</li>
       </ul>
@@ -243,11 +263,15 @@
     <div class="wadah seksi dok">
       <nav class="dok-tab"><a href="#/syarat">Syarat &amp; Ketentuan</a><a href="#/refund" class="aktif">Revisi &amp; Refund</a><a href="#/privasi">Privasi</a></nav>
       <h1>Kebijakan Revisi &amp; Refund</h1>
-      <p class="mut">Berlaku sejak 12 Desember 2026.</p>
+      <p class="mut">Diperbarui 20 Desember 2026. Pesanan yang lunas sebelum tanggal ini tetap mengikuti ketentuan lama (edit mandiri tanpa batas selama masa edit).</p>
 
       <h2>Revisi</h2>
       <ul>
-        <li><b>Edit mandiri tanpa batas</b> selama masa edit aktif: teks, foto, musik, daftar tamu, jadwal buka kado, isi amplop, dan ganti template dalam jenis produk yang sama.</li>
+        <li><b>Edit mandiri bebas sebelum terbit.</b> Selama masa edit aktif dan halaman belum diterbitkan, Anda bebas mengubah teks, foto, musik, dan template.</li>
+        <li><b>Revisi setelah terbit (undangan).</b> Setelah undangan diterbitkan, perubahan isi memakai kesempatan revisi sesuai paket: <b>Basic 1x, Premium 5x, Signature 10x, Lifetime tanpa batas</b>. Satu kesempatan membuka editor selama 24 jam. Kado digital dan kalender kejutan tetap bisa diedit tanpa batas selama masa edit.</li>
+        <li><b>Tidak memakai revisi:</b> mengelola daftar tamu, link personal, ucapan/RSVP, dan menyembunyikan atau menerbitkan ulang halaman.</li>
+        <li><b>Revisi tambahan</b> setelah kesempatan habis dapat diminta ke admin (dikenakan biaya) atau dengan upgrade ke paket Lifetime.</li>
+        <li><b>Pilihan template mengikuti paket:</b> Basic untuk 3 tema dasar (Klasik, Modern, Bunga &amp; Rustic); Premium untuk semua tema termasuk Seri Konsep &amp; Ilustrasi; Signature untuk tema Seri Signature; Lifetime untuk semua tema dan bebas ganti tema kapan pun.</li>
         <li><b>Bantuan admin</b> untuk hal teknis (link baru, reset PIN, perpanjangan, kendala tampilan) tidak dipungut biaya.</li>
         <li><b>Bantuan pengisian oleh admin</b> (misalnya mengetikkan ulang isi atau mengganti foto atas nama Anda) maksimal 2 kali per pesanan.</li>
         <li>Desain khusus di luar template yang tersedia tidak termasuk dalam paket.</li>
@@ -343,10 +367,10 @@
 </footer>
 <a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
 
-<script src="js/config.js?v=7"></script>
-<script src="js/core.js?v=7"></script>
-<script src="js/engine.js?v=7"></script>
-<script src="js/otomatis.js?v=7"></script>
-<script src="js/toko.js?v=7"></script>
+<script src="js/config.js?v=9"></script>
+<script src="js/core.js?v=9"></script>
+<script src="js/engine.js?v=9"></script>
+<script src="js/otomatis.js?v=9"></script>
+<script src="js/toko.js?v=9"></script>
 </body>
 </html>

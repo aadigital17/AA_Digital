@@ -749,3 +749,46 @@ h1,h2,h3,h4{font-family:var(--fj);font-weight:700;line-height:1.2;color:var(--in
 .cek-baris>span{flex:1;min-width:0;line-height:1.35}
 .cek-baris:has(input:checked){border-color:#A7F3D0;background:#F7FEFB}
 .bukti-it .spinner{margin:44px auto}
+/* v2.3 — thumbnail Seri Ilustrasi */
+.th-ilu{flex-direction:column;justify-content:flex-start;padding:22px 8px 8px}
+.th-ilu .ilu-svg{width:96%;margin:0 auto}
+.th-ilu .th-isi{padding:2px 8px 6px;gap:1px}
+.th-ilu .th-isi small{font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.th-ilu .th-isi b{font-family:var(--fj);color:var(--pr);font-size:1.02rem;line-height:1.1}
+.th-ilu .th-isi em{font-style:normal;font-size:.56rem;color:var(--mut)}
+.th-il-pola{position:absolute;inset:0;background:var(--i1);opacity:.14;-webkit-mask:var(--pola) 0 0/40px 40px repeat;mask:var(--pola) 0 0/40px 40px repeat}
+.th-ilu .th-pita{background:var(--pr);color:var(--onpr)}
+.th-ilu .ilu-svg .c1{fill:var(--i1)}.th-ilu .ilu-svg .c2{fill:var(--i2)}.th-ilu .ilu-svg .c3{fill:var(--i3)}.th-ilu .ilu-svg .c4{fill:var(--i4)}.th-ilu .ilu-svg .c5{fill:var(--i5)}
+.th-ilu .ilu-svg .cp{fill:var(--pr)}.th-ilu .ilu-svg .ca{fill:var(--ac)}.th-ilu .ilu-svg .cw{fill:#fff}.th-ilu .ilu-svg .cb{fill:var(--bg)}.th-ilu .ilu-svg .ci{fill:var(--ink)}
+.th-ilu .ilu-svg [class*="g"]{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.th-ilu .ilu-svg .g1{stroke:var(--i1)}.th-ilu .ilu-svg .g2{stroke:var(--i2)}.th-ilu .ilu-svg .g3{stroke:var(--i3)}.th-ilu .ilu-svg .g4{stroke:var(--i4)}.th-ilu .ilu-svg .g5{stroke:var(--i5)}
+.th-ilu .ilu-svg .gw{stroke:#fff}.th-ilu .ilu-svg .gi{stroke:var(--ink)}.th-ilu .ilu-svg .gs{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:1.4}.th-ilu .ilu-svg .c1.gs{fill:var(--i1)}
+/* ===== v2.3 — Kartu harga & paket ===== */
+.lbl-ilu{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#FF8FAB,#FFC048,#4CC3D9);color:#2A1530;font-weight:800;font-size:.72rem;letter-spacing:.12em;padding:5px 11px;border-radius:999px}
+.badge-label{display:inline-block;background:var(--navy);color:#FFD27A;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:999px;vertical-align:2px}
+.paket ul{display:grid;gap:3px}
+.paket.sorot{border-color:var(--pr-200);background:linear-gradient(180deg,var(--pr-50),#fff 60%)}
+.paket .harga{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.coret{font-family:var(--fi);font-weight:600;font-size:.78rem;color:var(--mut2);text-decoration-thickness:1.5px}
+.promo-sd{display:block;font-family:var(--fi);font-weight:700;font-size:.72rem;color:var(--warn);margin-top:4px}
+.harga-kepala{text-align:center;max-width:640px;margin:0 auto 22px}
+.harga-judul{margin:30px 0 14px;font-size:1.25rem}
+.harga-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:stretch}
+.harga-grid.kecil{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.kartu-harga{position:relative;display:flex;flex-direction:column;gap:10px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:24px 20px 20px;box-shadow:var(--bayang2)}
+.kartu-harga h3{font-size:1.1rem}
+.kartu-harga .harga-besar{display:flex;flex-direction:column;gap:2px}
+.kartu-harga .harga-angka{font-family:var(--fj);font-weight:800;font-size:2rem;color:var(--ink);line-height:1.05}
+.kartu-harga .coret{font-size:.95rem}
+.kartu-harga .slogan{font-weight:700;color:var(--pr3);font-size:.92rem}
+.poin-harga{list-style:none;display:grid;gap:8px;font-size:.88rem;color:var(--mut);flex:1;align-content:start}
+.poin-harga li{position:relative;padding-left:24px}
+.poin-harga li::before{content:'✓';position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:.72rem;display:grid;place-items:center}
+.poin-harga b{color:var(--ink)}
+.kartu-harga .btn{margin-top:6px}
+.pita-harga{position:absolute;top:-13px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--navy);color:#FFD27A;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 14px;border-radius:999px;box-shadow:0 8px 20px -10px rgba(1,18,48,.6)}
+.kartu-harga.sorot{border-color:var(--pr);box-shadow:0 0 0 5px var(--pr-100),0 30px 60px -30px rgba(1,101,255,.55);background:linear-gradient(180deg,#F4F8FF,#fff 40%)}
+.kartu-harga.sorot .pita-harga{background:var(--pr);color:#fff}
+.kartu-harga.lifetime{border-color:#F2C14E;background:linear-gradient(180deg,#FFFBEB,#fff 45%)}
+.kartu-harga.lifetime .pita-harga{background:linear-gradient(135deg,#FDE68A,#F59E0B);color:#5B3A00}
+@media (min-width:1000px){.harga-grid:not(.kecil){grid-template-columns:repeat(4,1fr)}.kartu-harga.sorot{transform:translateY(-10px) scale(1.03);z-index:1}}
