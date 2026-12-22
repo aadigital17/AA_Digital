@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=12">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 </head>
@@ -72,6 +72,10 @@
       </div>
     </div></div>
     <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-luk">🖌 Seri Lukisan · Baru</span><h2 style="margin-top:10px">Bunga cat air dengan karaktermu sendiri</h2><p class="mut">Karakter pasangan berbusana modern, Jawa, Sunda, Minang, Bugis, Betawi, Bali, atau Batak, berhijab atau tidak. Ada juga karakter anak, bayi, dan wisudawan. Semuanya bisa diganti di editor.</p></div><a class="btn kecil" href="#/katalog/undangan/lukisan">Lihat semua</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="luk-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><div><span class="lbl-kon">◆ Seri Konsep</span><h2 style="margin-top:10px">Undangan yang bercerita</h2><p class="mut">Paspor, boarding pass, playlist musik, malam penghargaan, koran edisi khusus, dan tiket konser. Tampil seperti aplikasi dengan menu di bawah layar.</p></div><a class="btn kecil" href="#/katalog/undangan/konsep">Lihat semua</a></div>
       <div class="sig-grid kon-grid" id="kon-grid"></div>
     </div></div>
@@ -93,6 +97,10 @@
     <div class="seksi" id="seksi-promo" hidden><div class="wadah">
       <a class="banner-promo" href="#/promo"><span class="bp-ik">🎟️</span><span class="bp-teks"><b id="bp-judul">Follow &amp; dapatkan diskon</b><span>Ikuti akun Instagram, TikTok, dan YouTube kami, kirim bukti, lalu terima kode diskon pribadi lewat WhatsApp.</span></span><span class="btn putih kecil">Klaim promo</span></a>
     </div></div>
+    <div class="seksi" id="seksi-paket" hidden><div class="wadah">
+      <div class="seksi-kepala"><div><h2>Paket hemat produk digital</h2><p class="mut">Nikah, kantor, pelatih, mahasiswa, guru, sampai belajar sekeluarga. Lebih murah daripada membeli satuan.</p></div><a class="btn kecil" href="#/produk">Semua produk</a></div>
+      <div class="grid-tpl grid-produk" id="paket-hemat"></div>
+    </div></div>
     <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><h2>Cara kerjanya gampang</h2></div>
       <div class="langkah">
@@ -103,6 +111,9 @@
     </div></div>
     <div class="seksi" id="unggulan"></div>
     <div class="seksi seksi-testi" id="testimoni" hidden></div>
+    <div class="seksi" id="seksi-masukan"><div class="wadah">
+      <a class="banner-masukan" href="#/masukan"><span aria-hidden="true">💡</span><span><b>Bantu kami jadi lebih baik</b><span>Usulkan fitur, minta desain baru, atau laporkan kendala. Kami baca satu per satu.</span></span><span class="btn kecil">Beri masukan</span></a>
+    </div></div>
   </section>
 
   <!-- Buat otomatis -->
@@ -154,8 +165,24 @@
   <!-- Produk -->
   <section data-hal id="hal-produk" hidden>
     <div class="wadah seksi">
-      <div class="seksi-kepala"><div><h2>Produk Digital</h2><p class="mut">Ebook, template, dan file siap unduh. Link unduh pribadi dikirim setelah pembayaran.</p></div></div>
-      <div class="grid-tpl" id="produk-grid"></div>
+      <div class="seksi-kepala"><div><h2>Produk Digital</h2><p class="mut">Template yang bisa diedit, alat pelatih, alat belajar, e-book, planner, dan game. Link pribadi dikirim setelah pembayaran.</p></div></div>
+      <div class="filter-bar">
+        <label class="cari"><span class="sr">Cari produk</span><span id="ik-cari-pd"></span><input id="produk-cari" type="search" placeholder="Cari: PPT, surat, skripsi, pelatih, anak…" autocomplete="off"></label>
+        <select class="inp" id="produk-urut" style="width:auto;min-height:46px;border-radius:999px" aria-label="Urutkan"><option value="">Rekomendasi</option><option value="murah">Harga terendah</option><option value="nama">Nama A–Z</option></select>
+      </div>
+      <div class="chips" id="produk-kat"></div>
+      <p class="mut kecil" id="produk-jumlah" style="margin:2px 0 12px"></p>
+      <div class="grid-tpl grid-produk" id="produk-grid"></div>
+    </div>
+  </section>
+  <section data-hal id="hal-produk-detail" hidden><div class="wadah seksi pd-detail" id="pd-detail"></div></section>
+
+  <!-- Saran & masukan -->
+  <section data-hal id="hal-masukan" hidden>
+    <div class="wadah seksi" style="max-width:760px">
+      <div class="harga-kepala"><h1>Saran &amp; masukan</h1><p class="mut">Punya ide, permintaan desain, atau menemukan kendala? Ceritakan di sini. Setiap masukan kami baca untuk memperbaiki AA_Digital.</p></div>
+      <div id="ms-form"></div>
+      <div id="ms-publik" class="ms-publik" hidden></div>
     </div>
   </section>
 
@@ -271,7 +298,7 @@
         <li><b>Revisi setelah terbit (undangan).</b> Setelah undangan diterbitkan, perubahan isi memakai kesempatan revisi sesuai paket: <b>Basic 1x, Premium 5x, Signature 10x, Lifetime tanpa batas</b>. Satu kesempatan membuka editor selama 24 jam. Kado digital dan kalender kejutan tetap bisa diedit tanpa batas selama masa edit.</li>
         <li><b>Tidak memakai revisi:</b> mengelola daftar tamu, link personal, ucapan/RSVP, dan menyembunyikan atau menerbitkan ulang halaman.</li>
         <li><b>Revisi tambahan</b> setelah kesempatan habis dapat diminta ke admin (dikenakan biaya) atau dengan upgrade ke paket Lifetime.</li>
-        <li><b>Pilihan template mengikuti paket:</b> Basic untuk 3 tema dasar (Klasik, Modern, Bunga &amp; Rustic); Premium untuk semua tema termasuk Seri Konsep &amp; Ilustrasi; Signature untuk tema Seri Signature; Lifetime untuk semua tema dan bebas ganti tema kapan pun.</li>
+        <li><b>Pilihan template mengikuti paket:</b> Basic untuk 3 tema dasar (Klasik, Modern, Bunga &amp; Rustic); Premium untuk semua tema termasuk Seri Konsep, Ilustrasi &amp; Lukisan; Signature untuk tema Seri Signature; Lifetime untuk semua tema dan bebas ganti tema kapan pun.</li>
         <li><b>Bantuan admin</b> untuk hal teknis (link baru, reset PIN, perpanjangan, kendala tampilan) tidak dipungut biaya.</li>
         <li><b>Bantuan pengisian oleh admin</b> (misalnya mengetikkan ulang isi atau mengganti foto atas nama Anda) maksimal 2 kali per pesanan.</li>
         <li>Desain khusus di luar template yang tersedia tidak termasuk dalam paket.</li>
@@ -362,15 +389,16 @@
 <footer class="kaki">
   <div class="wadah">
     <div class="kaki-merek"><img src="assets/brand/logo-128.png" alt="" width="56" height="56"><div><b id="kaki-nama">AA_Digital</b><br><span>Undangan, kado &amp; kejutan digital.</span></div></div>
-    <div class="kaki-tautan"><a href="#/buat">Buat otomatis</a> · <a href="#/syarat">Syarat &amp; ketentuan</a> · <a href="#/refund">Revisi &amp; refund</a> · <a href="#/privasi">Kebijakan privasi</a> · <a href="#/pesanan">Cek pesanan</a> · <a href="admin.html" rel="nofollow">Admin</a></div>
+    <div class="kaki-tautan"><a href="#/buat">Buat otomatis</a> · <a href="#/syarat">Syarat &amp; ketentuan</a> · <a href="#/refund">Revisi &amp; refund</a> · <a href="#/privasi">Kebijakan privasi</a> · <a href="#/pesanan">Cek pesanan</a> · <a href="#/masukan">Saran &amp; masukan</a> · <a href="admin.html" rel="nofollow">Admin</a></div>
   </div>
 </footer>
 <a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
 
-<script src="js/config.js?v=9"></script>
-<script src="js/core.js?v=9"></script>
-<script src="js/engine.js?v=9"></script>
-<script src="js/otomatis.js?v=9"></script>
-<script src="js/toko.js?v=9"></script>
+<script src="js/config.js?v=12"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/karakter.js?v=12"></script>
+<script src="js/engine.js?v=12"></script>
+<script src="js/otomatis.js?v=12"></script>
+<script src="js/toko.js?v=12"></script>
 </body>
 </html>
