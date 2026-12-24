@@ -138,11 +138,20 @@
     return { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { display: !!tumpuk, position: 'bottom' }, tooltip: { callbacks: { label: c => c.dataset.label + ': ' + (rp ? T.rp(c.parsed.y) : c.parsed.y) } } },
       scales: { x: { stacked: !!tumpuk, grid: { display: false } }, y: { stacked: !!tumpuk, beginAtZero: true, ticks: { callback: v => rp ? (v >= 1e6 ? (v / 1e6) + ' jt' : v >= 1e3 ? (v / 1e3) + ' rb' : v) : v } } } };
   }
+  /** 'semua' | 'tanpa' | null (batal) */
+  const tanyaDraft = n => T.modal({ judul: 'Masih ada ' + n.toLocaleString('id-ID') + ' template draft', isi: '<p>Template draft <b>belum ikut katalog</b>. Terbitkan sekalian supaya semuanya tampil di toko?</p>', tombol: [{ teks: 'Batal', kelas: 'garis', nilai: null }, { teks: 'Tanpa draft', kelas: 'garis', nilai: 'tanpa' }, { teks: 'Ya, terbitkan semua', kelas: 'utama', nilai: 'semua' }] });
   async function terbitkanKatalog(btn) {
+    // v2.7: template draft ditanyakan dulu, supaya tidak ada desain yang tampil tetapi belum ikut katalog
+    let denganDraft = false;
+    const ms = await T.api('master.list', { _fresh: true }), nd = ms.success ? +ms.data.draft || 0 : 0;
+    if (nd) {
+      const j = await tanyaDraft(nd); if (!j) return;
+      denganDraft = j === 'semua';
+    }
     const t = btn ? btn.innerHTML : ''; if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Menerbitkan…'; }
-    const r = await T.api('katalog.terbitkan', {}, { tulis: true, timeout: 120000 });
+    const r = await T.api('katalog.terbitkan', { denganDraft }, { tulis: true, timeout: 120000 });
     if (btn) { btn.disabled = false; btn.innerHTML = t; }
-    if (T.hasil(r)) { if (S.boot) S.boot.sistem.katalogKotor = false; gambarDashboard(); }
+    if (T.hasil(r)) { if (S.boot) S.boot.sistem.katalogKotor = false; gambarDashboard(); if (document.getElementById('st-grid')) muatTemplate(); }
   }
 
   // ================= PESANAN =================
@@ -304,7 +313,7 @@
     E.muatSemuaFont();
     if (baru) {
       el.innerHTML = '<div class="dua-kolom"><div class="kotak"><h3>Generator template massal</h3><p class="mut kecil" style="margin:-6px 0 12px">Membuat kombinasi layout × palet × ornamen/animasi dalam 7 tema. Setiap ornamen hanya dipasangkan dengan palet yang cocok untuk temanya, dan kombinasi yang kontrasnya kurang dari 4,5:1 otomatis ditolak. Aman diulang (tidak menggandakan).</p>' +
-        T.form([{ k: 'lini', label: 'Lini', tipe: 'select', opsi: [['SEMUA', 'Semua (' + rb(totalKurasi('UNDANGAN') + totalKurasi('KADO') + totalKurasi('KALENDER')) + ')'], ['UNDANGAN', 'Undangan (' + rb(totalKurasi('UNDANGAN')) + ')'], ['KADO', 'Kado (' + rb(totalKurasi('KADO')) + ')'], ['KALENDER', 'Kalender (' + rb(totalKurasi('KALENDER')) + ')']], lebar: 'setengah' }, { k: 'layoutMaks', label: 'Jumlah layout undangan', tipe: 'number', min: 1, max: E.N.L, def: E.N.L, lebar: 'setengah', bantu: 'Fase 1: isi 8 (semua ' + E.D.cover.length + ' cover, ≈' + rb(totalKurasi('UNDANGAN', 8)) + ' undangan)' }, { k: 'terbitkan', label: 'Langsung terbitkan', tipe: 'switch', bantu: 'Bila mati, hasil masuk DRAFT untuk ditinjau dulu' }]) +
+        T.form([{ k: 'lini', label: 'Lini', tipe: 'select', opsi: [['SEMUA', 'Semua (' + rb(totalKurasi('UNDANGAN') + totalKurasi('KADO') + totalKurasi('KALENDER')) + ')'], ['UNDANGAN', 'Undangan (' + rb(totalKurasi('UNDANGAN')) + ')'], ['KADO', 'Kado (' + rb(totalKurasi('KADO')) + ')'], ['KALENDER', 'Kalender (' + rb(totalKurasi('KALENDER')) + ')']], lebar: 'setengah' }, { k: 'layoutMaks', label: 'Jumlah layout undangan', tipe: 'number', min: 1, max: E.N.L, def: E.N.L, lebar: 'setengah', bantu: 'Fase 1: isi 8 (semua ' + E.D.cover.length + ' cover, ≈' + rb(totalKurasi('UNDANGAN', 8)) + ' undangan)' }, { k: 'terbitkan', label: 'Langsung terbitkan', tipe: 'switch', def: true, bantu: 'Bila mati, hasil masuk DRAFT untuk ditinjau dulu' }]) +
         '<button class="btn utama" id="gen-jalan" style="margin-top:12px">' + T.ikon('sparkle', 18) + ' Jalankan generator</button><div id="gen-prog" style="margin-top:14px"></div></div>' +
         '<div class="kotak"><h3>Katalog publik</h3><div id="st-rekap" class="cek-sistem"></div><button class="btn utama blok" id="st-terbit" style="margin-top:12px">' + T.ikon('refresh', 18) + ' Terbitkan katalog</button><p class="mut kecil" style="margin-top:8px" id="st-gh"></p></div></div>' +
         '<div class="kotak" style="margin-top:16px"><div class="adm-alat"><div class="chips" id="st-lini" style="padding:0"></div><select class="inp" id="st-status"><option value="">Semua status</option><option value="TERBIT">Terbit</option><option value="DRAFT">Draft</option><option value="ARSIP">Arsip</option></select><label class="cari"><span class="ik">' + T.ikon('search', 18) + '</span><input id="st-q" placeholder="Kode / nama / tag"></label></div>' +

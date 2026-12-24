@@ -291,7 +291,7 @@
     return kotak('Pembuka', fld('d.judul', 'Judul', { maks: 80, ph: 'The Wedding of' }) + fld('d.sapaan', 'Kalimat pembuka', { tipe: 'textarea', maks: 600 }) + fld('d.hashtag', 'Hashtag', { lebar: 'setengah', maks: 40, ph: '#RaniDimas' }) + '<div class="setengah">' + fotoSatu('d.sampul', 'Foto sampul') + '</div>') +
       repeater('d.tokoh', 'Tokoh', (pp) => fld(pp + '.peran', 'Peran', { lebar: 'setengah', maks: 40 }) + fld(pp + '.nama', 'Nama lengkap', { lebar: 'setengah', maks: 80 }) + fld(pp + '.panggilan', 'Nama panggilan', { lebar: 'setengah', maks: 40 }) + fld(pp + '.ig', 'Instagram (tanpa @)', { lebar: 'setengah', maks: 40 }) + fld(pp + '.ortu', 'Keterangan / orang tua', { tipe: 'textarea', rows: 2, maks: 200 }) + fotoSatu(pp + '.foto', 'Foto'), 4) +
       repeater('d.acara', 'Acara', (pp) => fld(pp + '.nama', 'Nama acara', { lebar: 'setengah', maks: 60 }) + fld(pp + '.tanggal', 'Tanggal', { tipe: 'date', lebar: 'setengah' }) + fld(pp + '.mulai', 'Jam mulai', { tipe: 'time', lebar: 'setengah' }) + fld(pp + '.selesai', 'Selesai', { lebar: 'setengah', ph: '11:00 / Selesai', maks: 10 }) + fld(pp + '.zona', 'Zona waktu', { tipe: 'select', opsi: zona, lebar: 'setengah' }) + fld(pp + '.tempat', 'Nama tempat', { lebar: 'setengah', maks: 120 }) + fld(pp + '.alamat', 'Alamat', { tipe: 'textarea', rows: 2, maks: 300 }) + fld(pp + '.peta', 'Link Google Maps', { tipe: 'url', ph: 'https://maps.app.goo.gl/…' }), 5) +
-      karakterFld() +
+      pusakaFld() + karakterFld() +
       kotak('Rute & akses (opsional)', fld('d.rute.umum', 'Kendaraan umum', { tipe: 'textarea', rows: 2, maks: 300, ph: 'Turun di Stasiun …, lanjut ojek ±10 menit.' }) + fld('d.rute.mobil', 'Mobil', { tipe: 'textarea', rows: 2, maks: 300, ph: 'Masuk dari Jl. …, gerbang utama di sisi kiri.' }) + fld('d.rute.motor', 'Sepeda motor', { tipe: 'textarea', rows: 2, maks: 300 }) + fld('d.rute.parkir', 'Parkir', { tipe: 'textarea', rows: 2, maks: 200 }) +
         fld('d.rute.label', 'Tulisan tombol rute', { lebar: 'setengah', maks: 40, ph: 'Rute menghindari jalan kecil' }) + fld('d.rute.tautan', 'Link Google Maps rute', { tipe: 'url', lebar: 'setengah', ph: 'https://maps.app.goo.gl/…' }), 'Isi yang perlu saja. Bagian yang kosong tidak tampil.') +
       kotak('Kutipan', fld('d.kutipan', 'Kutipan / doa', { tipe: 'textarea', maks: 500 }) + fld('d.kutipanSumber', 'Sumber', { maks: 80 })) +
@@ -316,9 +316,16 @@
       kotak('Musik & tampilan', fld('d.kreditMusik', 'Kredit musik (opsional)', { lebar: 'setengah', maks: 100, ph: 'Judul lagu — Penyanyi' }) + fld('d.format', 'Format tampilan', { tipe: 'select', opsi: [['gulir', 'Gulir biasa (scroll)'], ['story', 'Mode Story (geser per layar, seperti Instagram)'], ['aplikasi', 'Mode Aplikasi (halaman penuh + menu bawah)']], bantu: 'Mode Story maju otomatis per layar. Mode Aplikasi membagi undangan menjadi halaman penuh dengan menu tab di bawah layar.' }) + fld('d.storyAuto', 'Story maju otomatis', { tipe: 'switch', lebar: 'setengah', bantu: 'Matikan bila ingin tamu menggeser sendiri.' }) + musikFld('d.musik') + fld('d.livestream', 'Link siaran langsung', { tipe: 'url', lebar: 'setengah', ph: 'https://youtube.com/…' }) + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', maks: 500 }) + fld('d.tampilRsvp', 'Tampilkan form RSVP', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilUcapan', 'Tampilkan ucapan tamu', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilHitung', 'Tampilkan hitung mundur', { tipe: 'switch', lebar: 'setengah' })) +
       kotak('Pesan WhatsApp untuk tamu', fld('d.pesanWa', 'Template pesan', { tipe: 'textarea', rows: 5, maks: 800, bantu: 'Gunakan {nama} untuk nama tamu dan {link} untuk link undangan personal.' }));
   }
-  // Karakter kartun untuk Seri Lukisan: busana, hijab, warna kulit, atau tanpa karakter
+  // Seri Pusaka: suasana siang/malam (tema bangunan) dan bagian cerita rumah / makna kain
+  function pusakaFld() {
+    const f = E.parse(st.boot.proyek.kode); if (!f || !f.pus) return '';
+    const sk = f.kn.gaya === 'sketsa';
+    return kotak(sk ? 'Suasana & cerita rumah' : 'Makna kain', (sk ? fld('d.suasana', 'Suasana saat dibuka', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Ikuti jam tamu (malam pukul 18.00–05.00)'], ['siang', 'Selalu siang'], ['malam', 'Selalu malam, lampu menyala']], bantu: 'Tamu tetap bisa menggantinya lewat tombol di sampul.' }) : '') +
+      fld('d.tampilMakna', sk ? 'Tampilkan bagian "Cerita Rumah Ini"' : 'Tampilkan bagian "Makna Kain Ini"', { tipe: 'switch', lebar: 'setengah' }));
+  }
+  // Karakter kartun untuk Seri Lukisan & Pusaka: busana, hijab, warna kulit, atau tanpa karakter
   function karakterFld() {
-    const f = E.parse(st.boot.proyek.kode); if (!f || !f.luk || !window.TSDKarakter) return '';
+    const f = E.parse(st.boot.proyek.kode); if (!f || !(f.luk || f.pus) || !window.TSDKarakter) return '';
     if (!st.data.karakter) st.data.karakter = {};
     const B = window.TSDKarakter.BUSANA, kulit = [['terang', 'Terang'], ['kuning', 'Kuning langsat'], ['sawo', 'Sawo matang'], ['gelap', 'Gelap']];
     return kotak('Karakter di undangan', fld('d.karakter.jenis', 'Tokoh yang digambar', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Otomatis (sesuai acara)'], ['pasangan', 'Pasangan'], ['pria', 'Pria sendiri'], ['wanita', 'Wanita sendiri'], ['anakL', 'Anak laki-laki'], ['anakP', 'Anak perempuan'], ['bayi', 'Bayi'], ['wisudaL', 'Wisudawan'], ['wisudaP', 'Wisudawati'], ['tanpa', 'Tanpa karakter (inisial)']] }) +
@@ -652,7 +659,7 @@
           if (T.hasil(r, 'Desain diganti.')) { if (ctlCoba) ctlCoba.destroy(); p.kode = kode; if (!ADMIN) T.ls.set('bootKlien', st.boot); tutup(true); tampilTab(); }
         };
         const gambar = () => {
-          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'konsep' ? f.kon && !f.ilu && !f.luk : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : f.tema === tema && !f.kon)); });
+          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : f.tema === tema && !f.kon)); });
           $('#pt-grid', m).innerHTML = hit.slice(0, n).map(it => '<button class="kartu-tpl" data-kode="' + it[0] + '" style="text-align:left">' + E.thumb(it[0], prs) + '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + it[0] + (it[0] === p.kode ? ' · dipakai' : '') + '</small></span></button>').join('');
           $('#pt-lagi', m).hidden = hit.length <= n;
           $$('#pt-grid [data-kode]', m).forEach(b => { b.onclick = () => coba(b.dataset.kode); });
@@ -661,7 +668,7 @@
         $('#pt-warna', m).onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; warna = b.dataset.w; $$('#pt-warna .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); };
         $('#pt-lagi', m).onclick = () => { n += 48; gambar(); };
         const ptt = $('#pt-tema', m);
-        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
+        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
         gambar();
       }
     });

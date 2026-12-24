@@ -111,8 +111,13 @@
     if (kn) hasil.konsep = String(kn[0]);
     // Seri Lukisan: "cat air", "lukisan", "karakter/kartun pasangan", atau nama bunganya
     if (!kn) {
-      const lk = [[24, /\bhortensia/i], [23, /\b(sage|eukaliptus|eucalyptus)/i], [21, /\bkamboja/i], [19, /\bteratai/i], [22, /\bulos/i]].find(x => x[1].test(t));
-      if (lk) hasil.konsep = String(lk[0]);
+      // Seri Pusaka: nama bangunan, nama kain, atau gaya sketsa/krayon
+      const ps = [[27, /\b(rumah gadang|gonjong)/i], [28, /\bjoglo/i], [29, /\b(candi bentar|gapura bali|gapura)/i], [30, /\b(tongkonan|toraja)/i], [31, /\b(rumah bolon|gorga)/i], [32, /\brumah kebaya/i], [33, /\b(rumah limas|palembang)/i], [34, /\b(masjid|menara)/i], [35, /\btruntum/i], [36, /\b(mega ?mendung|cirebon)/i], [37, /\bsido ?mukti/i], [38, /\b(songket|pucuk rebung)/i], [39, /\b(sumba|tenun ikat)/i], [40, /\b(enggang|dayak)/i], [41, /\b(tapis|lampung)/i], [42, /\b(cenderawasih|cendrawasih|papua)/i]].find(x => x[1].test(t));
+      const lk = ps ? null : [[24, /\bhortensia/i], [23, /\b(sage|eukaliptus|eucalyptus)/i], [21, /\bkamboja/i], [19, /\bteratai/i], [22, /\bulos/i]].find(x => x[1].test(t));
+      if (ps) hasil.konsep = String(ps[0]);
+      else if (/\b(sketsa|krayon|crayon|coretan|gambar tangan|rumah adat)/i.test(t)) hasil.konsep = String({ jawa: 28, minang: 27, bali: 29 }[hasil.sub || ''] || (/\b(batak|toba)/i.test(t) ? 31 : /\bbetawi/i.test(t) ? 32 : 28));
+      else if (/\b(wastra|kain adat|kain nusantara|tenun)/i.test(t)) hasil.konsep = String({ jawa: 37, minang: 38, bali: 39 }[hasil.sub || ''] || 38);
+      else if (lk) hasil.konsep = String(lk[0]);
       else if (/\b(cat air|watercolou?r|lukisan|karakter|kartun|animasi pasangan)/i.test(t)) hasil.konsep = String({ jawa: 16, sunda: 17, minang: 18, bali: 21 }[hasil.sub || ''] || (/\b(bugis|makassar|bodo)/i.test(t) ? 19 : /\bbetawi/i.test(t) ? 20 : /\b(batak|toba)/i.test(t) ? 22 : 0) || (/\b(sunatan|khitan|islami|halal bihalal)/i.test(t) ? 26 : /\b(aqiqah|bayi|anak|ulang tahun)/i.test(t) ? 25 : 15));
     }
     if (hasil.kategori === 'olahraga' && !hasil.tema) hasil.tema = 'sport';

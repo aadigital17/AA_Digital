@@ -850,3 +850,22 @@ h1,h2,h3,h4{font-family:var(--fj);font-weight:700;line-height:1.2;color:var(--in
 .th-luk .th-isi em{font-style:normal;font-size:.56rem;color:var(--mut)}
 .th-luk .th-pita{background:var(--pr);color:var(--onpr)}
 .lbl-luk{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#F6D5DC,#E3ECF7,#DCEBDD);color:#3A2A35;font-weight:800;font-size:.72rem;letter-spacing:.12em;padding:5px 11px;border-radius:999px}
+/* v2.7: Seri Pusaka */
+.lbl-pus{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#F3DFB4,#EBC9A6,#D9E2C8);color:#43281A;font-weight:800;font-size:.72rem;letter-spacing:.12em;padding:5px 11px;border-radius:999px}
+.th-pus .th-pita{background:#4A2A18;color:#F8E6C2;z-index:4}
+.th-pus .th-isi small{font-size:.48rem;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+.th-pus .th-isi b{font-family:var(--fj);color:var(--pr);font-weight:400;line-height:1.08}
+.th-pus .th-isi em{font-style:normal;font-size:.56rem;color:var(--mut)}
+.th-pk-sketsa{flex-direction:column;justify-content:flex-end}
+.th-pk-sketsa .th-isi{position:relative;z-index:2;padding:34px 6px 0;margin:auto 0;gap:1px}
+.th-pk-sketsa .th-isi b{font-size:1.55rem;line-height:1.2}
+.th-pk-rumah{width:104%;margin:0 -2% -3px;flex-shrink:0}
+.th-pk-rumah .pk-rumah{display:block;width:100%;height:auto}
+.th-pk-rumah .pk-g{fill:none;stroke:var(--pk-garis);stroke-linecap:round;stroke-linejoin:round}.th-pk-rumah .pk-g2{opacity:.5}
+.th-pk-rumah .pk-f{fill:var(--w);opacity:.62}.th-pk-rumah .pk-h{fill:none;stroke:var(--w);stroke-linecap:round;opacity:.8}.th-pk-rumah .pk-lampu,.th-pk-rumah .pk-bulan,.th-pk-rumah .pk-bintang{display:none}
+.th-pk-rumah .pk-surya,.th-pk-rumah .pk-kembang{fill:var(--w)}.th-pk-rumah .pk-awan path{fill:#fff;stroke:var(--pk-garis);stroke-opacity:.3}.th-pk-rumah .pk-burung path{fill:none;stroke:var(--pk-garis);stroke-width:1.7}
+.th-pk-latar{position:absolute;inset:0}
+.th-pk-tumpal{position:absolute;left:0;right:0;top:0;height:20px;background-size:27px 20px;background-repeat:repeat-x}.th-pk-tumpal.bawah{top:auto;bottom:0}
+.th-pk-plakat{position:relative;z-index:2;width:76%;background:var(--bg);border-radius:80px 80px 8px 8px;padding:36px 8px 12px;margin-top:26px;box-shadow:0 0 0 3px var(--pk-d),0 0 0 4px var(--ac)}
+.th-pk-plakat .pk-lambang{position:absolute;left:50%;top:-32px;width:64px;height:64px;transform:translateX(-50%)}
+.th-pk-plakat .th-isi{padding:0;gap:3px}.th-pk-plakat .th-isi b{font-size:1.08rem}
