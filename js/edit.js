@@ -207,7 +207,10 @@
     'd.inap': () => ({ nama: '', ket: '', url: '' }),
     'd.kontak': () => ({ nama: '', peran: '', wa: '' }),
     'd.videos': () => ({ url: '', judul: '' }),
-    'd.dresscode.warna': () => '#C9A96E'
+    'd.laguKami': () => ({ url: '', judul: '', cerita: '' }),
+    'd.dresscode.warna': () => '#C9A96E',
+    'd.fasilitas.item': () => ({ nama: '', nilai: '' }),
+    'd.sorotan.item': () => ({ nama: '', ket: '', foto: '' })
   };
   function warnaFld(path, maks) {
     const arr = getPath(root(), path) || [];
@@ -247,10 +250,22 @@
     let h = opt('', 'Tanpa musik') + Object.keys(grup).map(g => '<optgroup label="' + esc(g) + '">' + grup[g].map(m => opt(m.id, m.judul + (m.artis ? ' — ' + m.artis : ''))).join('') + '</optgroup>').join('');
     if (sendiri) h += '<optgroup label="Lagu sendiri">' + (bisaUnggah() || drive ? opt('__file', drive ? '🎵 ' + (judulM || 'Lagu unggahan Anda') : 'Unggah lagu sendiri (MP3)…') : '') + opt('__url', 'Link MP3 sendiri…') + '</optgroup>';
     else if (url) h += opt('__url', 'Link lama (tidak tersedia di paket ini)');
-    return '<label class="fld setengah"><span>Musik latar</span><select data-musik="' + path + '"' + dis() + '>' + h + '</select>' +
+    const M = window.TSDMusik, m = !url && v && M && M.cari(v), saran = !v && M && st.boot ? M.saran(st.boot.proyek.kode, st.boot.proyek.kategori, 3) : [];
+    return '<div class="fld musik-fld"><span>Musik latar</span>' +
+      '<div class="mf-kini">' + (v ? M.tombol(m || { id: url ? (E.lokal[v] || v) : v, judul: judulM || 'lagu ini' }) : '<span class="mf-kosong" aria-hidden="true">🎵</span>') + '<div><b>' + esc(m ? m.judul : url ? (judulM || (drive ? 'Lagu unggahan Anda' : 'Lagu dari link')) : v || 'Belum ada musik') + '</b><small>' + esc(m ? [m.sub, M.menit(m.dur)].join(' · ') : url ? 'Lagu sendiri' : 'Pilih dari ' + daftar.length + ' lagu yang sudah tersedia') + '</small></div>' +
+      (bisaEdit() ? '<button type="button" class="btn utama kecil" data-daftarlagu="' + path + '">' + (v ? 'Ganti lagu' : 'Pilih lagu') + '</button>' : '') + '</div>' +
+      (saran.length && bisaEdit() ? '<div class="mf-saran"><small>✨ Cocok untuk desain ini</small><ul class="ms-daftar">' + saran.map(x => M.baris(x, { pilih: true })).join('').replace(/data-pakailagu="/g, 'data-p-musik="' + path + '" data-pakailagu="') + '</ul></div>' : '') +
+      '<select data-musik="' + path + '" aria-label="Musik latar"' + dis() + '>' + h + '</select>' +
       '<input type="url" data-p="' + path + '" placeholder="https://…/lagu.mp3" value="' + esc(url && !drive ? v : '') + '"' + (url && !drive && sendiri ? '' : ' hidden') + dis() + '>' +
       (drive ? '<small>🎵 ' + esc(judulM || 'Lagu unggahan Anda') + (bisaUnggah() ? ' · <a href="#" data-gantimusik="' + path + '">ganti lagu</a>' : '') + '</small>' : '') +
-      '<small>' + (sendiri ? 'Unggah MP3 maks 8 MB. Pakai lagu yang Anda berhak gunakan (bebas royalti, berlisensi, atau milik sendiri).' : 'Unggah atau link lagu sendiri tersedia di paket Premium & Lifetime.') + '</small></label>';
+      '<small>' + (sendiri ? 'Punya lagu sendiri? Unggah MP3 maks 8 MB lewat pilihan di atas. Pakai lagu yang Anda berhak gunakan (bebas royalti, berlisensi, atau milik sendiri).' : 'Unggah atau link lagu sendiri tersedia di paket Premium & Lifetime.') + '</small></div>';
+  }
+  const pakaiLagu = (path, id) => { if (window.TSDMusik) TSDMusik.henti(); setPath(root(), path, id); st.data.musikJudul = ''; gambarForm(); tandaiKotor(); };
+  async function daftarLagu(path) {
+    const p = st.boot.proyek, v = getPath(root(), path) || '', r = await TSDMusik.pilih({ lini: lini(), kode: p.kode, kategori: p.kategori, dipilih: v });
+    if (r === null || r === undefined || r === v) return;
+    pakaiLagu(path, r);
+    if (r) T.toast('Musik latar: ' + ((TSDMusik.cari(r) || {}).judul || r), 'ok');
   }
   function pilihMusik(path) {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'audio/mpeg,audio/mp3,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,.mp3,.m4a,.aac,.ogg,.wav';
@@ -291,7 +306,7 @@
     return kotak('Pembuka', fld('d.judul', 'Judul', { maks: 80, ph: 'The Wedding of' }) + fld('d.sapaan', 'Kalimat pembuka', { tipe: 'textarea', maks: 600 }) + fld('d.hashtag', 'Hashtag', { lebar: 'setengah', maks: 40, ph: '#RaniDimas' }) + '<div class="setengah">' + fotoSatu('d.sampul', 'Foto sampul') + '</div>') +
       repeater('d.tokoh', 'Tokoh', (pp) => fld(pp + '.peran', 'Peran', { lebar: 'setengah', maks: 40 }) + fld(pp + '.nama', 'Nama lengkap', { lebar: 'setengah', maks: 80 }) + fld(pp + '.panggilan', 'Nama panggilan', { lebar: 'setengah', maks: 40 }) + fld(pp + '.ig', 'Instagram (tanpa @)', { lebar: 'setengah', maks: 40 }) + fld(pp + '.ortu', 'Keterangan / orang tua', { tipe: 'textarea', rows: 2, maks: 200 }) + fotoSatu(pp + '.foto', 'Foto'), 4) +
       repeater('d.acara', 'Acara', (pp) => fld(pp + '.nama', 'Nama acara', { lebar: 'setengah', maks: 60 }) + fld(pp + '.tanggal', 'Tanggal', { tipe: 'date', lebar: 'setengah' }) + fld(pp + '.mulai', 'Jam mulai', { tipe: 'time', lebar: 'setengah' }) + fld(pp + '.selesai', 'Selesai', { lebar: 'setengah', ph: '11:00 / Selesai', maks: 10 }) + fld(pp + '.zona', 'Zona waktu', { tipe: 'select', opsi: zona, lebar: 'setengah' }) + fld(pp + '.tempat', 'Nama tempat', { lebar: 'setengah', maks: 120 }) + fld(pp + '.alamat', 'Alamat', { tipe: 'textarea', rows: 2, maks: 300 }) + fld(pp + '.peta', 'Link Google Maps', { tipe: 'url', ph: 'https://maps.app.goo.gl/…' }), 5) +
-      pusakaFld() + karakterFld() +
+      gimFld() + acaraFld() + pusakaFld() + karakterFld() +
       kotak('Rute & akses (opsional)', fld('d.rute.umum', 'Kendaraan umum', { tipe: 'textarea', rows: 2, maks: 300, ph: 'Turun di Stasiun …, lanjut ojek ±10 menit.' }) + fld('d.rute.mobil', 'Mobil', { tipe: 'textarea', rows: 2, maks: 300, ph: 'Masuk dari Jl. …, gerbang utama di sisi kiri.' }) + fld('d.rute.motor', 'Sepeda motor', { tipe: 'textarea', rows: 2, maks: 300 }) + fld('d.rute.parkir', 'Parkir', { tipe: 'textarea', rows: 2, maks: 200 }) +
         fld('d.rute.label', 'Tulisan tombol rute', { lebar: 'setengah', maks: 40, ph: 'Rute menghindari jalan kecil' }) + fld('d.rute.tautan', 'Link Google Maps rute', { tipe: 'url', lebar: 'setengah', ph: 'https://maps.app.goo.gl/…' }), 'Isi yang perlu saja. Bagian yang kosong tidak tampil.') +
       kotak('Kutipan', fld('d.kutipan', 'Kutipan / doa', { tipe: 'textarea', maks: 500 }) + fld('d.kutipanSumber', 'Sumber', { maks: 80 })) +
@@ -314,7 +329,32 @@
         (fitur().checkin === false ? '<p class="mut kecil setengah">QR check-in tamu & layar sapa tersedia di paket Lifetime.</p>' : fld('d.tampilQr', 'Kartu tamu ber-QR untuk check-in', { tipe: 'switch', lebar: 'setengah', bantu: 'Muncul di link personal tiap tamu (?to=Nama). Petugas scan di lokasi.' })) +
         fld('d.tampilDok', 'Tombol cepat Ucapan · Kado · QR', { tipe: 'switch', lebar: 'setengah' })) +
       kotak('Musik & tampilan', fld('d.kreditMusik', 'Kredit musik (opsional)', { lebar: 'setengah', maks: 100, ph: 'Judul lagu — Penyanyi' }) + fld('d.format', 'Format tampilan', { tipe: 'select', opsi: [['gulir', 'Gulir biasa (scroll)'], ['story', 'Mode Story (geser per layar, seperti Instagram)'], ['aplikasi', 'Mode Aplikasi (halaman penuh + menu bawah)']], bantu: 'Mode Story maju otomatis per layar. Mode Aplikasi membagi undangan menjadi halaman penuh dengan menu tab di bawah layar.' }) + fld('d.storyAuto', 'Story maju otomatis', { tipe: 'switch', lebar: 'setengah', bantu: 'Matikan bila ingin tamu menggeser sendiri.' }) + musikFld('d.musik') + fld('d.livestream', 'Link siaran langsung', { tipe: 'url', lebar: 'setengah', ph: 'https://youtube.com/…' }) + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', maks: 500 }) + fld('d.tampilRsvp', 'Tampilkan form RSVP', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilUcapan', 'Tampilkan ucapan tamu', { tipe: 'switch', lebar: 'setengah' }) + fld('d.tampilHitung', 'Tampilkan hitung mundur', { tipe: 'switch', lebar: 'setengah' })) +
-      kotak('Pesan WhatsApp untuk tamu', fld('d.pesanWa', 'Template pesan', { tipe: 'textarea', rows: 5, maks: 800, bantu: 'Gunakan {nama} untuk nama tamu dan {link} untuk link undangan personal.' }));
+      laguFld() + kotak('Pesan WhatsApp untuk tamu', fld('d.pesanWa', 'Template pesan', { tipe: 'textarea', rows: 5, maks: 800, bantu: 'Gunakan {nama} untuk nama tamu dan {link} untuk link undangan personal.' }));
+  }
+  // v2.8: gim kecil untuk Seri Petualangan Anak
+  function gimFld() {
+    const f = E.parse(st.boot.proyek.kode); if (!f || !f.pet) return '';
+    return kotak('Gim kecil', fld('d.tampilMain', 'Tampilkan gim "Main dulu, yuk!"', { tipe: 'switch', lebar: 'setengah', bantu: 'Tamu mengetuk 10 benda dalam 20 detik. Gambarnya mengikuti tema.' }));
+  }
+  // v2.8: bagian untuk seminar, workshop, dan pembukaan usaha
+  function acaraFld() {
+    const D = st.data, f = E.parse(st.boot.proyek.kode) || {}; ['masalah', 'manfaat', 'fasilitas', 'sorotan', 'kuota'].forEach(k => { if (!D[k] || typeof D[k] !== 'object') D[k] = {}; }); ['fasilitas', 'sorotan'].forEach(k => { if (!Array.isArray(D[k].item)) D[k].item = []; }); ['masalah', 'manfaat'].forEach(k => { if (Array.isArray(D[k].item)) D[k].item = D[k].item.join('\n'); });
+    const terisi = D.masalah.item || D.manfaat.item || D.fasilitas.item.length || D.sorotan.item.length || D.kuota.total, buka = f.aca || terisi || ['seminar', 'peresmian', 'gathering'].indexOf(st.boot.proyek.kategori) > -1;
+    return '<details class="kotak lipat"' + (buka ? ' open' : '') + '><summary><h3>Bagian seminar, workshop & pembukaan usaha</h3><span class="mut kecil">Masalah, manfaat, fasilitas, sorotan, dan sisa kuota. Bagian yang kosong tidak tampil.</span></summary>' +
+      (bisaEdit() && !terisi ? '<button type="button" class="btn kecil garis" data-isicontoh style="margin:10px 0">✨ Isi dengan contoh, lalu ubah</button>' : '') +
+      kotak('Masalah yang dijawab acara ini', fld('d.masalah.judul', 'Judul bagian', { maks: 80, ph: 'Apakah Anda sering mengalami ini?' }) + fld('d.masalah.item', 'Daftar masalah (satu baris = satu poin)', { tipe: 'textarea', rows: 4, maks: 900, ph: 'Materi sulit diterapkan\nTugas menumpuk' }) + fld('d.masalah.ajakan', 'Kalimat ajakan', { maks: 120, ph: 'Mari cari jalan keluarnya bersama.' })) +
+      kotak('Manfaat', fld('d.manfaat.judul', 'Judul bagian', { maks: 80, ph: 'Yang akan Anda dapatkan' }) + fld('d.manfaat.item', 'Daftar manfaat (satu baris = satu poin)', { tipe: 'textarea', rows: 4, maks: 900 })) +
+      kotak('Fasilitas', fld('d.fasilitas.judul', 'Judul bagian', { lebar: 'setengah', maks: 80, ph: 'Fasilitas peserta' }) + fld('d.fasilitas.harga', 'Harga yang dibayar peserta', { lebar: 'setengah', maks: 30, ph: 'Gratis / 150000' })) +
+      repeater('d.fasilitas.item', 'Daftar fasilitas', (pp) => fld(pp + '.nama', 'Fasilitas', { lebar: 'setengah', maks: 80, ph: 'Sertifikat' }) + fld(pp + '.nilai', 'Nilai dalam rupiah (opsional)', { lebar: 'setengah', maks: 12, ph: '50000' }), 12, 'Bila nilai diisi, totalnya dihitung otomatis. Isi dengan nilai yang sebenarnya.') +
+      kotak('Sorotan', fld('d.sorotan.judul', 'Judul bagian', { maks: 80, ph: 'Materi utama / Produk unggulan' })) +
+      repeater('d.sorotan.item', 'Daftar sorotan', (pp) => fld(pp + '.nama', 'Nama', { maks: 80 }) + fld(pp + '.ket', 'Keterangan', { tipe: 'textarea', rows: 2, maks: 240 }) + fotoSatu(pp + '.foto', 'Foto (opsional)'), 8, 'Materi, produk, menu, atau pembicara.') +
+      kotak('Kuota & reservasi', fld('d.kuota.judul', 'Judul bagian', { lebar: 'setengah', maks: 60, ph: 'Kuota terbatas' }) + fld('d.kuota.batas', 'Batas pendaftaran', { tipe: 'date', lebar: 'setengah' }) + fld('d.kuota.total', 'Jumlah tempat', { lebar: 'setengah', maks: 6, ph: '50' }) + fld('d.kuota.terisi', 'Sudah terisi', { lebar: 'setengah', maks: 6, ph: '32', bantu: 'Perbarui sendiri sesuai pendaftaran yang sebenarnya.' }) + fld('d.kuota.label', 'Tulisan tombol', { lebar: 'setengah', maks: 40, ph: 'Reservasi lewat WhatsApp' }) + fld('d.kuota.wa', 'Nomor WhatsApp reservasi', { tipe: 'tel', lebar: 'setengah', maks: 16, ph: '0812…' }) + fld('d.kuota.catatan', 'Catatan', { tipe: 'textarea', rows: 2, maks: 200 })) + '</details>';
+  }
+  // v2.8: kalimat pendek yang muncul saat kado dimainkan
+  function kataFld() {
+    const f = E.parse(st.boot.proyek.kode), k = f && f.sp && f.sx.kunci, bw = k && window.TSDMain && window.TSDMain.KATA[k]; if (!bw) return '';
+    if (!Array.isArray(st.data.kata)) st.data.kata = [];
+    return kotak('Kalimat saat dimainkan', bw.map((x, i) => fld('d.kata.' + i, { toples: 'Harapan di bintang ', buket: 'Kata di bunga ', lapis: 'Tulisan di kotak ' }[k] + (i + 1), { lebar: 'setengah', maks: 60, ph: x })).join(''), 'Kosongkan untuk memakai kalimat bawaan.');
   }
   // Seri Pusaka: suasana siang/malam (tema bangunan) dan bagian cerita rumah / makna kain
   function pusakaFld() {
@@ -325,7 +365,7 @@
   }
   // Karakter kartun untuk Seri Lukisan & Pusaka: busana, hijab, warna kulit, atau tanpa karakter
   function karakterFld() {
-    const f = E.parse(st.boot.proyek.kode); if (!f || !(f.luk || f.pus) || !window.TSDKarakter) return '';
+    const f = E.parse(st.boot.proyek.kode); if (!f || !(f.luk || f.pus || f.pop) || !window.TSDKarakter) return '';
     if (!st.data.karakter) st.data.karakter = {};
     const B = window.TSDKarakter.BUSANA, kulit = [['terang', 'Terang'], ['kuning', 'Kuning langsat'], ['sawo', 'Sawo matang'], ['gelap', 'Gelap']];
     return kotak('Karakter di undangan', fld('d.karakter.jenis', 'Tokoh yang digambar', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Otomatis (sesuai acara)'], ['pasangan', 'Pasangan'], ['pria', 'Pria sendiri'], ['wanita', 'Wanita sendiri'], ['anakL', 'Anak laki-laki'], ['anakP', 'Anak perempuan'], ['bayi', 'Bayi'], ['wisudaL', 'Wisudawan'], ['wisudaP', 'Wisudawati'], ['tanpa', 'Tanpa karakter (inisial)']] }) +
@@ -334,13 +374,29 @@
       fld('d.karakter.kulitWanita', 'Warna kulit wanita / anak', { tipe: 'select', lebar: 'setengah', opsi: kulit }) + fld('d.karakter.kulitPria', 'Warna kulit pria', { tipe: 'select', lebar: 'setengah', opsi: kulit }),
       'Karakter tampil di sampul dan sebagai pengganti foto yang belum diisi. Bila foto diunggah, foto Anda yang tampil.');
   }
+  // ---------- Lagu Kami: link YouTube / Spotify, diputar lewat pemutar resminya ----------
+  const maksLagu = () => { const v = fitur().lagu_kami; return v === undefined || v === '' ? 3 : Math.max(0, Math.min(5, +v || 0)); };
+  function cekLagu(u) {
+    const l = E.laguLink(u); if (l) return '<span class="ok">✓ ' + (l.jenis === 'yt' ? 'Lagu YouTube dikenali' : 'Spotify dikenali (' + ({ track: 'lagu', album: 'album', playlist: 'playlist', artist: 'artis', episode: 'episode' })[l.tipe] + ')') + '</span>';
+    if (!String(u || '').trim()) return '<span class="mut">Belum ada link, jadi lagu ini belum tampil untuk tamu.</span>';
+    return '<span class="salah">' + (/spotify\.link|spoti\.fi/i.test(u) ? 'Link pendek Spotify belum bisa dibaca. Buka link-nya, lalu salin alamat yang diawali open.spotify.com.' : 'Link belum dikenali. Tempel link lagu dari YouTube, YouTube Music, atau Spotify.') + '</span>';
+  }
+  function laguFld() {
+    const n = maksLagu(), nm = lini() === 'UNDANGAN' ? 'Lagu Kami' : 'Lagu untuknya';
+    if (!n) return '';
+    return repeater('d.laguKami', nm + ' (' + n + ' maks.)', (pp, it) => fld(pp + '.judul', 'Judul lagu', { maks: 80, ph: 'Judul — Penyanyi' }) +
+      fld(pp + '.url', 'Link YouTube atau Spotify', { tipe: 'url', ph: 'https://youtu.be/… atau https://open.spotify.com/track/…' }) +
+      '<p class="lg-cek" data-cek="' + pp + '.url">' + cekLagu(it && it.url) + '</p>' + (bisaEdit() ? '<a class="btn kecil garis lg-cari" data-carilagu="' + pp + '" href="https://www.youtube.com/" target="_blank" rel="noopener">Cari di YouTube</a>' : '') +
+      fld(pp + '.cerita', 'Cerita di balik lagunya (opsional)', { tipe: 'textarea', rows: 2, maks: 160, ph: 'Lagu yang menemani perjalanan pertama kami.' }), n,
+      'Lagu favorit diputar lewat pemutar resmi YouTube atau Spotify setelah tamu mengetuknya. Di Spotify, tamu yang belum masuk akun biasanya hanya mendengar cuplikan. Untuk musik yang menyala otomatis, pakai Musik latar.');
+  }
   function formKado() {
     const fi = fitur(), ada = st.data.kunci && st.data.kunci.ada;
-    return kotak('Kado', fld('d.pengirim', 'Dari (pengirim)', { lebar: 'setengah', maks: 60 }) + fld('d.penerima', 'Untuk (penerima)', { lebar: 'setengah', maks: 60, bantu: 'Bisa diganti per orang lewat link ?to=Nama' }) + fld('d.judul', 'Judul', { maks: 80 }) + fld('d.pesan', 'Pesan / ucapan', { tipe: 'textarea', rows: 6, maks: 2000 })) +
+    return kotak('Kado', fld('d.pengirim', 'Dari (pengirim)', { lebar: 'setengah', maks: 60 }) + fld('d.penerima', 'Untuk (penerima)', { lebar: 'setengah', maks: 60, bantu: 'Bisa diganti per orang lewat link ?to=Nama' }) + fld('d.judul', 'Judul', { maks: 80 }) + fld('d.pesan', 'Pesan / ucapan', { tipe: 'textarea', rows: 6, maks: 2000 })) + kataFld() +
       '<div class="kotak">' + fotoBanyak('d.foto', 'Foto', fi.foto || 5) + '</div>' +
       ((fi.video || fi.voice) ? '<div class="kotak"><h3>Video & suara</h3><div class="form-grid">' + (fi.video ? fld('d.video', 'Link video YouTube', { tipe: 'url', ph: 'https://youtu.be/…' }) : '') + (fi.voice ? voiceFld() : '') + '</div></div>' : '<div class="info-box">' + T.ikon('info') + ' Video & voice note tersedia di paket Plus.</div>') +
       kotak('Hadiah di dalam kado', fld('d.voucher.kode', 'Kode voucher / hadiah', { lebar: 'setengah', maks: 60, ph: 'KOPI-7H2Q' }) + fld('d.voucher.ket', 'Keterangan', { lebar: 'setengah', maks: 200, ph: 'Voucher kopi favoritmu' }) + fld('d.tautan.label', 'Label tombol tautan', { lebar: 'setengah', maks: 60, ph: 'Buka hadiah' }) + fld('d.tautan.url', 'Tautan (opsional)', { tipe: 'url', lebar: 'setengah', ph: 'https://…' }), 'Untuk angpao, tulis nominal & info e-wallet di pesan. Aplikasi tidak memindahkan uang.') +
-      kotak('Kejutan', (fi.jadwal === false ? '' : fld('d.jadwal', 'Jadwal buka (WIB)', { tipe: 'datetime-local', lebar: 'setengah', bantu: 'Kosongkan bila bisa langsung dibuka. Dijaga jam server.' })) +
+      laguFld() + kotak('Kejutan', (fi.jadwal === false ? '' : fld('d.jadwal', 'Jadwal buka (WIB)', { tipe: 'datetime-local', lebar: 'setengah', bantu: 'Kosongkan bila bisa langsung dibuka. Dijaga jam server.' })) +
         (fi.kunci === false ? '' : fld('d.kunci.tanya', 'Pertanyaan kunci (opsional)', { lebar: 'setengah', maks: 120, ph: 'Kota pertama kita ketemu?' }) + fld('d.kunci.jawab', 'Jawaban', { lebar: 'setengah', maks: 60, ph: ada ? '•••• sudah diatur (isi untuk mengganti)' : 'Jawaban rahasia', bantu: 'Disimpan terenkripsi. Huruf besar/kecil & spasi diabaikan.' })) +
         musikFld('d.musik') + fld('d.tampilBalas', 'Penerima boleh membalas', { tipe: 'switch', lebar: 'setengah' }));
   }
@@ -355,7 +411,7 @@
     return kotak('Layar pembuka', fld('d.pengirim', 'Dari', { lebar: 'setengah', maks: 60 }) + fld('d.penerima', 'Untuk', { lebar: 'setengah', maks: 60 }) + fld('d.judul', 'Judul', { maks: 80 }) + fld('d.sub', 'Kalimat ajakan', { tipe: 'textarea', rows: 2, maks: 200 }) + fld('d.loading', 'Teks saat memuat', { lebar: 'setengah', maks: 80, ph: 'Menghubungkan sinyal rindu…' }) + '<div class="setengah">' + fotoSatu('d.foto', 'Foto pembuka') + '</div>') +
       kotak('Aturan main', fld('d.jumlah', 'Jumlah amplop', { tipe: 'select', opsi: jml, num: true, lebar: 'setengah' }) + fld('d.mode', 'Cara membuka', { tipe: 'select', opsi: [['harian', 'Harian (1 hari 1 amplop)'], ['bebas', 'Bebas (semua langsung)'], ['hariH', 'Sekaligus di hari H']], lebar: 'setengah' }) +
         (mode === 'harian' ? fld('d.mulai', 'Tanggal amplop pertama', { tipe: 'date', lebar: 'setengah', bantu: 'Amplop ke-n terbuka hari ke-n (jam server WIB).' }) : '') + (mode === 'hariH' ? fld('d.hariH', 'Tanggal hari H', { tipe: 'date', lebar: 'setengah' }) : '') +
-        musikFld('d.musik') + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', rows: 2, maks: 300 })) +
+        musikFld('d.musik') + fld('d.penutup', 'Kalimat penutup', { tipe: 'textarea', rows: 2, maks: 300 })) + laguFld() +
       '<div class="info-box">' + T.ikon('envelope') + '<span>Isi hadiah tiap amplop di tab <b>Amplop</b>.</span></div>';
   }
 
@@ -369,8 +425,10 @@
     let v = el.dataset.bool ? el.checked : el.value;
     if (el.dataset.num) v = Number(v);
     setPath(root(), el.dataset.p, v);
+    if (/laguKami\.\d+\.url$/.test(el.dataset.p)) { const c = L.querySelector('[data-cek="' + el.dataset.p + '"]'); if (c) c.innerHTML = cekLagu(v); }
     tandaiKotor();
   });
+  document.addEventListener('pointerdown', e => { const a = e.target.closest && e.target.closest('[data-carilagu]'); if (a) { const x = getPath(root(), a.dataset.carilagu) || {}; a.href = x.judul ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(x.judul) : 'https://www.youtube.com/'; } }, true);
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset && el.dataset.bool && L.contains(el)) { setPath(root(), el.dataset.p, el.checked); tandaiKotor(); }
@@ -383,12 +441,15 @@
     if (el.dataset && (el.dataset.p === 'd.mode' || el.dataset.p === 'd.jumlah')) { sesuaikanKal(); gambarForm(); }
   });
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-tambah],[data-hapus],[data-unggah],[data-hapusfoto],[data-rekam],[data-unggahvoice],[data-hapusvoice],[data-gantimusik]');
+    const t = e.target.closest('[data-tambah],[data-hapus],[data-unggah],[data-hapusfoto],[data-rekam],[data-unggahvoice],[data-hapusvoice],[data-gantimusik],[data-isicontoh],[data-daftarlagu],[data-p-musik]');
     if (!t || !L.contains(t)) return;
     e.preventDefault();
     if (t.dataset.tambah) { const arr = getPath(root(), t.dataset.tambah) || []; arr.push(BARU[t.dataset.tambah]()); setPath(root(), t.dataset.tambah, arr); gambarForm(); tandaiKotor(); return; }
     if (t.dataset.hapus) { if (!await T.konfirmasi('Hapus bagian ini?')) return; getPath(root(), t.dataset.hapus).splice(+t.dataset.i, 1); gambarForm(); tandaiKotor(); return; }
     if (t.dataset.hapusfoto) { const i = +t.dataset.i; if (i < 0) setPath(root(), t.dataset.hapusfoto, ''); else getPath(root(), t.dataset.hapusfoto).splice(i, 1); rerenderSetelahFoto(); tandaiKotor(); return; }
+    if (t.hasAttribute('data-isicontoh')) { Object.assign(st.data, E.contohAcara(st.boot.proyek.kategori)); st.data.kuota.wa = ''; gambarForm(); tandaiKotor(); return; }
+    if (t.dataset.daftarlagu) return daftarLagu(t.dataset.daftarlagu);
+    if (t.dataset.pMusik) return pakaiLagu(t.dataset.pMusik, t.dataset.pakailagu);
     if (t.dataset.gantimusik) return pilihMusik(t.dataset.gantimusik);
     if (t.dataset.unggah !== undefined) return pilihFoto(t.dataset.unggah, t.dataset.mode, +t.dataset.maks || 1);
     if (t.hasAttribute('data-hapusvoice')) { st.data.voice = ''; gambarForm(); tandaiKotor(); return; }
@@ -629,14 +690,16 @@
   async function pilihTemplate() {
     const p = st.boot.proyek;
     E.muatSemuaFont();
-    const items = await muatKatalog(p.lini);
+    const items = (await muatKatalog(p.lini)).slice(), adaKode = new Set(items.map(x => x[0]));
+    // Seri buatan tangan selalu lengkap walau katalog belum diterbitkan ulang
+    E.kodeKhusus(p.lini).filter(k => !adaKode.has(k)).reverse().forEach(k => items.unshift([k, E.nama(k)]));
     let q = '', warna = '', tema = '', n = 48, ctlCoba = null;
     // Semua thumbnail memakai nama & tanggal milik klien sendiri ("coba di semua desain")
     const prs = E.pers(p.lini, st.data, p.kategori);
     await T.modal({
       judul: 'Coba di semua desain', lebar: 'lebar',
       isi: '<div id="pt-daftar"><p class="mut kecil" style="margin:-4px 0 10px">' + (prs ? 'Semua desain di bawah sudah memakai datamu. Ketuk salah satu untuk melihat pratinjau lengkap sebelum mengganti. Isi undangan tidak berubah.' : 'Ketuk salah satu desain untuk melihat pratinjau lengkap sebelum mengganti. Isi undangan tidak berubah.') + '</p>' +
-        '<div class="adm-alat"><label class="cari"><span class="ik">' + T.ikon('search', 18) + '</span><input id="pt-cari" placeholder="Cari…"></label></div>' + (p.lini === 'UNDANGAN' ? '<div class="chips" id="pt-tema"></div>' : '') + '<div class="chips" id="pt-warna"></div><div class="grid-tpl" id="pt-grid"></div><div class="muat-lagi"><button class="btn kecil" id="pt-lagi">Muat lagi</button></div></div>' +
+        '<div class="adm-alat"><label class="cari"><span class="ik">' + T.ikon('search', 18) + '</span><input id="pt-cari" placeholder="Cari…"></label></div>' + '<div class="chips" id="pt-tema"></div>' + '<div class="chips" id="pt-warna"></div><div class="grid-tpl" id="pt-grid"></div><div class="muat-lagi"><button class="btn kecil" id="pt-lagi">Muat lagi</button></div></div>' +
         '<div id="pt-coba" hidden><div class="pt-coba-kepala"><button type="button" class="btn kecil garis" id="pt-kembali">' + T.ikon('kiri', 16) + ' Semua desain</button><div><b id="pt-nama"></b><small class="mut" id="pt-kode"></small></div><button type="button" class="btn utama kecil" id="pt-pakai">Pakai desain ini</button></div>' +
         '<div class="bingkai-hp pt-hp"><div class="layar-hp"><div id="pt-host"></div></div></div></div>',
       onBuka: (m, tutup) => {
@@ -659,7 +722,7 @@
           if (T.hasil(r, 'Desain diganti.')) { if (ctlCoba) ctlCoba.destroy(); p.kode = kode; if (!ADMIN) T.ls.set('bootKlien', st.boot); tutup(true); tampilTab(); }
         };
         const gambar = () => {
-          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : f.tema === tema && !f.kon)); });
+          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'spesial' ? f.sp : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus && !f.s28 : tema === 'petualangan' ? f.pet : tema === 'popup' ? f.pop : tema === 'acara' ? f.aca : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : f.tema === tema && !f.kon)); });
           $('#pt-grid', m).innerHTML = hit.slice(0, n).map(it => '<button class="kartu-tpl" data-kode="' + it[0] + '" style="text-align:left">' + E.thumb(it[0], prs) + '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + it[0] + (it[0] === p.kode ? ' · dipakai' : '') + '</small></span></button>').join('');
           $('#pt-lagi', m).hidden = hit.length <= n;
           $$('#pt-grid [data-kode]', m).forEach(b => { b.onclick = () => coba(b.dataset.kode); });
@@ -668,7 +731,7 @@
         $('#pt-warna', m).onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; warna = b.dataset.w; $$('#pt-warna .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); };
         $('#pt-lagi', m).onclick = () => { n += 48; gambar(); };
         const ptt = $('#pt-tema', m);
-        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join(''); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
+        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (p.lini !== 'UNDANGAN' ? '<button class="chip" data-t="spesial">' + (p.lini === 'KADO' ? '🎮 Bisa dimainkan' : '🎮 Bergambar & interaktif') + '</button>' : (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="petualangan">🧭 Petualangan Anak</button><button class="chip" data-t="popup">📖 Buku Pop-up</button><button class="chip" data-t="acara">📣 Acara</button><button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join('')); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
         gambar();
       }
     });
@@ -729,5 +792,5 @@
   }
 
   // ---------- Muat daftar musik lalu mulai ----------
-  fetch('assets/music/list.json').then(r => r.ok ? r.json() : []).then(l => { st.musik = Array.isArray(l) ? l : []; }).catch(() => {}).finally(mulai);
+  TSDMusik.muat().then(l => { st.musik = l || []; }).finally(mulai);
 })();

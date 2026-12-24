@@ -306,13 +306,13 @@
   // ================= STUDIO TEMPLATE =================
   const ST = { lini: 'UNDANGAN', status: '', q: '', page: 1 };
   /** Jumlah template kurasi (sama dengan generator di server). */
-  const totalKurasi = (lini, lm) => lini === 'UNDANGAN' ? E.D.signature.reduce((s, t) => s + t.varian.length, 0) + E.D.konsep.reduce((s, t) => s + t.varian.length, 0) + E.D.ornamen.reduce((s, o) => s + E.tema(o.tema).palet.length, 0) * Math.min(lm || E.N.L, E.N.L) : (lini === 'KADO' ? E.N.WK * E.N.AK : E.N.WC * E.N.AC) * E.N.P;
+  const totalKurasi = (lini, lm) => (lini === 'UNDANGAN' ? 0 : E.kodeKhusus(lini).length) + (lini === 'UNDANGAN' ? E.D.signature.reduce((s, t) => s + t.varian.length, 0) + E.D.konsep.reduce((s, t) => s + t.varian.length, 0) + E.D.ornamen.reduce((s, o) => s + E.tema(o.tema).palet.length, 0) * Math.min(lm || E.N.L, E.N.L) : (lini === 'KADO' ? E.N.WK * E.N.AK : E.N.WC * E.N.AC) * E.N.P);
   const rb = n => n.toLocaleString('id-ID');
   function halStudio() {
     const { el, baru } = halaman('studio');
     E.muatSemuaFont();
     if (baru) {
-      el.innerHTML = '<div class="dua-kolom"><div class="kotak"><h3>Generator template massal</h3><p class="mut kecil" style="margin:-6px 0 12px">Membuat kombinasi layout × palet × ornamen/animasi dalam 7 tema. Setiap ornamen hanya dipasangkan dengan palet yang cocok untuk temanya, dan kombinasi yang kontrasnya kurang dari 4,5:1 otomatis ditolak. Aman diulang (tidak menggandakan).</p>' +
+      el.innerHTML = '<div class="dua-kolom"><div class="kotak"><h3>Generator template massal</h3><p class="mut kecil" style="margin:-6px 0 12px">Membuat kombinasi layout × palet × ornamen/animasi dalam 10 tema. Setiap ornamen hanya dipasangkan dengan palet yang cocok untuk temanya, dan kombinasi yang kontrasnya kurang dari 4,5:1 otomatis ditolak. Aman diulang (tidak menggandakan).</p>' +
         T.form([{ k: 'lini', label: 'Lini', tipe: 'select', opsi: [['SEMUA', 'Semua (' + rb(totalKurasi('UNDANGAN') + totalKurasi('KADO') + totalKurasi('KALENDER')) + ')'], ['UNDANGAN', 'Undangan (' + rb(totalKurasi('UNDANGAN')) + ')'], ['KADO', 'Kado (' + rb(totalKurasi('KADO')) + ')'], ['KALENDER', 'Kalender (' + rb(totalKurasi('KALENDER')) + ')']], lebar: 'setengah' }, { k: 'layoutMaks', label: 'Jumlah layout undangan', tipe: 'number', min: 1, max: E.N.L, def: E.N.L, lebar: 'setengah', bantu: 'Fase 1: isi 8 (semua ' + E.D.cover.length + ' cover, ≈' + rb(totalKurasi('UNDANGAN', 8)) + ' undangan)' }, { k: 'terbitkan', label: 'Langsung terbitkan', tipe: 'switch', def: true, bantu: 'Bila mati, hasil masuk DRAFT untuk ditinjau dulu' }]) +
         '<button class="btn utama" id="gen-jalan" style="margin-top:12px">' + T.ikon('sparkle', 18) + ' Jalankan generator</button><div id="gen-prog" style="margin-top:14px"></div></div>' +
         '<div class="kotak"><h3>Katalog publik</h3><div id="st-rekap" class="cek-sistem"></div><button class="btn utama blok" id="st-terbit" style="margin-top:12px">' + T.ikon('refresh', 18) + ' Terbitkan katalog</button><p class="mut kecil" style="margin-top:8px" id="st-gh"></p></div></div>' +
@@ -381,9 +381,9 @@
 
   // ================= PAKET =================
   const FITUR = [['foto', 'Jumlah foto', 'number'], ['video', 'Jumlah video (0 = tidak ada; kado: 1 = boleh)', 'number'], ['tamu', 'Maks tamu (undangan; 0 = sepuasnya s.d. 3.000)', 'number'], ['revisi', 'Kesempatan revisi setelah terbit (0 = tanpa batas)', 'number'],
-    ['tayang_setelah_acara', 'Tayang N hari setelah acara (0 = pakai masa tayang)', 'number'], ['maks_amplop', 'Maks amplop (kalender)', 'number'], ['musik', 'Musik latar', 'switch'], ['musik_sendiri', 'Musik sendiri: unggah MP3 / link lagu', 'switch'], ['branding', 'Tampilkan branding toko', 'switch'], ['cerita', 'Cerita cinta (undangan)', 'switch'],
+    ['tayang_setelah_acara', 'Tayang N hari setelah acara (0 = pakai masa tayang)', 'number'], ['maks_amplop', 'Maks amplop (kalender)', 'number'], ['musik', 'Musik latar', 'switch'], ['musik_sendiri', 'Musik sendiri: unggah MP3 / link lagu', 'switch'], ['lagu_kami', 'Jumlah lagu di bagian Lagu Kami, YouTube/Spotify (0 = tidak ada, maks 5)', 'number'], ['branding', 'Tampilkan branding toko', 'switch'], ['cerita', 'Cerita cinta (undangan)', 'switch'],
     ['hadiah', 'Amplop digital: rekening, e-wallet & QRIS', 'switch'], ['checkin', 'QR check-in tamu & layar sapa (undangan)', 'switch'], ['ganti_tema', 'Bebas ganti tema kapan pun (Lifetime)', 'switch'], ['voice', 'Voice note (kado)', 'switch'], ['kunci', 'Kunci pertanyaan (kado)', 'switch'], ['jadwal', 'Jadwal buka (kado)', 'switch'], ['signature', 'Boleh pakai Seri Signature (undangan)', 'switch']];
-  const FITUR_BAWAAN = { checkin: true, musik_sendiri: true };
+  const FITUR_BAWAAN = { checkin: true, musik_sendiri: true, lagu_kami: 3 };
   function halPaket() {
     const { el } = halaman('paket');
     el.innerHTML = '<div class="adm-alat"><span class="mut kecil" style="flex:1">Satu paket = satu produk di Lynk.id. Salin link produk Lynk.id ke kolom link pembayaran.</span><button class="btn utama kecil" id="pk-baru">' + T.ikon('plus', 16) + ' Paket baru</button></div><div id="pk-tabel">' + T.skeleton(4, 'baris') + '</div>';

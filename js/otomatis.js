@@ -109,8 +109,18 @@
     if (/\b(mode aplikasi|seperti aplikasi|kayak aplikasi|menu (di )?bawah|tab bawah)/i.test(t)) hasil.format = 'aplikasi';
     const kn = [[1, /\b(paspor|passport)/i], [2, /\b(boarding|tiket pesawat|penerbangan|pesawat)/i], [3, /\b(playlist|spotify|pemutar musik|lagu)/i], [4, /\b(penghargaan|award|piala|red carpet|karpet merah)/i], [5, /\b(koran|surat kabar|berita|newspaper)/i], [6, /\b(konser|concert|tiket konser|festival musik)/i]].find(x => x[1].test(t));
     if (kn) hasil.konsep = String(kn[0]);
+    // v2.8: Seri Petualangan (dunia kesukaan anak), Buku Pop-up, dan Seri Acara
+    if (!kn && hasil.lini === 'UNDANGAN') {
+      const anak = ['ultah', 'khitanan', 'aqiqah', 'syukuran', 'umum', ''].indexOf(hasil.kategori || '') > -1;
+      const pt = anak && [[49, /\b(penyelamat|pemadam|regu siaga|rescue|damkar|polisi cilik)/i], [50, /\b(astronot|antariksa|luar angkasa|roket|planet|galaksi|space)/i], [51, /\b(bawah laut|kapal selam|samudra|ikan paus|dunia laut|penyelam|under ?the ?sea)/i], [52, /\b(dino|dinosaurus|t-?rex|jurassic)/i], [53, /\b(safari|jungle|kebun binatang|hewan|binatang|gajah|harimau)/i], [54, /\b(peri|putri|princess|istana|kastil|unicorn|kerajaan)/i], [55, /\b(kereta|train|lokomotif)/i], [56, /\b(pasar malam|sirkus|circus|karnaval|carnival|bianglala)/i]].find(x => x[1].test(t));
+      const pp = /\b(pop ?-?up|buku (3d|dongeng|terbuka)|3d)/i.test(t) ? (/\b(islami|masjid|muslim|aqiqah|khitan)/i.test(t) ? 60 : /\b(pantai|laut|pesisir)/i.test(t) ? 61 : /\b(gunung|hutan|pinus|outdoor)/i.test(t) ? 59 : /\b(gereja|kapel|salju|natal|pemberkatan)/i.test(t) ? 62 : /\b(kota|malam|lentera|lampion)/i.test(t) ? 58 : 57) : 0;
+      const ac = ['seminar', 'peresmian', 'gala', 'rapattahunan', 'gathering'].indexOf(hasil.kategori) > -1 && [[44, /\b(kesehatan|klinik|dokter|medis|kecantikan|skincare|spa|yoga|gizi)/i], [46, /\b(teknologi|digital|coding|it\b|startup|aplikasi|ai\b|robot|siber|data)/i], [47, /\b(grand opening|pembukaan|peresmian|soft opening|gunting pita|buka cabang)/i], [45, /\b(panggung|konser|gala|teater|pentas|malam puncak)/i], [48, /\b(kreatif|kelas|melukis|kerajinan|menulis|anak|komunitas|crafting)/i], [43, /\b(workshop|kelopak|emas|mewah|elegan|bisnis|eksekutif)/i]].find(x => x[1].test(t));
+      if (pt) hasil.konsep = String(pt[0]); else if (pp) hasil.konsep = String(pp); else if (ac) hasil.konsep = String(ac[0]);
+    }
+    if (hasil.lini === 'KADO') { const x = cocokPertama([[1, /\b(kotak musik|music ?box|berdansa)/i], [2, /\b(mesin capit|capit|claw)/i], [3, /\b(bola salju|snow ?globe|salju)/i], [4, /\b(toples|bintang|harapan)/i], [5, /\b(kue|lilin|cake)/i], [6, /\b(roket|kembang api)/i], [7, /\b(buket|bouquet|bunga)/i], [8, /\b(harta karun|peta|bajak laut|treasure)/i], [9, /\b(kapsul|gacha|gashapon)/i], [10, /\b(kotak berlapis|berlapis|kotak dalam kotak)/i]], t); if (x) { hasil.spesial = String(x); delete hasil.wadah; } }
+    if (hasil.lini === 'KALENDER') { const x = cocokPertama([[1, /\b(kota|rumah|jendela)/i], [2, /\b(pohon|ranting)/i], [3, /\b(kereta|gerbong)/i], [4, /\b(rasi|bintang|langit)/i], [5, /\b(peta|pulau|petualangan)/i], [6, /\b(rak|toples|kenangan)/i]], t); if (x) hasil.spesial = String(x); }
     // Seri Lukisan: "cat air", "lukisan", "karakter/kartun pasangan", atau nama bunganya
-    if (!kn) {
+    if (!kn && !hasil.konsep) {
       // Seri Pusaka: nama bangunan, nama kain, atau gaya sketsa/krayon
       const ps = [[27, /\b(rumah gadang|gonjong)/i], [28, /\bjoglo/i], [29, /\b(candi bentar|gapura bali|gapura)/i], [30, /\b(tongkonan|toraja)/i], [31, /\b(rumah bolon|gorga)/i], [32, /\brumah kebaya/i], [33, /\b(rumah limas|palembang)/i], [34, /\b(masjid|menara)/i], [35, /\btruntum/i], [36, /\b(mega ?mendung|cirebon)/i], [37, /\bsido ?mukti/i], [38, /\b(songket|pucuk rebung)/i], [39, /\b(sumba|tenun ikat)/i], [40, /\b(enggang|dayak)/i], [41, /\b(tapis|lampung)/i], [42, /\b(cenderawasih|cendrawasih|papua)/i]].find(x => x[1].test(t));
       const lk = ps ? null : [[24, /\bhortensia/i], [23, /\b(sage|eukaliptus|eucalyptus)/i], [21, /\bkamboja/i], [19, /\bteratai/i], [22, /\bulos/i]].find(x => x[1].test(t));
@@ -141,6 +151,7 @@
     if (h.gaya) out.push('Gaya ' + h.gaya);
     if (h.signature) out.push('Seri Signature');
     if (h.konsep) out.push('Konsep ' + D.konsep[+h.konsep - 1].nama);
+    if (h.spesial) out.push((h.lini === 'KADO' ? 'Kado ' : 'Kalender ') + (h.lini === 'KADO' ? D.kadoSpesial : D.kalSpesial)[+h.spesial - 1].nama);
     if (h.format === 'story') out.push('Mode Story');
     if (h.format === 'aplikasi') out.push('Mode Aplikasi');
     return out;
@@ -156,6 +167,7 @@
     const N = E.N, out = [];
     if (lini === 'UNDANGAN') { D.signature.forEach(t => t.varian.forEach((_, v) => out.push(E.kode({ sig: true, S: t.id, V: v + 1 })))); D.konsep.forEach(t => t.varian.forEach((_, v) => out.push(E.kode({ kon: true, K: t.id, V: v + 1 })))); for (let L = 1; L <= N.L; L++) D.ornamen.forEach(o => E.tema(o.tema).palet.forEach(P => out.push(E.kode({ lini, L, P, O: o.id })))); return out; }
     const nW = lini === 'KADO' ? N.WK : N.WC, nA = lini === 'KADO' ? N.AK : N.AC;
+    E.kodeKhusus(lini).forEach(k => out.push(k));
     for (let W = 1; W <= nW; W++) for (let A = 1; A <= nA; A++) for (let P = 1; P <= N.P; P++) out.push(E.kode({ lini, W, A, P }));
     return out;
   };
@@ -189,6 +201,8 @@
         else if (!ka && f.sig && f.agama && !pref.tema) s -= 4;
       } else {
         if (pref.wadah) s += f.W === +pref.wadah ? 8 : 0;
+        if (f.sp) s += pref.spesial ? (f.X === +pref.spesial ? 16 : -4) : pref.wadah ? -4 : (f.sx.cocok.indexOf(pref.kategori) > -1 ? 3.200 : -3);
+        else if (pref.spesial) s -= 6;
         const ia = af.indexOf(f.W); if (ia > -1) s += 3 - ia * .5;
       }
       s += Math.min(skorPop[k] || 0, 30) / 15 + r() * 1.6;
@@ -196,8 +210,8 @@
     }).filter(Boolean).sort((a, b) => b.s - a.s);
     const pilih = [], perBentuk = {}, perPalet = {};
     for (const x of skor) {
-      const b = x.f.sig ? 'sg' + x.f.S : x.f.kon ? 'kn' + x.f.K : x.f.lini === 'UNDANGAN' ? 'o' + x.f.O + 'c' + x.f.cover : 'w' + x.f.W, pk = x.f.pal.nama;
-      if ((perBentuk[b] || 0) >= (x.f.lini === 'UNDANGAN' ? 1 : 4) || (perPalet[pk] || 0) >= 3) continue;
+      const b = x.f.sig ? 'sg' + x.f.S : x.f.kon ? 'kn' + x.f.K : x.f.sp ? 'sp' + x.f.X : x.f.lini === 'UNDANGAN' ? 'o' + x.f.O + 'c' + x.f.cover : 'w' + x.f.W, pk = x.f.pal.nama;
+      if ((perBentuk[b] || 0) >= (x.f.lini === 'UNDANGAN' ? 1 : x.f.sp ? (pref.spesial ? 3 : 1) : 4) || (perPalet[pk] || 0) >= 3) continue;
       pilih.push(x.k); perBentuk[b] = (perBentuk[b] || 0) + 1; perPalet[pk] = (perPalet[pk] || 0) + 1;
       if (pilih.length >= jumlah) break;
     }
