@@ -298,8 +298,15 @@
   function gambarForm() {
     const f = $('#ed-form'); if (!f) return;
     const y = window.scrollY;
-    f.innerHTML = lini() === 'UNDANGAN' ? formUndangan() : lini() === 'KADO' ? formKado() : formKalender();
+    f.innerHTML = warnaKotak() + (lini() === 'UNDANGAN' ? formUndangan() : lini() === 'KADO' ? formKado() : formKalender()); pasangWarna();
     window.scrollTo({ top: y });
+  }
+  // v3.1: warna dominan, aksen, dan latar bebas diganti; gambar dan motif tema tetap
+  let warnaBuka = false;
+  const warnaKotak = () => window.TSDWarna ? '<details class="kotak lipat" id="ed-warna"' + (warnaBuka ? ' open' : '') + '><summary><h3>🎨 Warna</h3><small class="mut">' + (E.warnaBersih(st.data.warna) ? 'Memakai warna pilihanmu' : 'Memakai warna bawaan tema, bebas diganti') + '</small></summary><div id="ed-warna-isi"></div></details>' : '';
+  function pasangWarna() {
+    const el = $('#ed-warna-isi'); if (!el) return; $('#ed-warna').ontoggle = e => { warnaBuka = e.target.open; };
+    window.TSDWarna.panel(el, { kode: st.boot.proyek.kode, warna: st.data.warna, kunci: !bisaEdit(), ubah: w => { st.data.warna = w; $('#ed-warna summary small').textContent = E.warnaBersih(w) ? 'Memakai warna pilihanmu' : 'Memakai warna bawaan tema, bebas diganti'; tandaiKotor(); } });
   }
   function formUndangan() {
     const fi = fitur(), zona = [['WIB', 'WIB'], ['WITA', 'WITA'], ['WIT', 'WIT']];
@@ -365,7 +372,7 @@
   }
   // Karakter kartun untuk Seri Lukisan & Pusaka: busana, hijab, warna kulit, atau tanpa karakter
   function karakterFld() {
-    const f = E.parse(st.boot.proyek.kode); if (!f || !(f.luk || f.pus || f.pop) || !window.TSDKarakter) return '';
+    const f = E.parse(st.boot.proyek.kode); if (f && f.krt) return tokohKrt(f); if (!f || !(f.luk || f.pus || f.pop || (f.sig && window.TSDMewah && ['kelinci', 'kucing', 'beruang', 'pesta', 'istana'].indexOf(window.TSDMewah.resep(f).tokoh) < 0)) || !window.TSDKarakter) return '';
     if (!st.data.karakter) st.data.karakter = {};
     const B = window.TSDKarakter.BUSANA, kulit = [['terang', 'Terang'], ['kuning', 'Kuning langsat'], ['sawo', 'Sawo matang'], ['gelap', 'Gelap']];
     return kotak('Karakter di undangan', fld('d.karakter.jenis', 'Tokoh yang digambar', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Otomatis (sesuai acara)'], ['pasangan', 'Pasangan'], ['pria', 'Pria sendiri'], ['wanita', 'Wanita sendiri'], ['anakL', 'Anak laki-laki'], ['anakP', 'Anak perempuan'], ['bayi', 'Bayi'], ['wisudaL', 'Wisudawan'], ['wisudaP', 'Wisudawati'], ['tanpa', 'Tanpa karakter (inisial)']] }) +
@@ -373,6 +380,13 @@
       fld('d.karakter.hijab', 'Hijab', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Otomatis'], ['ya', 'Berhijab'], ['tidak', 'Tanpa hijab']] }) +
       fld('d.karakter.kulitWanita', 'Warna kulit wanita / anak', { tipe: 'select', lebar: 'setengah', opsi: kulit }) + fld('d.karakter.kulitPria', 'Warna kulit pria', { tipe: 'select', lebar: 'setengah', opsi: kulit }),
       'Karakter tampil di sampul dan sebagai pengganti foto yang belum diisi. Bila foto diunggah, foto Anda yang tampil.');
+  }
+  /** Seri Kartun, Adat Ceria, dan Aneka Gaya: tokohnya chibi, busananya mengikuti tema. */
+  function tokohKrt(f) {
+    if (!st.data.karakter) st.data.karakter = {};
+    const makhluk = f.K < 69 || f.K === 73 || f.K === 74, tanpa = f.K === 89 || f.K === 90 || f.K === 91, kulit = [['', 'Bawaan'], ['terang', 'Terang'], ['kuning', 'Kuning langsat'], ['sawo', 'Sawo matang'], ['gelap', 'Gelap']]; if (makhluk || tanpa) return '';
+    return kotak('Tokoh di undangan', fld('d.karakter.jenis', 'Tokoh yang digambar', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Otomatis (sesuai acara)'], ['pasangan', 'Pasangan'], ['pria', 'Pria sendiri'], ['wanita', 'Wanita sendiri'], ['anakL', 'Anak laki-laki'], ['anakP', 'Anak perempuan'], ['bayi', 'Bayi'], ['wisudaL', 'Wisudawan'], ['wisudaP', 'Wisudawati'], ['tanpa', 'Tanpa tokoh']] }) + (f.hro ? '' : fld('d.karakter.hijab', 'Hijab', { tipe: 'select', lebar: 'setengah', opsi: [['', 'Tanpa hijab'], ['ya', 'Berhijab']] })) +
+      fld('d.karakter.kulitWanita', 'Warna kulit wanita / anak', { tipe: 'select', lebar: 'setengah', opsi: kulit }) + fld('d.karakter.kulitPria', 'Warna kulit pria', { tipe: 'select', lebar: 'setengah', opsi: kulit }), 'Busana dan aksesorinya mengikuti tema. Bila foto diunggah, foto Anda yang tampil.');
   }
   // ---------- Lagu Kami: link YouTube / Spotify, diputar lewat pemutar resminya ----------
   const maksLagu = () => { const v = fitur().lagu_kami; return v === undefined || v === '' ? 3 : Math.max(0, Math.min(5, +v || 0)); };
@@ -674,13 +688,14 @@
     box.innerHTML = '<div class="ed-badan" style="max-width:900px">' +
       '<div class="kotak"><h3>Template</h3><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="width:110px;border-radius:14px;overflow:hidden;border:1px solid var(--line)">' + E.thumb(p.kode, E.pers(p.lini, st.data, p.kategori)) + '</div><div style="flex:1;min-width:200px"><b>' + esc(E.nama(p.kode)) + '</b><p class="mut kecil">' + esc(p.kode) + '</p>' + (bolehGantiTema() ? '<button class="btn kecil" id="ganti-tpl" style="margin-top:8px">' + T.ikon('grid', 16) + ' Coba di semua desain</button>' : '') + '<p class="mut kecil" style="margin-top:6px">' + (!ADMIN && fitur().ganti_tema ? 'Paket Lifetime: bebas ganti tema kapan pun. ' : '') + 'Isi Anda tetap aman saat ganti template.' + (!ADMIN && !bolehGantiTema() && rev().terkunci ? ' Buka revisi untuk mengganti tema.' : '') + '</p></div></div></div>' +
       (ADMIN ? '' : '<div class="kotak"><h3>Alamat halaman</h3><p class="mut kecil" style="margin:-6px 0 10px">' + esc(st.boot.linkPublik) + '</p><div class="adm-alat"><input class="inp" id="slug" value="' + esc(p.slug) + '" maxlength="40" style="flex:1"><button class="btn" id="simpan-slug"' + dis() + '>Simpan alamat</button></div><small class="mut">Huruf kecil, angka, dan tanda hubung. Link lama tidak berlaku setelah diganti.</small></div>' +
-        (p.lini === 'UNDANGAN' ? '<div class="kotak"><h3>Kartu undangan cetak</h3><p class="mut kecil" style="margin-bottom:10px">PDF A5 berisi nama, acara, dan QR code menuju undangan online.</p><button class="btn" id="kartu-pdf">' + T.ikon('download', 16) + ' Unduh kartu PDF</button></div>' : '') +
+        (p.lini === 'UNDANGAN' ? '<div class="kotak"><h3>Kartu undangan cetak</h3><p class="mut kecil" style="margin-bottom:10px">PDF A5 berisi nama, acara, dan QR code menuju undangan online.</p><button class="btn" id="kartu-pdf">' + T.ikon('download', 16) + ' Unduh kartu PDF</button></div><div class="kotak"><h3>Kartu ucapan &amp; konten medsos</h3><p class="mut kecil" style="margin-bottom:10px">Gambar save the date, terima kasih, ucapan, dan hitung mundur dari desain ini. Ukuran kartu, feed, dan Story.</p><button class="btn" id="poster">' + T.ikon('image', 16) + ' Buat gambar</button></div>' : '') +
         '<div class="kotak"><h3>Keamanan</h3><div class="form-grid"><label class="fld setengah"><span>PIN lama</span><input id="pin-lama" inputmode="numeric" maxlength="6" type="password"></label><label class="fld setengah"><span>PIN baru</span><input id="pin-baru" inputmode="numeric" maxlength="6" type="password"></label></div><div class="adm-alat" style="margin-top:12px"><button class="btn" id="ganti-pin">Ganti PIN</button><button class="btn garis" id="keluar">' + T.ikon('logout', 16) + ' Keluar dari perangkat ini</button></div></div>') + '</div>';
     const g = $('#ganti-tpl'); if (g) g.onclick = pilihTemplate;
     if (ADMIN) return;
     $('#simpan-slug').onclick = async () => { const r = await T.api('klien.slug', { slug: $('#slug').value }, { tulis: true }); if (T.hasil(r)) { st.boot.proyek.slug = r.data.slug; st.boot.linkPublik = r.data.link; tabAtur(box); } };
     $('#ganti-pin').onclick = async () => { const r = await T.api('klien.gantiPin', { lama: $('#pin-lama').value, baru: $('#pin-baru').value }, { tulis: true }); if (T.hasil(r)) { $('#pin-lama').value = ''; $('#pin-baru').value = ''; } };
     $('#keluar').onclick = async () => { if (!await T.konfirmasi('Keluar dari editor di perangkat ini? Anda perlu link + PIN untuk masuk lagi.')) return; T.ls.del('sesiKlien'); T.ls.del('bootKlien'); location.reload(); };
+    const ps = $('#poster'); if (ps) ps.onclick = () => window.TSDPoster.buka({ T, kode: p.kode, data: st.data, kategori: p.kategori, berkas: p.slug });
     const kp = $('#kartu-pdf'); if (kp) kp.onclick = () => kartuPdf(kp);
   }
   function muatKatalog(lini) {
@@ -722,7 +737,7 @@
           if (T.hasil(r, 'Desain diganti.')) { if (ctlCoba) ctlCoba.destroy(); p.kode = kode; if (!ADMIN) T.ls.set('bootKlien', st.boot); tutup(true); tampilTab(); }
         };
         const gambar = () => {
-          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'spesial' ? f.sp : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus && !f.s28 : tema === 'petualangan' ? f.pet : tema === 'popup' ? f.pop : tema === 'acara' ? f.aca : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : f.tema === tema && !f.kon)); });
+          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'spesial' ? f.sp : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus && !f.s28 && !f.krt : tema === 'petualangan' ? f.pet : tema === 'popup' ? f.pop : tema === 'acara' ? f.aca : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : tema === 'kartun' ? f.ktn : tema === 'superhero' ? f.hro : tema === 'adatceria' ? f.cer : tema === 'anekagaya' ? f.gys : f.tema === tema && !f.kon)); });
           $('#pt-grid', m).innerHTML = hit.slice(0, n).map(it => '<button class="kartu-tpl" data-kode="' + it[0] + '" style="text-align:left">' + E.thumb(it[0], prs) + '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + it[0] + (it[0] === p.kode ? ' · dipakai' : '') + '</small></span></button>').join('');
           $('#pt-lagi', m).hidden = hit.length <= n;
           $$('#pt-grid [data-kode]', m).forEach(b => { b.onclick = () => coba(b.dataset.kode); });
@@ -731,7 +746,7 @@
         $('#pt-warna', m).onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; warna = b.dataset.w; $$('#pt-warna .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); };
         $('#pt-lagi', m).onclick = () => { n += 48; gambar(); };
         const ptt = $('#pt-tema', m);
-        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (p.lini !== 'UNDANGAN' ? '<button class="chip" data-t="spesial">' + (p.lini === 'KADO' ? '🎮 Bisa dimainkan' : '🎮 Bergambar & interaktif') + '</button>' : (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="petualangan">🧭 Petualangan Anak</button><button class="chip" data-t="popup">📖 Buku Pop-up</button><button class="chip" data-t="acara">📣 Acara</button><button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join('')); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
+        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (p.lini !== 'UNDANGAN' ? '<button class="chip" data-t="spesial">' + (p.lini === 'KADO' ? '🎮 Bisa dimainkan' : '🎮 Bergambar & interaktif') + '</button>' : (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="kartun">🎈 Kartun</button><button class="chip" data-t="superhero">⚡ Superhero</button><button class="chip" data-t="adatceria">🏮 Adat Ceria</button><button class="chip" data-t="anekagaya">🎨 Aneka Gaya</button><button class="chip" data-t="petualangan">🧭 Petualangan Anak</button><button class="chip" data-t="popup">📖 Buku Pop-up</button><button class="chip" data-t="acara">📣 Acara</button><button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join('')); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
         gambar();
       }
     });

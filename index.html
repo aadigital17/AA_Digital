@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=17">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 </head>
@@ -29,6 +29,7 @@
       <a href="#/katalog/undangan" data-nav="/katalog-undangan">Undangan</a>
       <a href="#/katalog/kado" data-nav="/katalog-kado">Kado</a>
       <a href="#/katalog/kalender" data-nav="/katalog-kalender">Kalender</a>
+      <a href="#/tema" data-nav="/tema">🎨 Jelajah Tema</a>
       <a href="#/harga" data-nav="/harga">Harga</a>
       <a href="#/produk" data-nav="/produk">Produk Digital</a>
       <a href="#/promo" data-nav="/promo">🎟️ Promo</a>
@@ -47,7 +48,7 @@
         <div>
           <span class="badge info">✨ Siap pakai dalam 5 menit</span>
           <h1 style="margin-top:12px">Undangan, kado &amp; kejutan <em>digital</em> yang bikin senyum</h1>
-          <p class="lead">Buku pop-up 3D, petualangan anak, rumah adat yang hidup, sampai kado yang bisa dimainkan. Belasan ribu template untuk semua acara, lengkap dengan 152 lagu latar. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
+          <p class="lead">Kartun dan pahlawan cilik, adat 13 daerah, anime, retro, sampai kado yang bisa dimainkan. Belasan ribu template untuk semua acara, warnanya bebas kamu ganti, lengkap dengan 152 lagu latar. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
           <div class="hero-aksi">
             <a class="btn utama" href="#/buat">✨ Buat otomatis</a>
             <a class="btn" href="#/katalog/undangan">Lihat template undangan</a>
@@ -58,6 +59,7 @@
         <div class="hero-ilu" id="hero-ilu" aria-hidden="true"></div>
       </div>
     </div>
+    <div class="seksi seksi-cepat"><div class="wadah" id="cari-cepat"></div></div>
     <div class="seksi"><div class="wadah">
       <div class="seksi-kepala"><h2>Mau bikin apa hari ini?</h2></div>
       <div class="lini-grid" id="lini-grid"></div>
@@ -65,30 +67,43 @@
     <div class="seksi"><div class="wadah">
       <div class="seksi-sig" id="seksi-sig">
         <span class="lbl-sig">✦ Seri Signature</span>
-        <h2 style="margin-top:10px">Undangan premium dengan pembuka sinematik</h2>
-        <p class="mut">Gerbang keraton yang terbuka, segel lilin yang retak, buku dongeng, candi bentar, lentera terbang, sampai papan neon. Setiap tema dibuat tangan, lengkap dengan partikel bergerak dan huruf berkilau.</p>
-        <div class="sig-fitur"><span>🎬 Pembuka sinematik</span><span>📱 Mode Story</span><span>✨ Partikel &amp; kilau emas</span><span>🕌 Naskah sesuai agama &amp; adat</span></div>
+        <h2 style="margin-top:10px">24 tema mewah, penuh bunga, karakter, dan ornamen</h2>
+        <p class="mut">Mawar, sakura, tulip, peony, dan teratai yang bermekaran. Kelinci, kucing, dan beruang yang melambai. Pita, mutiara, merak, sampai mozaik Andalusia. Setiap tema punya bingkai, latar, pembatas, dan pembuka sinematik sendiri dalam 3 pilihan warna.</p>
+        <div class="sig-fitur"><span>🎬 22 pembuka sinematik</span><span>🌸 14 jenis bunga</span><span>🐰 Karakter bisa disentuh</span><span>📱 Mode Story</span></div>
         <div class="sig-grid" id="sig-grid"></div>
+        <div class="sig-kel" id="sig-kel"></div>
       </div>
     </div></div>
     <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-pet">🧭 Seri Petualangan Anak · Baru</span><h2 style="margin-top:10px">Pesta anak yang terasa seperti petualangan</h2><p class="mut">Pintu markas terangkat, roket meluncur, kapal selam menyelam, kereta membawa huruf nama si kecil. Tamu juga bisa memainkan gim kecil di dalam undangan.</p></div><a class="btn kecil" href="#/katalog/undangan/petualangan">Lihat semua</a></div>
+      <div class="seksi-kepala"><div><span class="lbl-ktn">🎈 Seri Kartun &amp; Superhero · Baru</span><h2 style="margin-top:10px">Tokoh kartun dan pahlawan cilik buatan sendiri</h2><p class="mut">Monster juru masak, kapibara santai, naga mungil, Kapten Pelangi, sampai jagoan berjubah batik. Semua digambar dengan garis dan gaya yang sama, jadi undangan, kartu, dan Story-nya serasi.</p></div><a class="btn kecil" href="#/tema?kat=kartun,superhero">Lihat semua</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="kartun-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-cer">🏮 Seri Adat Ceria · Baru</span><h2 style="margin-top:10px">Adat 13 daerah, dengan warna yang meriah</h2><p class="mut">Busana pengantin, rumah adat, dan motif kain dari Jawa sampai Papua. Tirai kainnya tersibak saat tamu membuka undangan. Ada juga paduan modern untuk keluarga lintas daerah.</p></div><a class="btn kecil" href="#/tema?kat=adat">Lihat semua</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="ceria-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-gys">🎨 Seri Aneka Gaya · Baru</span><h2 style="margin-top:10px">Editorial, botani, cat air, retro, anime, dan dongeng</h2><p class="mut">Sepuluh gaya gambar yang berbeda, dari halaman majalah yang tenang sampai pesta konfeti. Lebaran, Imlek, dan 17 Agustus juga sudah siap.</p></div><a class="btn kecil" href="#/tema">Jelajahi semua gaya</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="gaya-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-pet">🧭 Seri Petualangan Anak</span><h2 style="margin-top:10px">Pesta anak yang terasa seperti petualangan</h2><p class="mut">Pintu markas terangkat, roket meluncur, kapal selam menyelam, kereta membawa huruf nama si kecil. Tamu juga bisa memainkan gim kecil di dalam undangan.</p></div><a class="btn kecil" href="#/katalog/undangan/petualangan">Lihat semua</a></div>
       <div class="sig-grid kon-grid ilu-grid" id="petualang-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-pop">📖 Seri Buku Pop-up 3D · Baru</span><h2 style="margin-top:10px">Buku terbuka, pemandangannya berdiri</h2><p class="mut">Taman mawar, kota lentera, hutan pinus, masjid purnama, pesisir senja, dan kapel salju. Lapisannya ikut bergerak saat HP dimiringkan.</p></div><a class="btn kecil" href="#/katalog/undangan/popup">Lihat semua</a></div>
+      <div class="seksi-kepala"><div><span class="lbl-pop">📖 Seri Buku Pop-up 3D</span><h2 style="margin-top:10px">Buku terbuka, pemandangannya berdiri</h2><p class="mut">Taman mawar, kota lentera, hutan pinus, masjid purnama, pesisir senja, dan kapel salju. Lapisannya ikut bergerak saat HP dimiringkan.</p></div><a class="btn kecil" href="#/katalog/undangan/popup">Lihat semua</a></div>
       <div class="sig-grid kon-grid ilu-grid" id="popup-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-aca">📣 Seri Acara &amp; Workshop · Baru</span><h2 style="margin-top:10px">Undangan seminar, workshop, dan pembukaan usaha</h2><p class="mut">Lengkap dengan halaman masalah, manfaat, fasilitas beserta nilainya, sisa kuota, dan tombol reservasi WhatsApp.</p></div><a class="btn kecil" href="#/katalog/undangan/acara">Lihat semua</a></div>
+      <div class="seksi-kepala"><div><span class="lbl-aca">📣 Seri Acara &amp; Workshop</span><h2 style="margin-top:10px">Undangan seminar, workshop, dan pembukaan usaha</h2><p class="mut">Lengkap dengan halaman masalah, manfaat, fasilitas beserta nilainya, sisa kuota, dan tombol reservasi WhatsApp.</p></div><a class="btn kecil" href="#/katalog/undangan/acara">Lihat semua</a></div>
       <div class="sig-grid kon-grid ilu-grid" id="acara-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">🎮 Kado yang bisa dimainkan · Baru</span><h2 style="margin-top:10px">Kado digital yang dibuka sambil bermain</h2><p class="mut">Tiup lilin lewat mikrofon, jalankan mesin capit, gali harta karun, atau putar kotak musik. Hadiahmu muncul setelah permainannya selesai.</p></div><a class="btn kecil" href="#/katalog/kado/spesial">Lihat semua</a></div>
+      <div class="seksi-kepala"><div><span class="lbl-sp">🎮 Kado yang bisa dimainkan</span><h2 style="margin-top:10px">Kado digital yang dibuka sambil bermain</h2><p class="mut">Tiup lilin lewat mikrofon, jalankan mesin capit, gali harta karun, atau putar kotak musik. Hadiahmu muncul setelah permainannya selesai.</p></div><a class="btn kecil" href="#/katalog/kado/spesial">Lihat semua</a></div>
       <div class="sig-grid kon-grid ilu-grid" id="kds-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">🎡 Kalender bergambar · Baru</span><h2 style="margin-top:10px">Setiap hari, satu kejutan menyala</h2><p class="mut">Jendela kota, gerbong kereta, bintang di langit, dan pulau di peta terbuka satu per satu sampai hari istimewa.</p></div><a class="btn kecil" href="#/katalog/kalender/spesial">Lihat semua</a></div>
+      <div class="seksi-kepala"><div><span class="lbl-sp">🎡 Kalender bergambar</span><h2 style="margin-top:10px">Setiap hari, satu kejutan menyala</h2><p class="mut">Jendela kota, gerbong kereta, bintang di langit, dan pulau di peta terbuka satu per satu sampai hari istimewa.</p></div><a class="btn kecil" href="#/katalog/kalender/spesial">Lihat semua</a></div>
       <div class="sig-grid kon-grid ilu-grid" id="kls-grid"></div>
     </div></div>
     <div class="seksi" id="seksi-musik" hidden><div class="wadah">
@@ -178,6 +193,12 @@
       <div class="grid-tpl" id="kat-grid"></div>
       <div class="muat-lagi"><button class="btn" id="kat-lagi" hidden>Muat lebih banyak</button></div>
     </div>
+  </section>
+
+  <!-- Jelajah tema -->
+  <section data-hal id="hal-tema" hidden>
+    <div class="jt-hero"><div class="wadah"><h1>Jelajah tema</h1><p class="lead">Semua tema dalam satu tempat. Pilih gaya, acara, warna, atau daerah, dan jumlahnya langsung menyesuaikan.</p></div></div>
+    <div class="wadah seksi" id="jt-badan"></div>
   </section>
 
   <!-- Detail template -->
@@ -334,7 +355,8 @@
         <li><b>Revisi setelah terbit (undangan).</b> Setelah undangan diterbitkan, perubahan isi memakai kesempatan revisi sesuai paket: <b>Basic 1x, Premium 5x, Signature 10x, Lifetime tanpa batas</b>. Satu kesempatan membuka editor selama 24 jam. Kado digital dan kalender kejutan tetap bisa diedit tanpa batas selama masa edit.</li>
         <li><b>Tidak memakai revisi:</b> mengelola daftar tamu, link personal, ucapan/RSVP, dan menyembunyikan atau menerbitkan ulang halaman.</li>
         <li><b>Revisi tambahan</b> setelah kesempatan habis dapat diminta ke admin (dikenakan biaya) atau dengan upgrade ke paket Lifetime.</li>
-        <li><b>Pilihan template mengikuti paket:</b> Basic untuk 3 tema dasar (Klasik, Modern, Bunga &amp; Rustic); Premium untuk semua tema termasuk Seri Petualangan, Buku Pop-up, Acara, Pusaka, Lukisan, Ilustrasi &amp; Konsep; Signature untuk tema Seri Signature; Lifetime untuk semua tema dan bebas ganti tema kapan pun.</li>
+        <li><b>Pilihan template mengikuti paket:</b> Basic untuk 3 tema dasar (Klasik, Modern, Bunga &amp; Rustic); Premium untuk semua tema termasuk Seri Kartun, Superhero, Adat Ceria, Aneka Gaya, Petualangan, Buku Pop-up, Acara, Pusaka, Lukisan, Ilustrasi &amp; Konsep; Signature untuk tema Seri Signature; Lifetime untuk semua tema dan bebas ganti tema kapan pun.</li>
+        <li><b>Warna dan tokoh:</b> palet setiap tema adalah saran awal. Warna dominan, aksen, dan latar dapat Anda ganti di semua paket; sistem menyesuaikan warna tulisan supaya tetap terbaca. Tokoh kartun dan pahlawan di toko ini karya asli kami. Kami tidak menerima permintaan memasang karakter film, komik, atau gim milik pihak lain tanpa izin tertulis dari pemegang haknya.</li>
         <li><b>Bantuan admin</b> untuk hal teknis (link baru, reset PIN, perpanjangan, kendala tampilan) tidak dipungut biaya.</li>
         <li><b>Bantuan pengisian oleh admin</b> (misalnya mengetikkan ulang isi atau mengganti foto atas nama Anda) maksimal 2 kali per pesanan.</li>
         <li>Desain khusus di luar template yang tersedia tidak termasuk dalam paket.</li>
@@ -430,16 +452,24 @@
 </footer>
 <a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
 
-<script src="js/config.js?v=15"></script>
-<script src="js/core.js?v=15"></script>
-<script src="js/karakter.js?v=15"></script>
-<script src="js/pusaka.js?v=15"></script>
-<script src="js/panggung.js?v=15"></script>
-<script src="js/kertas.js?v=15"></script>
-<script src="js/mainkado.js?v=15"></script>
-<script src="js/engine.js?v=15"></script>
-<script src="js/musik.js?v=15"></script>
-<script src="js/otomatis.js?v=15"></script>
-<script src="js/toko.js?v=15"></script>
+<script src="js/config.js?v=17"></script>
+<script src="js/core.js?v=17"></script>
+<script src="js/karakter.js?v=17"></script>
+<script src="js/pusaka.js?v=17"></script>
+<script src="js/panggung.js?v=17"></script>
+<script src="js/flora.js?v=17"></script>
+<script src="js/mewah.js?v=17"></script>
+<script src="js/ceria.js?v=17"></script>
+<script src="js/ceria-tokoh.js?v=17"></script>
+<script src="js/ceria-tema.js?v=17"></script>
+<script src="js/kertas.js?v=17"></script>
+<script src="js/mainkado.js?v=17"></script>
+<script src="js/engine.js?v=17"></script>
+<script src="js/musik.js?v=17"></script>
+<script src="js/otomatis.js?v=17"></script>
+<script src="js/warna.js?v=17"></script>
+<script src="js/poster.js?v=17"></script>
+<script src="js/tema.js?v=17"></script>
+<script src="js/toko.js?v=17"></script>
 </body>
 </html>
