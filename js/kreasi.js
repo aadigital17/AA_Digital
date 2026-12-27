@@ -11,9 +11,11 @@ window.TSDKreasi = (function () {
 
   // ================================================================ PALET
   const N = {};
+  /** Pilihan aksen logam pembeli: menggantikan emas pada kunci, pita, bingkai, spiral, dan ornamen. */
+  const LOGAM = { emas: ['Emas', '#E6B54A'], rosegold: ['Rose gold', '#DE9C8D'], perak: ['Perak', '#C2CAD6'], tembaga: ['Tembaga', '#C97B45'] };
   /** Palet gambar dari varian.w; warna pilihan pembeli (f.wk) menggantikan warna utama, aksen, dan latar. */
   function nada(f) {
-    const k = f.lini + f.X + '.' + f.V + (f.kw || ''); if (N[k]) return N[k];
+    const k = f.lini + f.X + '.' + f.V + (f.kw || ''); if (N[k]) { L.logam(N[k]); return N[k]; }
     const q = String(f.pal.w).split('|'), n = { f: hx(q[0]), d: hx(q[1]), g: '#' + q[2].trim(), s: hx(q[3]), v: f.V || 1, c: f.pal.c }, W = f.wk;
     if (W) {
       if (W.dom) { const l = lum(n.f[1]), l0 = lum(W.dom); n.f[0] = W.dom; if (l < .82 && Math.abs(l - l0) < .06) n.f[1] = l0 > .3 ? pekat(W.dom, .34) : cmp(W.dom, '#FFFFFF', .42); }
@@ -21,7 +23,8 @@ window.TSDKreasi = (function () {
       if (W.latar) { const g = lum(W.latar) < .2; n.s = [cmp(W.latar, n.f[0], g ? .1 : .18), cmp(W.latar, n.f[2], g ? .1 : .16), g ? W.latar : cmp(W.latar, '#FFFFFF', .4)]; }
       else if (W.dom) n.s = n.s.map((x, i) => cmp(x, W.dom, lum(n.s[2]) < .2 ? .12 : [.18, .1, .03][i]));
     }
-    return (N[k] = n);
+    if (W && LOGAM[W.mtl]) { n.g = LOGAM[W.mtl][1]; n.mtl = W.mtl; }
+    L.logam(n); return (N[k] = n);
   }
   const mal = n => lum(n.s[2]) < .2;
   const kon = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
@@ -140,5 +143,5 @@ window.TSDKreasi = (function () {
     const n = nada(f), q = stk || (KARTU[f.sx.kunci] || {}).stk || ['bintang', 'hati', 'bunga', 'bintang', 'hati'], hl = HALUS[f.sx.gaya];
     return svg(320, 74, () => [[40, 44, .62], [96, 34, .74], [160, 38, .98], [224, 34, .74], [280, 44, .62]].map((p, i) => hl ? di(p[0], p[1], STK[q[i]](n), p[2]) : st(n, q[i], p[0], p[1], p[2], (i - 2) * 7)).join(''), { sisip: true, cls: 'ks-untai' });
   }
-  return { nada, mal, kon, baca, judul, kecil, muat, lebar, penuh, sinar, raster, kotakKain, kelip, st, tk, bendera, kota, pitaS, balonKata, gunung, hero, astro, KARTU, sampul, sampulIsi, untai, contoh, AWAL, esc, HALUS, DR };
+  return { LOGAM, nada, mal, kon, baca, judul, kecil, muat, lebar, penuh, sinar, raster, kotakKain, kelip, st, tk, bendera, kota, pitaS, balonKata, gunung, hero, astro, KARTU, sampul, sampulIsi, untai, contoh, AWAL, esc, HALUS, DR };
 })();

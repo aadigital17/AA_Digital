@@ -39,11 +39,13 @@
     [75, /\bjawa\b.*\b(ceria|kartun|chibi)|\b(ceria|kartun|chibi)\b.*\bjawa/i], [76, /\bsunda\b.*\b(ceria|kartun|chibi)|\b(ceria|kartun|chibi)\b.*\bsunda/i], [77, /\bbali\b.*\b(ceria|kartun|chibi)|\b(ceria|kartun|chibi)\b.*\bbali/i], [78, /\b(minang|padang)\b.*\b(ceria|kartun|chibi)|\b(ceria|kartun|chibi)\b.*\b(minang|padang)/i], [79, /\bbatak\b.*\b(ceria|kartun|chibi)|\b(ceria|kartun|chibi)\b.*\bbatak/i], [88, /\b(adat modern|beda daerah|beda suku|lintas daerah|fusion)/i],
     [92, /\b(retro|vintage|jadul|80 ?-?an|90 ?-?an|80s|90s|kaset|disko)/i], [93, /\b(cottagecore|cozy|pondok|toko roti|piknik)/i], [94, /\b(anime|manga|cel ?-?shad\w*)/i], [95, /\b(dongeng|storybook|hutan ajaib|fantasi|fantasy)/i], [96, /\b(astronaut|astronot|nebula|galaksi|semesta|luar angkasa)\b.*\b(nikah|menikah|wedding|lamaran)|\b(nikah|menikah|wedding|lamaran)\b.*\b(galaksi|semesta|luar angkasa|antariksa)/i], [98, /\b(imlek|lunar new year|17 ?an|agustusan|kemerdekaan|hut ri)/i], [97, /\b(konfeti|confetti)/i], [89, /\b(editorial|majalah|magazine)/i], [90, /\b(botani|botanical|herbarium)/i]];
   const GAYA = [['elegan', /\b(elegan|elegant|mewah|luxury)/i], ['romantis', /\b(romantis|romantic)/i], ['minimalis', /\b(minimalis|simple|simpel)/i], ['klasik', /\b(klasik|classic|vintage)/i], ['tradisional', /\b(tradisional|adat)/i], ['berani', /\b(berani|bold|poster|sporty)/i], ['modern', /\b(modern)/i]];
-  const WADAH_KADO = [[2, /\b(angpao|amplop merah|thr)/i], [1, /\b(amplop|surat)/i], [3, /\b(kotak kado|gift ?box|kotak)/i], [4, /\b(gosok|scratch)/i], [5, /\b(misteri|mystery)/i], [6, /\b(balon|balloon)/i], [7, /\b(lentera|lampion)/i], [8, /\b(medali|piala|trofi)/i]];
   const STOP = new Set('Undangan Pernikahan Wedding The Of Nikah Acara Hari Tanggal Jam Pukul Di Ke Dan Dengan Untuk Dari Yang Kami Kita Saya Aku Mau Ingin Tolong Buatkan Buat Tema Warna Nuansa Gaya Khitanan Aqiqah Ulang Tahun Ultah Birthday Wisuda Syukuran Kado Hadiah Kalender Ramadhan Lebaran Selamat Happy Anniversary Bapak Ibu Bpk Mas Mbak Kak Dik Adik Minggu Senin Selasa Rabu Kamis Jumat Sabtu Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember Gedung Masjid Hotel Rumah Jl Jalan Islami Modern Adat Jawa Sunda Bali Minang Rustic Boho Hijau Biru Pink Emas Merah Ungu Hitam Putih Coklat Sport Turnamen Kejuaraan Event'.split(' '));
 
   // v3.2: gaya kado, kartu ucapan, dan kalender bulanan
   const GAYA32 = [['superhero', /\b(superhero|pahlawan|jagoan)/i], ['kartun', /\b(kartun|chibi|monster|lucu)/i], ['adat', /\b(adat|nusantara|batik|tradisional|jawa|sunda|bali|minang|batak|papua)/i], ['retro', /\b(retro|vintage|jadul|90-?an|kaset|memphis)/i], ['catair', /\b(cat air|watercolor)/i], ['minimalis', /\b(minimalis|simple|simpel|editorial)/i], ['pondok', /\b(cottagecore|cozy|pondok|dapur|kebun)/i], ['popart', /\b(pop ?-?art|komik)/i], ['langit', /\b(bintang|langit|galaksi|bulan|astronaut|roket|angkasa)/i], ['bunga', /\b(bunga|floral|botani|daun)/i], ['tipografi', /\b(tipografi|huruf besar|bold)/i], ['jelajah', /\b(petualang\w*|travel|jelajah|wisata)/i], ['islami', /\b(islami|masjid)/i], ['fokus', /\b(produktif|rapi|clean)/i], ['elegan', /\b(elegan|mewah|resmi)/i], ['musiman', /\b(pesta|hari raya)/i]];
+  // v3.3: bentuk kado & kalender, dan desain yang disebut namanya
+  const BENTUK33 = [['karakter', /\b(figur|action figure|boneka|robot|wayang|karakter|tokoh)/i], ['frame', /\b(frame|bingkai|foto ?booth|photo ?booth|bilik foto|bioskop|gebyok|majalah|album)/i], ['paket', /\b(kejutan bertema|mystery|misteri|blind ?box|telur|laci|gerobak|lampion|lentera)/i], ['surat', /\b(surat|amplop|segel)/i], ['box', /\b(box|kotak|hampers?|keranjang|parsel|peti|besek|koper|hat ?box)/i], ['meja', /\b(kalender meja|di meja|duduk)/i], ['dinding', /\b(kalender dinding|dinding|gantung|poster)/i], ['digital', /\b(digital|dashboard|pelacak|tracker)/i]];
+  const KDS33 = [[58, /\b(telur naga|dino|naga)/i], [45, /\bhampers?\b.*\b(ceria|anak|lucu)|\bkeranjang\b.*\banak/i], [47, /\b(besek|jajanan)/i], [48, /\bsongket/i], [54, /\bgebyok/i], [55, /\b(bilik foto|foto ?booth|photo ?booth)/i], [57, /\bbioskop/i], [60, /\bbalon udara/i], [61, /\blampion/i], [63, /\bgerobak/i], [64, /\baction figure|figur (pahlawan|superhero|jagoan)/i], [65, /\bfigur\b/i], [66, /\bboneka (adat|nusantara)/i], [67, /\brobot kurir/i], [68, /\bwayang/i], [50, /\bkoper/i], [59, /\bblind ?box/i]];
   const pad2 = n => String(n).padStart(2, '0');
   const hariIni = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
   const kapital = w => /^[A-Z][a-zA-Z'.-]*$/.test(w) && !STOP.has(w.replace(/[.,]/g, ''));
@@ -103,7 +105,7 @@
       const untuk = setelah(/\b(?:untuk|buat|kepada|to)\s/i), dari = setelah(/\b(?:dari|from)\s/i);
       if (untuk) hasil.penerima = untuk;
       if (dari) hasil.pengirim = dari;
-      if (hasil.lini === 'KADO') { const w = cocokPertama(WADAH_KADO, t); if (w) hasil.wadah = w; }
+      hasil.bentuk = cocokPertama(BENTUK33.filter(b => (hasil.lini === 'KALENDER') === (['meja', 'dinding', 'digital'].indexOf(b[0]) > -1)), t); if (!hasil.bentuk) delete hasil.bentuk; if (hasil.lini === 'KADO') { const x = cocokPertama(KDS33, t); if (x) hasil.spesial = String(x); }
       if (hasil.lini === 'KALENDER' && hasil.tanggal) hasil.mulai = hasil.tanggal;
     }
     hasil.warna = cocokPertama(WARNA, t);
@@ -170,17 +172,12 @@
 
   // ---------- Rekomendasi template ----------
   const AFIN_UND = { pernikahan: ['klasik', 'bunga', 'islami', 'nusantara', 'modern'], khitanan: ['islami', 'anak', 'nusantara'], aqiqah: ['islami', 'anak', 'bunga'], ultah: ['anak', 'modern', 'sport'], syukuran: ['islami', 'nusantara', 'klasik'], wisuda: ['sekolah', 'modern', 'klasik'], olahraga: ['sport', 'modern'], umum: ['modern', 'klasik'], seminar: ['kantor', 'modern', 'klasik'], gathering: ['kantor', 'modern', 'sport'], rapattahunan: ['kantor', 'modern', 'klasik'], gala: ['modern', 'kantor', 'perayaan'], tahunbaru: ['perayaan', 'modern'], natal: ['perayaan', 'klasik'], perpisahan: ['sekolah', 'kantor', 'modern'], peresmian: ['kantor', 'modern'], reuni: ['sekolah', 'modern'] };
-  const AFIN_KADO = { terimakasih: [1, 3], semangat: [6, 7], maaf: [1, 4], ortu: [1, 3], natal: [3, 5], ultah: [3, 6, 5, 4], anniversary: [1, 3, 4], wisuda: [8, 3, 1], lebaran: [2, 7, 1], juara: [8, 6, 3], umum: [3, 1, 5] };
-  const AFIN_KAL = { ultah: [7, 2, 1], anniversary: [1, 3, 5], ramadhan: [6, 1, 4], harih: [1, 3, 8], umum: [1, 2, 4] };
 
   /** Semua kombinasi kurasi (dipakai bila katalog belum diterbitkan). */
   O.daftarKurasi = function (lini) {
     const N = E.N, out = [];
     if (lini === 'UNDANGAN') { D.signature.forEach(t => t.varian.forEach((_, v) => out.push(E.kode({ sig: true, S: t.id, V: v + 1 })))); D.konsep.forEach(t => t.varian.forEach((_, v) => out.push(E.kode({ kon: true, K: t.id, V: v + 1 })))); for (let L = 1; L <= N.L; L++) D.ornamen.forEach(o => E.tema(o.tema).palet.forEach(P => out.push(E.kode({ lini, L, P, O: o.id })))); return out; }
-    const nW = lini === 'KADO' ? N.WK : N.WC, nA = lini === 'KADO' ? N.AK : N.AC;
-    E.kodeKhusus(lini).forEach(k => out.push(k));
-    for (let W = 1; W <= nW; W++) for (let A = 1; A <= nA; A++) for (let P = 1; P <= N.P; P++) out.push(E.kode({ lini, W, A, P }));
-    return out;
+    return E.kodeKhusus(lini); // v3.3: kombinasi wadah polosan sudah pensiun
   };
   function acak(seed) { let x = seed || 1; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; }
 
@@ -188,9 +185,9 @@
   O.rekomendasi = function (lini, pref, items, jumlah, seed) {
     jumlah = jumlah || 12;
     const r = acak(seed || 7), skorPop = {};
-    let kandidat = (items || []).map(it => { skorPop[it[0]] = +it[2] || 0; return it[0]; });
+    let kandidat = (items || []).map(it => { skorPop[it[0]] = +it[2] || 0; return it[0]; }).filter(k => !E.pensiun(k));
     if (!kandidat.length) kandidat = O.daftarKurasi(lini);
-    const af = lini === 'UNDANGAN' ? (AFIN_UND[pref.kategori] || []) : ((lini === 'KADO' ? AFIN_KADO : AFIN_KAL)[pref.kategori] || []);
+    const af = lini === 'UNDANGAN' ? (AFIN_UND[pref.kategori] || []) : [];
     const skor = kandidat.map(k => {
       const f = E.parse(k); if (!f) return null;
       const pal = f.pal; let s = 0;
@@ -212,13 +209,12 @@
         if (ka && ta) s += ka === ta ? 4 : -8;
         else if (!ka && f.sig && f.agama && !pref.tema) s -= 4;
       } else {
-        if (pref.wadah) s += f.W === +pref.wadah ? 8 : 0;
-        if (f.sp) s += pref.spesial ? (f.X === +pref.spesial ? 16 : -4) : pref.wadah ? -4 : (f.sx.cocok.indexOf(pref.kategori) > -1 ? 3.200 : -3);
-        else if (pref.spesial) s -= 6;
+        s += pref.spesial ? (f.X === +pref.spesial ? 16 : -4) : (f.sx.cocok.indexOf(pref.kategori) > -1 ? 3.2 : -3);
+        if (pref.bentuk && !f.ku) s += f.sx.bentuk === pref.bentuk ? 7 : -3; if (f.sx.v33) s += .8;
+        if (pref.untuk && window.TSDPandu && f.lini === 'KADO') s += Math.max(-4, window.TSDPandu.skor(f, { untuk: pref.untuk }) * .35);
         if (pref.jenis === 'kartu') s += f.ku ? 8 : -20; else if (pref.jenis === 'main') s += f.sp && !f.ku ? 5 : -12;
         if (lini === 'KALENDER') { const bl = (D.kategori.KALENDER.find(k => k.id === pref.kategori) || {}).bulan; s += !!f.kb === !!bl ? 0 : -40; }
         if (pref.gaya && f.br) s += f.sx.gaya === pref.gaya ? 7 : -3; else if (pref.gaya) s -= 5; if (pref.untuk && f.sx && f.sx.untuk) s += f.sx.untuk.indexOf(pref.untuk) > -1 ? 2.5 : -3;
-        const ia = af.indexOf(f.W); if (ia > -1) s += 3 - ia * .5;
       }
       s += Math.min(skorPop[k] || 0, 30) / 15 + r() * 1.6;
       return { k, s, f };

@@ -55,9 +55,11 @@ window.TSDWarna = (function () {
     ['Bedakan terang dan gelapnya', 'Latar terang dipasangkan dengan dominan yang tua, latar gelap dengan dominan yang muda. Batas aman tulisan 4,5 : 1.'],
     ['Pilih rona bertetangga atau berseberangan', 'Bertetangga (hijau dan toska) terasa tenang. Berseberangan (biru dan jingga) terasa meriah.'],
     ['Jangan dua warna menyala sekaligus', 'Bila dominan sudah terang benderang, pilih aksen yang lebih lembut, atau sebaliknya.'],
-    ['Biarkan emas, daun, dan garis tinta', 'Ketiganya sengaja dikunci supaya motif dan gaya tema tetap dikenali setelah warnanya diganti.']
+    ['Satu logam cukup', 'Emas untuk warna hangat dan gelap, perak untuk biru dan abu, rose gold untuk pink dan krem, tembaga untuk cokelat dan hijau.'],
+    ['Daun dan garis tinta dibiarkan', 'Keduanya dikunci supaya motif dan gaya tema tetap dikenali setelah warnanya diganti.']
   ];
   const LBL = { dom: ['Dominan', 'nama, tombol, bingkai, dan motif utama'], aks: ['Aksen', 'hiasan kecil, garis, dan penanda'], latar: ['Latar', 'halaman di belakang isi'] }, KUNCI = ['dom', 'aks', 'latar'];
+  const MTL = [['', 'Bawaan', ''], ['emas', 'Emas', '#C98A1B,#FFE9A8,#D9A23A'], ['rosegold', 'Rose gold', '#B86F60,#FFDCD0,#DE9C8D'], ['perak', 'Perak', '#7F8896,#F4F7FB,#B7C0CD'], ['tembaga', 'Tembaga', '#8E4A22,#F3BE97,#C97B45']];
   const bersih = w => E().warnaBersih(w) || {};
   const sama = (a, b) => KUNCI.every(k => (a[k] || '') === (b[k] || ''));
   const titik = w => '<span class="wr-tiga">' + KUNCI.map(k => '<i style="background:' + w[k] + '"></i>').join('') + '</span>';
@@ -70,10 +72,12 @@ window.TSDWarna = (function () {
   function panel(el, o) {
     let w = bersih(o.warna), kode = o.kode;
     const f0 = () => E().parse(kode), asal = () => { const f = f0(), c = f.pal.c, n = window.TSDMewah && (f.sig || f.krt) ? window.TSDMewah.nada(f) : null; return { dom: (n ? n.f[0] : c.pr).toUpperCase(), aks: (n ? n.f[2] : c.ac).toUpperCase(), latar: c.bg.toUpperCase() }; };
+    const logam = () => { const f = f0(); return !!(f && f.sp); }; // kunci, pita, bingkai, spiral, dan ornamen pada kado, kartu, kalender
     const mati = o.kunci ? ' disabled' : '', SP = semuaPreset(), KEL = [['favorit', 'Pilihan kami']].concat(Object.keys(PL().KEL).map(k => [k, PL().KEL[k]]), [['semua', 'Semua ' + SP.length]]); let kel = 'favorit';
     const isiPreset = () => { el.querySelector('.wr-preset').innerHTML = SP.map((p, i) => kel === 'semua' || p.kel === kel ? '<button type="button" data-ps="' + i + '"' + mati + (sama(p.w, w) ? ' class="aktif"' : '') + '>' + titik(p.w) + '<span>' + esc(p.nama) + '</span></button>' : '').join(''); el.querySelectorAll('[data-kel]').forEach(b => b.classList.toggle('aktif', b.dataset.kel === kel)); };
     el.classList.add('wr-panel');
     el.innerHTML = '<div class="wr-baris">' + KUNCI.map(k => '<div class="wr-satu" data-k="' + k + '"><label class="wr-pilih"><input type="color" aria-label="Warna ' + LBL[k][0].toLowerCase() + '"' + mati + '><i></i></label><div><b>' + LBL[k][0] + '</b><small>' + LBL[k][1] + '</small><input class="wr-hex" maxlength="7" spellcheck="false" aria-label="Kode HEX ' + LBL[k][0].toLowerCase() + '"' + mati + '></div></div>').join('') + '</div>' +
+      (logam() ? '<div class="wr-logam" role="group" aria-label="Aksen logam"><b>Aksen logam</b>' + MTL.map(m => '<button type="button" data-mtl="' + m[0] + '"' + mati + '>' + (m[2] ? '<i style="background:linear-gradient(135deg,' + m[2] + ')"></i>' : '') + m[1] + '</button>').join('') + '</div>' : '') +
       '<p class="wr-status" role="status"></p>' +
       '<label class="wr-tulis"><span>Tulis warnanya</span><input class="inp" maxlength="90" placeholder="hijau botol dan emas, latar krem"' + mati + '></label>' +
       '<div class="wr-alat"><button type="button" class="btn kecil garis" data-acak' + mati + '>🎲 Acak serasi</button><label class="btn kecil garis wr-foto">📷 Ambil dari foto<input type="file" accept="image/*"' + mati + '></label><button type="button" class="btn kecil garis" data-balik' + mati + '>↺ Warna bawaan</button></div>' +
@@ -84,7 +88,8 @@ window.TSDWarna = (function () {
       const s = el.querySelector('.wr-status'); s.className = 'wr-status' + (j ? ' ok' : '');
       s.innerHTML = !j ? 'Memakai warna bawaan tema. Warna ini hanya saran dan bebas kamu ganti.' : '✓ Tulisan terbaca jelas (kontras ' + koma(j.kontras) + ' : 1).' + (j.latar ? ' Latar kami geser ke <code>' + j.latar + '</code> karena warna tengah membuat tulisan sulit dibaca.' : '') + (j.dom ? ' Khusus tulisan, dominan disesuaikan menjadi <code>' + j.dom + '</code>.' : '');
       el.querySelectorAll('[data-ps]').forEach(b => b.classList.toggle('aktif', sama(SP[+b.dataset.ps].w, w)));
-      el.querySelector('[data-balik]').hidden = !j;
+      el.querySelectorAll('[data-mtl]').forEach(b => { const a2 = b.dataset.mtl === (w.mtl || ''); b.classList.toggle('aktif', a2); b.setAttribute('aria-pressed', a2); });
+      el.querySelector('[data-balik]').hidden = !j && !w.mtl;
     };
     let tunda = 0; const kirim = lambat => { gambar(); clearTimeout(tunda); tunda = setTimeout(() => o.ubah(Object.assign({}, w)), lambat ? 160 : 0); };
     el.querySelectorAll('.wr-satu').forEach(b => {
@@ -93,9 +98,9 @@ window.TSDWarna = (function () {
       h.addEventListener('input', () => { let v = h.value.trim().toUpperCase(); if (v && v[0] !== '#') v = '#' + v; const ok = /^#[0-9A-F]{6}$/.test(v); h.classList.toggle('salah', !ok && h.value.trim() !== ''); if (ok) { w[k] = v; kirim(true); } });
       h.addEventListener('blur', () => { h.classList.remove('salah'); gambar(); });
     });
-    el.addEventListener('click', e => { const p = e.target.closest('[data-ps]'); if (p) { w = Object.assign({}, SP[+p.dataset.ps].w); return kirim(); } const kl = e.target.closest('[data-kel]'); if (kl) { kel = kl.dataset.kel; return isiPreset(); } if (e.target.closest('[data-acak]')) { w = acakSerasi(); return kirim(); } if (e.target.closest('[data-balik]')) { w = {}; kirim(); } });
-    const tl = el.querySelector('.wr-tulis input'); tl.addEventListener('input', () => { const h = uraiWarna(tl.value); if (!h) return; w = Object.assign({}, h); kirim(true); });
-    el.querySelector('.wr-foto input').addEventListener('change', e => { const b = e.target.files[0]; e.target.value = ''; if (b) dariFoto(b).then(h => { w = h; kirim(); }).catch(() => { const s = el.querySelector('.wr-status'); s.className = 'wr-status'; s.textContent = 'Foto tidak bisa dibaca. Coba foto lain.'; }); });
+    el.addEventListener('click', e => { const p = e.target.closest('[data-ps]'); if (p) { w = Object.assign(w.mtl ? { mtl: w.mtl } : {}, SP[+p.dataset.ps].w); return kirim(); } const ml = e.target.closest('[data-mtl]'); if (ml) { if (ml.dataset.mtl) w.mtl = ml.dataset.mtl; else delete w.mtl; return kirim(); } const kl = e.target.closest('[data-kel]'); if (kl) { kel = kl.dataset.kel; return isiPreset(); } if (e.target.closest('[data-acak]')) { w = Object.assign(w.mtl ? { mtl: w.mtl } : {}, acakSerasi()); return kirim(); } if (e.target.closest('[data-balik]')) { w = {}; kirim(); } });
+    const tl = el.querySelector('.wr-tulis input'); tl.addEventListener('input', () => { const h = uraiWarna(tl.value); if (!h) return; w = Object.assign(w.mtl ? { mtl: w.mtl } : {}, h); kirim(true); });
+    el.querySelector('.wr-foto input').addEventListener('change', e => { const b = e.target.files[0]; e.target.value = ''; if (b) dariFoto(b).then(h => { w = Object.assign(w.mtl ? { mtl: w.mtl } : {}, h); kirim(); }).catch(() => { const s = el.querySelector('.wr-status'); s.className = 'wr-status'; s.textContent = 'Foto tidak bisa dibaca. Coba foto lain.'; }); });
     isiPreset(); gambar();
     return { setKode: k => { kode = k; gambar(); }, nilai: () => Object.assign({}, w) };
   }

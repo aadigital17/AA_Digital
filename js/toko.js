@@ -9,10 +9,11 @@
   const JUDUL_AWAL = document.title;
   const LABEL = { UNDANGAN: 'Undangan Digital', KADO: 'Kado Spesial', KALENDER: 'Kalender', UNDUHAN: 'Produk Digital' };
   // v3.2: Kartu Ucapan berbagi lini KADO, kalender bulanan berbagi lini KALENDER; labelnya mengikuti desainnya
-  const SLUG = { undangan: 'Undangan Digital', kado: 'Kado Spesial', kartu: 'Kartu Ucapan', kalender: 'Kalender' };
-  const GAYA32 = { kartun: '🎈 Kartun', superhero: '⚡ Superhero', adat: '🏮 Adat Nusantara', retro: '📼 Retro 90-an', catair: '🖌 Cat air', minimalis: '◻ Minimalis', pondok: '🧺 Cottagecore', langit: '🪐 Langit & bintang', popart: '💥 Pop-art', musiman: '🎊 Pesta & hari raya', elegan: '👑 Elegan', bunga: '🌸 Bunga & daun', tipografi: '🔤 Huruf besar', jelajah: '🧭 Petualangan', fokus: '📋 Rapi & fokus', islami: '🕌 Islami' };
-  const PENERIMA = { pasangan: '💞 Pasangan', sahabat: '🤝 Sahabat', anak: '🧒 Anak', ortu: '👵 Orang tua', kerja: '💼 Rekan kerja' };
-  const TUJUAN = { keluarga: '🏠 Keluarga', target: '🎯 Target & kerja', anak: '🎂 Anak & ulang tahun', ibadah: '🙏 Ibadah & hari besar', tabungan: '💰 Keuangan & tabungan' };
+  const SLUG = { undangan: 'Undangan Digital', kado: 'Kado Spesial', kartu: 'Kartu Ucapan', kalender: 'Kalender Tujuan' };
+  // v3.3: nama penerima, bentuk, dan gaya diambil dari pandu.js supaya sama di katalog, detail, dan Buat Otomatis
+  const PD = window.TSDPandu, GAYA32 = Object.keys(PD.GAYA).reduce((o, k) => { o[k] = PD.namaGaya(k); return o; }, {});
+  const PENERIMA = Object.keys(PD.PENERIMA).reduce((o, k) => { o[k] = PD.PENERIMA[k].nama; return o; }, {});
+  const TUJUAN = PD.TUJUAN, namaP = k => PD.PENERIMA[k].nama;
   const labelDari = f => f.ku ? 'Kartu Ucapan' : f.kb ? 'Kalender Bulanan' : f.lini === 'KALENDER' ? 'Kalender Kejutan' : LABEL[f.lini];
   const slugDari = f => f.ku ? 'kartu' : f.lini.toLowerCase();
   const S = { kat: {}, meta: null, paket: null, produk: null, co: null, filter: {}, halaman: 1, cfg: {} };
@@ -21,13 +22,16 @@
   // ---------- Inisialisasi ----------
   $('#menu-hp').innerHTML = T.ikon('menu');
   $('#ik-cari').innerHTML = T.ikon('search', 18);
-  $('#menu-hp').onclick = () => $('#nav').classList.toggle('buka');
-  $$('#nav a').forEach(a => a.addEventListener('click', () => $('#nav').classList.remove('buka')));
+  const bukaMenu = v => { const b = $('#nav').classList.toggle('buka', v), m = $('#menu-hp'); m.innerHTML = T.ikon(b ? 'x' : 'menu'); m.setAttribute('aria-expanded', b); m.setAttribute('aria-label', b ? 'Tutup menu' : 'Buka menu'); };
+  $('#menu-hp').onclick = () => bukaMenu();
+  $$('#nav a').forEach(a => a.addEventListener('click', () => bukaMenu(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#nav').classList.contains('buka')) { bukaMenu(false); $('#menu-hp').focus(); } });
   T.config().then(c => {
     S.cfg = c || {};
-    if (c && c.NAMA_TOKO) { $('#nama-toko').innerHTML = T.merek(c.NAMA_TOKO); $('#kaki-nama').textContent = c.NAMA_TOKO; document.title = c.NAMA_TOKO + ' — Undangan, Kado & Kejutan Digital'; }
+    if (c && c.NAMA_TOKO) { $('#nama-toko').innerHTML = T.merek(c.NAMA_TOKO); $('#kaki-nama').textContent = c.NAMA_TOKO; document.title = c.NAMA_TOKO + ' — Undangan, Kado, Kartu & Kalender Digital'; }
     $$('[data-cfg]').forEach(el => { const v = c && c[el.dataset.cfg]; if (v) el.textContent = el.dataset.cfg === 'WA_ADMIN_PUBLIK' ? '+' + v : v; });
     if (c && c.WA_ADMIN_PUBLIK) { const w = $('#wa-admin'); w.href = 'https://wa.me/' + c.WA_ADMIN_PUBLIK + '?text=' + encodeURIComponent('Halo admin, saya mau tanya…'); w.innerHTML = T.ikon('wa', 28); w.hidden = false; }
+    $$('.tenang').forEach(el => tenang(el.parentNode, el.dataset.jenis));
   });
   if (!T.siapKonfig()) T.toast('Konfigurasi belum lengkap: isi GAS_URL di js/config.js', 'err', 8000);
 
@@ -63,9 +67,10 @@
   /** Desain buatan tangan selalu ikut di katalog walau berkas katalog belum diterbitkan ulang; yang ditutup admin tidak. */
   function lengkapi(lini, items) {
     if (!items) return items;
+    if (lini !== 'UNDANGAN') items = items.filter(x => !E.pensiun(x[0]));   // v3.3: desain polosan tidak dipajang lagi
     const ada = {}, tutup = {}; items.forEach(x => { ada[x[0]] = 1; }); ((S.meta && S.meta.tutup) || []).forEach(k => { tutup[k] = 1; });
     const baru = E.kodeKhusus(lini).filter(k => !ada[k] && !tutup[k]).map(k => [k, E.nama(k), 0]);
-    return baru.length ? baru.concat(items) : items;
+    const semua = baru.length ? baru.concat(items) : items; return lini === 'UNDANGAN' ? semua : PD.urut(semua, lini);
   }
   function katalog(lini, onData) {
     if (S.kat[lini]) { onData(S.kat[lini]); return; }
@@ -116,29 +121,73 @@
     return (p.hargaCoret ? '<s class="coret">' + T.rp(p.hargaCoret) + '</s>' : '') + '<span class="harga-angka">' + T.rp(p.harga) + '</span>' +
       (p.hargaCoret && p.promoSampai && !kecil ? '<small class="promo-sd">Harga peluncuran s.d. ' + esc(T.tgl(p.promoSampai)) + '</small>' : '');
   }
+  const labelPaket = p => /^best value$/i.test(p.label || '') ? 'Nilai Terbaik' : p.label || '';
+  const rapiPoin = x => { const t = String(x).replace(/^[^A-Za-z0-9“"]+/, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
   function kartuPilihPaket(p, nama, cek) {
     const poin = p.keunggulan && p.keunggulan.length ? p.keunggulan : fiturTeks(p);
     return '<label class="paket' + (p.sorot ? ' sorot' : '') + '"><input type="radio" name="' + nama + '" value="' + esc(p.id) + '"' + (cek ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' +
-      (p.label ? ' <span class="badge-label">' + esc(p.label) + '</span>' : '') + (p.selamanya ? ' <span class="badge-lt">♾ Lifetime</span>' : '') + (p.promo && PROMO && PROMO.aktif ? ' <span class="badge-fol">🎟️ bisa diskon follower</span>' : '') +
-      '<p class="mut kecil">' + esc(p.slogan || p.deskripsi || '') + '</p><ul>' + poin.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><span class="harga">' + hargaHtml(p, true) + '</span></label>';
+      (p.label ? ' <span class="badge-label">' + esc(labelPaket(p)) + '</span>' : '') + (p.selamanya ? ' <span class="badge-lt">Aktif selamanya</span>' : '') + (p.promo && PROMO && PROMO.aktif ? ' <span class="badge-fol">Bisa diskon follower</span>' : '') +
+      '<p class="mut kecil">' + esc(p.slogan || p.deskripsi || '') + '</p><ul>' + poin.map(rapiPoin).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div><span class="harga">' + hargaHtml(p, true) + '</span></label>';
   }
   function kartuHarga(p) {
     const poin = p.keunggulan && p.keunggulan.length ? p.keunggulan : fiturTeks(p);
     const ke = p.lini === 'UNDANGAN' ? '#/katalog/undangan' + (p.fitur && p.fitur.signature && !p.selamanya ? '/signature' : '') : '#/katalog/' + (p.lini === 'KADO' ? 'kado' : 'kalender' + (p.fitur && p.fitur.bulanan && !p.fitur.maks_amplop ? '/bulanan' : ''));
-    return '<article class="kartu-harga' + (p.sorot ? ' sorot' : '') + (p.selamanya ? ' lifetime' : '') + '">' + (p.label ? '<span class="pita-harga">' + esc(p.label) + '</span>' : '') +
+    return '<article class="kartu-harga' + (p.sorot ? ' sorot' : '') + (p.selamanya ? ' lifetime' : '') + '">' + (p.label ? '<span class="pita-harga">' + esc(labelPaket(p)) + '</span>' : '') +
       '<h3>' + esc(p.nama.replace(/^(Undangan|Kado|Kalender)\s+/, '')) + '</h3><div class="harga-besar">' + hargaHtml(p) + '</div>' + (p.slogan ? '<p class="slogan">' + esc(p.slogan) + '</p>' : '') +
-      '<ul class="poin-harga">' + poin.map(x => { const i = x.indexOf(':'); return '<li>' + (i > 0 && i < 48 ? '<b>' + esc(x.slice(0, i)) + '</b>' + esc(x.slice(i)) : esc(x)) + '</li>'; }).join('') + '</ul>' +
-      '<a class="btn ' + (p.sorot || p.selamanya ? 'utama' : 'garis') + ' blok" href="' + ke + '">Pilih tema</a></article>';
+      '<ul class="poin-harga">' + poin.map(rapiPoin).map(x => { const i = x.indexOf(':'); return '<li>' + (i > 0 && i < 48 ? '<b>' + esc(x.slice(0, i)) + '</b>' + esc(x.slice(i)) : esc(x)) + '</li>'; }).join('') + '</ul>' +
+      '<a class="btn ' + (p.sorot || p.selamanya ? 'utama' : 'garis') + ' blok" href="' + ke + '">Pilih Tema</a></article>';
   }
   function isiHarga(el, list) { if (el) el.innerHTML = list.length ? list.map(kartuHarga).join('') : '<p class="mut">Paket belum tersedia.</p>'; }
   function halHarga() {
     T.tampil('hal-harga');
     $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === '/harga'));
     paket(list => { list = list || []; isiHarga($('#harga-und'), list.filter(p => p.lini === 'UNDANGAN')); isiHarga($('#harga-kad'), list.filter(p => p.lini === 'KADO')); isiHarga($('#harga-kal'), list.filter(p => p.lini === 'KALENDER')); });
+    tenang($('#tenang-harga'), 'desain');
+  }
+  // ---------- v3.4: kartu produk seragam (nama, alasan singkat, warna, harga mulai, tombol) ----------
+  const NAMA_ACARA = {}; E.D.kategori.UNDANGAN.forEach(k => { NAMA_ACARA[k.id] = k.nama.split(' / ')[0]; });
+  const COCOK_TEMA = (window.TSDTema && TSDTema.COCOK_DASAR) || {};
+  const cocokAcara = f => f.sig ? f.sg.cocok : f.kon ? f.kn.cocok : (COCOK_TEMA[f.tema] || '').split(' ').filter(Boolean);
+  const daftarKata = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' & ' + L[L.length - 1] : L[0] || '';
+  /** Satu kalimat alasan memilih desain ini. */
+  function alasan(f) {
+    if (f.lini === 'UNDANGAN') { const a = cocokAcara(f).slice(0, 2).map(k => NAMA_ACARA[k]).filter(Boolean); return a.length ? 'Untuk ' + daftarKata(a).toLowerCase() : 'Cocok untuk momen spesial'; }
+    if (f.lini === 'KADO') { const u = f.sx.untuk || []; return u.length > 4 ? 'Cocok untuk siapa saja' : 'Untuk ' + daftarKata(u.slice(0, 2).map(namaP)).toLowerCase(); }
+    if (f.kb) return 'Untuk ' + f.sx.cocok.slice(0, 2).map(x => TUJUAN[x].replace(/^\S+ /, '')).join(', ').toLowerCase();
+    return 'Satu kejutan setiap hari';
+  }
+  /** Harga termurah yang bisa memakai desain ini. Dihitung sekali per kelompok paket. */
+  const HM = {};
+  const kelompokHarga = f => f.lini + (f.sig ? ':sig' : f.kon ? ':kon' : f.kb ? ':bulan' : f.lini === 'UNDANGAN' ? ':' + f.tema : '');
+  function hargaMulai(kode, f) {
+    if (!S.paket || !f) return 0; const k = kelompokHarga(f);
+    if (HM[k] === undefined) HM[k] = S.paket.filter(p => paketCocok(p, f.lini, kode)).reduce((m, p) => m && m < p.harga ? m : p.harga, 0);
+    return HM[k];
+  }
+  const mulaiLini = l => { const L = (l === 'UNDUHAN' ? S.produk : (S.paket || []).filter(p => p.lini === l)) || []; return L.reduce((m, p) => p.harga && (!m || p.harga < m) ? p.harga : m, 0); };
+  /** Isi harga yang belum tampil karena daftar paket baru selesai dimuat. */
+  function isiHargaMulai() {
+    $$('[data-hm]:empty').forEach(el => { const h = hargaMulai(el.dataset.hm, E.parse(el.dataset.hm)); if (h) el.innerHTML = 'Mulai <b>' + T.rp(h) + '</b>'; });
+    $$('[data-mulai]').forEach(el => { const h = mulaiLini(el.dataset.mulai); if (h) { el.textContent = 'Mulai ' + T.rp(h); el.hidden = false; } });
   }
   function kartuTpl(it, pita) {
-    return '<a class="kartu-tpl" href="#/t/' + it[0] + '">' + (pita ? '<span class="pita">' + esc(pita) + '</span>' : '') + thumbP(it[0]) +
-      '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + (it[3] ? '<i class="bintang-kecil">★ ' + String(it[3]).replace('.', ',') + '</i> (' + it[4] + ')' : esc(it[0])) + (it[2] ? ' · dipakai ' + it[2] + '×' : '') + '</small></span></a>';
+    const kode = it[0], f = E.parse(kode); if (!f) return '';
+    const v = f.sp ? f.sx.varian : f.sig ? f.sg.varian : f.kon ? f.kn.varian : null, nm = f.sp ? f.sx.nama : f.sig ? f.sg.nama : f.kon ? f.kn.nama : it[1], h = hargaMulai(kode, f);
+    return '<a class="kartu-tpl kt' + (f.sp ? ' kt-sp' : '') + '" href="#/t/' + kode + '"><span class="kt-gbr">' + (f.sp ? E.thumb(kode) : thumbP(kode)) + (pita ? '<span class="pita">' + esc(pita) + '</span>' : '') + '</span>' +
+      '<span class="meta"><b>' + esc(nm) + '</b><small>' + esc(alasan(f)) + (it[3] ? ' · ★ ' + String(it[3]).replace('.', ',') : '') + (it[2] ? ' · dipakai ' + it[2] + '×' : '') + '</small>' +
+      '<span class="kt-warna">' + (v ? v.slice(0, 4).map((x, i) => '<i style="--a:' + x.c.pr + ';--b:' + (x.n && x.n[1] || x.c.ac) + '"' + (i + 1 === f.V ? ' class="kini"' : '') + '></i>').join('') : '') + '<i class="bebas"></i><em>Bisa custom warna</em></span>' +
+      '<span class="kt-kaki"><span class="kt-harga" data-hm="' + kode + '">' + (h ? 'Mulai <b>' + T.rp(h) + '</b>' : '') + '</span><span class="kt-aksi">Pilih Tema Ini</span></span></span></a>';
+  }
+  // ---------- v3.4: penutup yang menenangkan keraguan pembeli ----------
+  const TENANG = {
+    desain: ['Masih ragu? Tenang.', [['list', 'Prosesnya jelas', 'Pilih, bayar, lalu link editor dikirim ke WhatsApp dan emailmu.'], ['wa', 'Boleh tanya dulu', 'Admin bantu jawab sebelum kamu memesan.'], ['check', 'Hasilnya rapi', 'Isi, foto, dan warna bisa kamu cek dulu sebelum dibagikan.']]],
+    produk: ['Masih ragu? Tenang.', [['list', 'Prosesnya jelas', 'Bayar, lalu link unduh dikirim ke WhatsApp dan emailmu.'], ['wa', 'Boleh tanya dulu', 'Belum yakin filenya cocok? Tanya admin dulu.'], ['check', 'Filenya rapi', 'Tinggal diisi, petunjuk pakainya sudah disertakan.']]],
+    checkout: ['Pesananmu aman', [['lock', 'Bayar lewat Lynk.id', 'Kami tidak menyimpan data kartu atau rekeningmu.'], ['mail', 'Bukti jelas', 'Kode pesanan, kwitansi, dan link dikirim ke WhatsApp dan email.'], ['wa', 'Ada yang bantu', 'Bingung di tengah jalan? Tanya admin kapan saja.']]]
+  };
+  function tenang(el, jenis, teks) {
+    if (!el) return; const d = TENANG[jenis] || TENANG.desain, wa = S.cfg && S.cfg.WA_ADMIN_PUBLIK;
+    el.innerHTML = '<aside class="tenang" data-jenis="' + jenis + '"><h2>' + d[0] + '</h2><ul>' + d[1].map(x => '<li>' + T.ikon(x[0], 22) + '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></li>').join('') + '</ul><p>' +
+      (wa ? '<a class="btn utama" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '?text=' + encodeURIComponent(teks || 'Halo admin, saya mau tanya dulu sebelum pesan.') + '">' + T.ikon('wa', 18) + ' Tanya dulu lewat WhatsApp</a>' : '<a class="btn utama" href="#/masukan">Tanya admin</a>') + (jenis === 'checkout' ? '' : '<a class="btn garis" href="#/refund">Aturan revisi &amp; refund</a>') + '</p></aside>';
   }
   const bintang = n => '<span class="bintang" aria-label="' + n + ' dari 5">' + '★'.repeat(Math.round(n)) + '<i>' + '★'.repeat(5 - Math.round(n)) + '</i></span>';
   const kartuUlasan = u => '<figure class="kartu-ulasan">' + bintang(u.bintang) + '<blockquote>' + esc(u.ulasan || 'Sangat puas!') + '</blockquote><figcaption><b>' + esc(u.nama) + '</b>' + (u.kode ? ' · <a href="#/t/' + esc(u.kode) + '">' + esc(E.nama(u.kode) || u.kode) + '</a>' : '') + '</figcaption></figure>';
@@ -153,71 +202,54 @@
   }
 
   // ---------- Beranda ----------
+  const cariKon = nm => E.D.konsep.find(t => t.nama === nm), cariSig = nm => E.D.signature.find(t => t.nama === nm), seriKon = (...k) => E.D.konsep.filter(t => k.indexOf(t.seri || '') > -1);
+  /** Tab "Undangan sesuai gayamu": [id, nama tab, kalimat, alamat lihat semua, daftar tema]. */
+  const PAMER = [
+    ['pilihan', 'Pilihan kami', 'Belum tahu mau yang mana? Mulai dari sini.', '#/katalog/undangan', () => ['Sakura Haru', 'Taman Mawar', 'Andalusia'].map(cariSig).concat(['Kapten Pelangi', 'Jawa Gemilang', 'Dapur Monster Manis', 'Paspor Cinta', 'Kaset 90-an', 'Safari Nusantara', 'Pesta Minang'].map(cariKon))],
+    ['mewah', 'Mewah & berbunga', 'Bunga bermekaran, bingkai emas, dan pembuka seperti film pendek.', '#/katalog/undangan/signature', () => [13, 18, 14, 21, 19, 16, 1, 24, 15, 17].map(i => E.D.signature[i - 1])],
+    ['kartun', 'Kartun & superhero', 'Tokoh lucu buatan kami sendiri, pas untuk pesta si kecil.', '#/tema?kat=kartun,superhero', () => seriKon('kartun')],
+    ['adat', 'Adat Nusantara', 'Busana, rumah, dan kain dari Jawa sampai Papua.', '#/tema?kat=adat', () => seriKon('ceria').slice(0, 7).concat(seriKon('pusaka').slice(0, 3))],
+    ['gaya', 'Retro, cat air & anime', 'Dari majalah yang tenang sampai kaset 90-an.', '#/katalog/undangan/anekagaya', () => seriKon('gaya')],
+    ['anak', 'Petualangan anak', 'Roket meluncur, kereta membawa nama si kecil.', '#/katalog/undangan/petualangan', () => seriKon('petualang')],
+    ['popup', 'Buku pop-up 3D', 'Buku terbuka, pemandangannya berdiri.', '#/katalog/undangan/popup', () => seriKon('popup')],
+    ['acara', 'Seminar & usaha', 'Lengkap dengan jadwal, sisa kuota, dan tombol daftar.', '#/katalog/undangan/acara', () => seriKon('acara')],
+    ['lukis', 'Lukisan & ilustrasi', 'Bunga cat air dengan karakter yang bisa kamu ganti.', '#/katalog/undangan/lukisan', () => seriKon('lukis').slice(0, 6).concat(seriKon('ilustrasi').slice(0, 4))],
+    ['konsep', 'Paspor, tiket & playlist', 'Undangan yang bercerita, tampil seperti aplikasi.', '#/katalog/undangan/konsep', () => seriKon('')]
+  ];
+  S.pamer = 'pilihan';
   function beranda() {
     T.tampil('hal-beranda');
     E.muatSemuaFont();
-    infoPromo().then(p => { const b = $('#seksi-promo'); if (!b) return; b.hidden = !p.aktif || p.kuotaHabis; if (p.aktif) $('#bp-judul').textContent = 'Follow & dapatkan ' + p.label; });
-    ambilMeta().then(m => {
-      const KU = E.D.kadoSpesial.reduce((s, t) => s + (t.jenis === 'kartu' ? t.varian.length : 0), 0), j = m.jumlah || {}, total = (j.UNDANGAN || 0) + (j.KADO || 0) + (j.KALENDER || 0);
-      $('#hero-stat').innerHTML = '<div><b>' + (total ? total.toLocaleString('id-ID') : '4.500') + '+</b><span>template siap pakai</span></div><div><b>5 menit</b><span>dari pilih sampai bagikan</span></div><div><b>100%</b><span>bisa diedit sendiri</span></div>';
-      $('#lini-grid').innerHTML = [
-        ['undangan', 'envelope', 'Undangan Digital', 'Pernikahan, khitanan, aqiqah, ulang tahun. RSVP, ucapan, link tamu personal.', j.UNDANGAN],
-        ['kado', 'gift', 'Kado Spesial', 'Kado yang dibuka sambil bermain: gelitik monster, pukul gong, putar kaset, nyalakan kembang api.', j.KADO ? Math.max(0, j.KADO - KU) : 0],
-        ['kartu', 'send', 'Kartu Ucapan', 'Kartu lipat 3D dalam 12 gaya, lengkap dengan kata-kata untuk pasangan, sahabat, anak, orang tua, dan rekan kerja.', j.KADO ? KU : 0],
-        ['kalender', 'calendar', 'Kalender', 'Kalender setahun untuk keluarga, target, anak, ibadah, dan tabungan. Ada juga kalender kejutan harian.', j.KALENDER]
-      ].map(x => '<a class="kartu-lini" href="#/katalog/' + x[0] + '"><span class="ik-besar">' + T.ikon(x[1], 28) + '</span><h3>' + x[2] + '</h3><p class="mut">' + x[3] + '</p><span class="jml">' + (x[4] ? x[4].toLocaleString('id-ID') + ' template →' : 'Lihat template →') + '</span></a>').join('') +
-        '<a class="kartu-lini" href="#/produk"><span class="ik-besar">' + T.ikon('download', 28) + '</span><h3>Produk Digital</h3><p class="mut">Template PowerPoint, Excel, Word & planner yang bisa diedit, alat pelatih, alat belajar, e-book, dan game.</p><span class="jml">Lihat produk →</span></a>';
-    });
-    if (window.TSDTema) TSDTema.beranda($('#cari-cepat'));
-    const tg = $('#tema-grid');
-    if (!tg.dataset.siap) {
-      tg.dataset.siap = '1';
-      const ornTema = id => E.D.ornamen.filter(o => o.tema === id);
-      tg.innerHTML = E.D.tema.map((t, i) => {
-        const o = ornTema(t.id)[0], kode = E.kode({ lini: 'UNDANGAN', L: [3, 13, 37, 20, 32, 46, 9][i % 7], P: t.palet[0], O: o.id });
-        return '<a class="kartu-tema" href="#/katalog/undangan/' + t.id + '">' + E.thumb(kode) + '<span><b>' + esc(t.nama) + '</b><small>' + ornTema(t.id).map(x => esc(x.nama)).join(' · ') + '</small></span></a>';
-      }).join('');
-    }
-    // v2.7: template yang belum terbit (meta.tutup) tidak dipajang; grid digambar ulang bila daftarnya berubah
+    $$('#nav a').forEach(a => a.classList.remove('aktif'));
     const tutup = {}; ((S.meta && S.meta.tutup) || []).forEach(k => { tutup[k] = 1; });
-    const pajang = (t, sig) => t.varian.map((_, i) => E.kode(sig ? { sig: true, S: t.id, V: i + 1 } : { kon: true, K: t.id, V: i + 1 })).find(k => !tutup[k]) || '';
-    const kunciGrid = () => kunciPers() + '|' + Object.keys(tutup).length;
-    if (!S.metaSiap) ambilMeta().then(m => { S.metaSiap = 1; if ((m.tutup || []).length && !$('#hal-beranda').hidden) beranda(); });
-    const isiSeri = (el, list, sig, ket) => { if (!el || el.dataset.siap === kunciGrid()) return; el.dataset.siap = kunciGrid(); el.innerHTML = list.map(t => { const k = pajang(t, sig); return k ? '<a class="kartu-sig" href="#/t/' + k + '">' + thumbP(k) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(ket(t)) + '</small></span></a>' : ''; }).join(''); const sk = el.closest('.seksi'); if (sk) sk.hidden = !el.innerHTML; };
-    const warnaSeri = t => t.varian.map(v => v.nama).join(' · ');
-    const UTAMA = [13, 18, 14, 21, 19, 16, 1, 24, 15, 17, 22, 6], pilihSig = UTAMA.map(i => E.D.signature[i - 1]).filter(Boolean);
-    isiSeri($('#sig-grid'), pilihSig, true, t => E.D.namaPembuka[t.pembuka]);
-    const ks = $('#sig-kel'); if (ks && !ks.innerHTML) ks.innerHTML = Object.keys(E.D.kelompokSig).map(k => '<a href="#/katalog/undangan/signature/' + k + '">' + esc(E.D.kelompokSig[k]) + '</a>').join('') + '<a class="semua" href="#/katalog/undangan/signature">Lihat semua ' + E.D.signature.length + ' tema →</a>';
-    isiSeri($('#kon-grid'), E.D.konsep.filter(t => !t.seri), false, t => t.deskripsi.split(':')[0]);
-    isiSeri($('#ilu-grid'), E.D.konsep.filter(t => t.seri === 'ilustrasi'), false, warnaSeri);
-    isiSeri($('#luk-grid'), E.D.konsep.filter(t => t.seri === 'lukis'), false, warnaSeri);
-    isiSeri($('#kartun-grid'), E.D.konsep.filter(t => t.seri === 'kartun'), false, warnaSeri); isiSeri($('#ceria-grid'), E.D.konsep.filter(t => t.seri === 'ceria'), false, t => t.b === 'Padu' ? 'Lintas daerah' : (window.TSDTema ? TSDTema.DAERAH[t.kunci] : t.b)); isiSeri($('#gaya-grid'), E.D.konsep.filter(t => t.seri === 'gaya'), false, warnaSeri);
-    ['petualang', 'popup', 'acara'].forEach(k => isiSeri($('#' + k + '-grid'), E.D.konsep.filter(t => t.seri === k), false, warnaSeri));
-    const isiSp = (el, L, lini) => { if (!el || el.dataset.siap === kunciGrid()) return; el.dataset.siap = kunciGrid(); el.innerHTML = L.map(t => { const k = t.varian.map((_, i) => E.kode({ sp: true, lini, X: t.id, V: i + 1 })).find(x => !tutup[x]); return k ? '<a class="kartu-sig" href="#/t/' + k + '">' + E.thumb(k) + '<span><b>' + esc(t.nama) + '</b><small>' + esc(t.jenis === 'kartu' ? t.untuk.slice(0, 3).map(x => PENERIMA[x].slice(3)).join(' · ') : t.jenis === 'bulan' ? t.cocok.slice(0, 2).map(x => TUJUAN[x].slice(3)).join(' · ') : t.hint) + '</small></span></a>' : ''; }).join(''); };
-    const KS = E.D.kadoSpesial, LS = E.D.kalSpesial; isiSp($('#kds-grid'), KS.filter(t => t.jenis === 'main').concat(KS.filter(t => !t.jenis)), 'KADO'); isiSp($('#kartu-grid'), KS.filter(t => t.jenis === 'kartu'), 'KADO'); isiSp($('#bulan-grid'), LS.filter(t => t.jenis === 'bulan'), 'KALENDER'); isiSp($('#kls-grid'), LS.filter(t => !t.jenis), 'KALENDER');
-    if (window.TSDMusik) TSDMusik.muat().then(l => {
-      const pilihan = ['surat-untukmu', 'ketawang-asmara', 'rindu-madinah', 'tifa-yospan', 'bossa-malam', 'balon-udara'].map(TSDMusik.cari).filter(Boolean); if (!pilihan.length) return;
-      $('#seksi-musik').hidden = false; $('#musik-beranda').innerHTML = pilihan.map(m => TSDMusik.baris(m, {})).join('');
-      $('#musik-ket').textContent = l.length + ' lagu: piano dan biola romantis, islami, gamelan sampai tifa Papua, Mandarin, pesta anak, seminar, gala, wisuda, dan Natal. Tinggal pilih di editor.';
-    });
-    const PUS = E.D.konsep.filter(t => t.seri === 'pusaka');
-    isiSeri($('#pus-grid'), [0, 8, 2, 9, 1, 11, 5, 12, 7, 15].map(x => PUS[x]).filter(Boolean), false, warnaSeri);
+    const kunciGrid = () => kunciPers() + '|' + Object.keys(tutup).length + '|' + (S.paket ? 1 : 0);
+    if (!S.metaSiap) ambilMeta().then(() => { S.metaSiap = 1; if (!$('#hal-beranda').hidden) beranda(); });
+    // Harga dan jumlah desain diisi setelah data termuat; tombol kategori utamanya statis di HTML supaya tampil lebih dulu.
+    paket(() => { isiHargaMulai(); if (!S.hargaSiap) { S.hargaSiap = 1; if (!$('#hal-beranda').hidden) beranda(); } });
+    const j = (S.meta && S.meta.jumlah) || {}, total = j.UNDANGAN ? j.UNDANGAN + E.kodeKhusus('KADO').concat(E.kodeKhusus('KALENDER')).filter(k => !tutup[k]).length : 0;
+    $('#nilai').innerHTML = [['image', 'Bisa custom warna', 'Ganti sesukamu, tetap terbaca'], ['grid', 'Tema lengkap siap pilih', total ? total.toLocaleString('id-ID') + ' desain, tinggal isi' : 'Ribuan desain, tinggal isi'], ['card', 'Sekali bayar', 'Tanpa langganan bulanan'], ['phone', 'Edit sendiri dari HP', 'Cek dulu, baru bagikan']].map(x => '<li>' + T.ikon(x[0], 22) + '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></li>').join('');
+    if (window.TSDTema) TSDTema.beranda($('#cari-cepat'));
+    // v2.7: template yang belum terbit (meta.tutup) tidak dipajang; deret digambar ulang bila daftarnya berubah
+    const kodeBuka = (t, b) => t.varian.map((_, i) => E.kode(Object.assign({}, b, { V: i + 1 }))).find(k => !tutup[k]);
+    const deret = (el, kodes, tanda) => { const k = kunciGrid() + '|' + (tanda || ''); if (!el || el.dataset.siap === k) return; el.dataset.siap = k; el.innerHTML = kodes.filter(Boolean).map(x => kartuTpl([x, E.nama(x), 0])).join(''); const sk = el.closest('.seksi'); if (sk) sk.hidden = !el.innerHTML; };
+    const tb = $('#pamer-tab'), gambarPamer = () => {
+      const p = PAMER.find(x => x[0] === S.pamer) || PAMER[0];
+      tb.innerHTML = PAMER.map(x => '<button type="button" class="chip' + (x === p ? ' aktif' : '') + '" data-pm="' + x[0] + '" aria-pressed="' + (x === p) + '">' + esc(x[1]) + '</button>').join('');
+      $('#pamer-ket').textContent = p[2]; const lh = $('#pamer .lihat'); lh.href = p[3]; { const x = p[0] === 'pilihan' ? 'Lihat semua undangan' : 'Lihat semua gaya ini'; lh.setAttribute('aria-label', x); $('.pj', lh).textContent = x; }
+      deret($('#pamer-grid'), p[4]().filter(Boolean).slice(0, 10).map(t => kodeBuka(t, E.D.signature.indexOf(t) > -1 ? { sig: true, S: t.id } : { kon: true, K: t.id })), p[0]);
+    };
+    const gx = tb.scrollLeft; gambarPamer(); tb.scrollLeft = gx; tb.onclick = e => { const b = e.target.closest('[data-pm]'); if (!b) return; S.pamer = b.dataset.pm; const x = tb.scrollLeft; gambarPamer(); tb.scrollLeft = x; $('#pamer-grid').scrollLeft = 0; };
+    const KS = E.D.kadoSpesial, LS = E.D.kalSpesial, pil = (L, lini, n) => PD.DEPAN[lini].map(id => L.find(t => t.id === id)).filter(Boolean).slice(0, n).map(t => kodeBuka(t, { sp: true, lini, X: t.id }));
+    deret($('#kds-grid'), pil(KS.filter(t => t.jenis !== 'kartu'), 'KADO', 10)); deret($('#kartu-grid'), KS.filter(t => t.jenis === 'kartu').slice(0, 10).map(t => kodeBuka(t, { sp: true, lini: 'KADO', X: t.id }))); deret($('#bulan-grid'), pil(LS.filter(t => t.jenis === 'bulan'), 'KALENDER', 10));
+    const or = $('#beranda-untuk'); if (or && !or.innerHTML) or.innerHTML = Object.keys(PD.PENERIMA).map(k => '<a href="#/katalog/kado/' + k + '">' + PD.avatar(k) + '<b>' + PD.PENERIMA[k].nama + '</b></a>').join('');
+    const bk = $('#beranda-bentuk'); if (bk && !bk.innerHTML) bk.innerHTML = Object.keys(PD.BENTUK.KALENDER).map(k => { const b = PD.BENTUK.KALENDER[k]; return '<a href="#/katalog/kalender/' + k + '">' + PD.gbr(b[1]) + '<span><b>' + b[0] + '</b><small>' + b[2] + '</small></span></a>'; }).join('');
+    infoPromo().then(p => { const b = $('#seksi-promo'); if (!b) return; b.hidden = !p.aktif || p.kuotaHabis; if (p.aktif) $('#bp-judul').textContent = 'Follow & dapatkan ' + p.label; });
+    if (window.TSDMusik) TSDMusik.muat().then(l => { if (!l.length) return; $('#seksi-musik').hidden = false; $('#musik-ket').textContent = l.length + ' lagu siap pakai: romantis, islami, gamelan, pesta anak, sampai wisuda.'; });
     const hb = $('#harga-beranda');
     if (hb && !hb.dataset.siap) paket(list => { hb.dataset.siap = '1'; isiHarga(hb, (list || []).filter(p => p.lini === 'UNDANGAN')); });
     const ph = $('#paket-hemat');
-    if (ph && !ph.dataset.siap) produk(l => { const pk = (l || []).filter(p => p.isi); $('#seksi-paket').hidden = !pk.length; if (pk.length) { ph.dataset.siap = '1'; ph.innerHTML = pk.slice(0, 8).map(kartuProduk).join(''); ikatBeli(ph); } });
-    testimoni();
-    const unggul = $('#unggulan');
-    if (unggul.dataset.siap !== kunciPers()) {
-      unggul.dataset.siap = kunciPers();
-      unggul.innerHTML = ['UNDANGAN', 'KADO', 'KALENDER'].map(l => '<div class="wadah" style="margin-bottom:26px"><div class="seksi-kepala"><h2>' + LABEL[l] + ' terpopuler</h2><a class="btn kecil" href="#/katalog/' + l.toLowerCase() + '">Lihat semua</a></div><div class="grid-tpl" id="ung-' + l + '">' + T.skeleton(6) + '</div></div>').join('');
-      ['UNDANGAN', 'KADO', 'KALENDER'].forEach(l => katalog(l, items => {
-        const el = $('#ung-' + l); if (!el) return;
-        el.innerHTML = (items || []).slice(0, 6).map((it, i) => kartuTpl(it, i < 2 && it[2] ? 'Terlaris' : '')).join('') || '<p class="mut">Template segera hadir.</p>';
-        if (l === 'UNDANGAN' && items && items.length) $('#hero-ilu').innerHTML = [items.find(x => x[0] === 'KON-57-V1') || items[0], items.find(x => x[0] === 'KON-50-V1') || items[Math.min(7, items.length - 1)]].map(it => '<div class="ilu-kartu">' + thumbP(it[0]) + '</div>').join('') + '<div class="gelembung" style="width:220px;height:220px;right:-30px;top:-20px"></div>';
-        if (l === 'KADO' && items && items.length && $('#hero-ilu').children.length) $('#hero-ilu').insertAdjacentHTML('beforeend', '<div class="ilu-kartu">' + E.thumb((items.find(x => x[0] === 'KDS-23-V1') || items.find(x => x[0] === 'KDS-05-V1') || items[0])[0]) + '</div>');
-      }));
-    }
+    if (ph && !ph.dataset.siap) produk(l => { const pk = (l || []).filter(p => p.isi).concat((l || []).filter(p => !p.isi)); isiHargaMulai(); $('#seksi-paket').hidden = !pk.length; if (pk.length) { ph.dataset.siap = '1'; ph.innerHTML = pk.slice(0, 10).map(kartuProduk).join(''); ikatBeli(ph); } });
+    testimoni(); tenang($('#tenang-beranda'), 'desain');
   }
 
   // Data ulasan yang diperbarui di latar (SWR) → gambar ulang bagian "Kata pembeli" tanpa memuat ulang halaman
@@ -225,21 +257,26 @@
 
   // ---------- Katalog + filter ----------
   /** Seri buatan tangan: [id filter, ciri di E.parse, label, kelas label, judul panjang] */
-  const SERI = [['kartun', 'ktn', '🎈 Kartun', 'lbl-ktn', '🎈 Seri Kartun'], ['superhero', 'hro', '⚡ Superhero', 'lbl-hro', '⚡ Seri Superhero'], ['adatceria', 'cer', '🏮 Adat Ceria', 'lbl-cer', '🏮 Seri Adat Ceria'], ['anekagaya', 'gys', '🎨 Aneka Gaya', 'lbl-gys', '🎨 Seri Aneka Gaya'], ['petualangan', 'pet', '🧭 Petualangan Anak', 'lbl-pet', '🧭 Seri Petualangan Anak'], ['popup', 'pop', '📖 Buku Pop-up', 'lbl-pop', '📖 Seri Buku Pop-up 3D'], ['acara', 'aca', '📣 Acara & Workshop', 'lbl-aca', '📣 Seri Acara & Workshop'], ['pusaka', 'pus', '❖ Pusaka', 'lbl-pus', '❖ Seri Pusaka Nusantara'], ['lukisan', 'luk', '🖌 Lukisan', 'lbl-luk', '🖌 Seri Lukisan'], ['ilustrasi', 'ilu', '🎨 Ilustrasi', 'lbl-ilu', '🎨 Seri Ilustrasi']];
+  const SERI = [['kartun', 'ktn', '🎈 Kartun', 'lbl-ktn', '🎈 Seri Kartun'], ['superhero', 'hro', '⚡ Superhero', 'lbl-hro', '⚡ Seri Superhero'], ['adatceria', 'cer', '🏮 Adat Ceria', 'lbl-cer', '🏮 Seri Adat Ceria'], ['anekagaya', 'gys', '🎨 Aneka Gaya', 'lbl-gys', '🎨 Seri Aneka Gaya'], ['petualangan', 'pet', '🧭 Petualangan Anak', 'lbl-pet', '🧭 Seri Petualangan Anak'], ['popup', 'pop', '📖 Buku Pop-up', 'lbl-pop', '📖 Seri Buku Pop-up 3D'], ['acara', 'aca', '📣 Acara & Workshop', 'lbl-aca', '📣 Seri Acara & Workshop'], ['pusaka', 'pus', '❖ Pusaka', 'lbl-pus', '❖ Seri Pusaka Nusantara'], ['lukisan', 'luk', '🖌 Lukisan', 'lbl-luk', '🖌 Seri Lukisan'], ['ilustrasi', 'ilu', '🎨 Ilustrasi', 'lbl-ilu', '🎨 Seri Ilustrasi']].map(x => x.map(t => t.replace(/^[^A-Za-z0-9]+/, '')));
   const urutSeri = t => ['kartun', 'ceria', 'gaya', 'petualang', 'popup', 'acara', 'pusaka', 'lukis', 'ilustrasi'].indexOf(t.seri) + 1 || 12;
   const seriDari = p => p && SERI.find(x => p[x[1]]);
   const NAMA_LAIN = { ktn: 'Kartun & superhero lain', hro: 'Superhero & kartun lain', cer: 'Adat daerah lain', gys: 'Gaya lain', pet: 'Petualangan lain', pop: 'Buku pop-up lain', aca: 'Tema acara lain', pus: 'Pusaka lain', luk: 'Lukisan lain', ilu: 'Ilustrasi lain' };
   function halKatalog(params) {
-    const slug = params[0] || 'undangan', lini = LINI[slug] || 'UNDANGAN', temaAwal = params[1] && (lini === 'UNDANGAN' ? ['signature', 'konsep'].indexOf(params[1]) > -1 || SERI.find(x => x[0] === params[1]) || E.D.tema.find(t => t.id === params[1]) : lini === 'KALENDER' ? ['spesial', 'bulanan'].indexOf(params[1]) > -1 : slug === 'kartu' ? GAYA32[params[1]] : params[1] === 'spesial') ? params[1] : '', f3Awal = params[2] && (PENERIMA[params[2]] || TUJUAN[params[2]]) ? params[2] : '';
+    const slug = LINI[params[0]] ? params[0] : 'undangan', lini = LINI[slug], sp = lini !== 'UNDANGAN';
+    const acaraAwal = !sp && params[1] === 'acara' && NAMA_ACARA[params[2]] ? params[2] : ''; // #/katalog/undangan/acara/khitanan
+    const temaAwal = params[1] && !sp && !acaraAwal && (['signature', 'konsep'].indexOf(params[1]) > -1 || SERI.find(x => x[0] === params[1]) || E.D.tema.find(t => t.id === params[1])) ? params[1] : '';
     T.tampil('hal-katalog');
     E.muatSemuaFont();
     $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === '/katalog-' + slug));
     $('#kat-judul').textContent = SLUG[slug];
-    const N = E.N;
-    $('#kat-sub').textContent = { UNDANGAN: E.D.tema.length + ' tema · ' + N.L + ' layout · ' + N.O + ' ornamen · ' + N.P + ' palet warna. Semuanya bisa diedit sendiri.', KADO: slug === 'kartu' ? E.D.kadoSpesial.filter(t => t.jenis === 'kartu').length + ' desain kartu lipat dalam 12 gaya. Kata-katanya sudah disiapkan per penerima, warnanya bebas diganti.' : E.D.kadoSpesial.filter(t => t.jenis !== 'kartu').length + ' kado yang bisa dimainkan · ' + N.WK + ' wadah kado × ' + N.AK + ' animasi × ' + N.P + ' palet warna.', KALENDER: E.D.kalSpesial.filter(t => t.jenis === 'bulan').length + ' kalender setahun · ' + E.D.kalSpesial.filter(t => !t.jenis).length + ' kalender kejutan bergambar · ' + N.WC + ' bentuk amplop × ' + N.P + ' palet warna.' }[lini];
-    $('#kat-tab').innerHTML = Object.keys(LINI).map(k => '<a class="chip ' + (k === slug ? 'aktif' : '') + '" href="#/katalog/' + k + '">' + SLUG[k] + '</a>').join('');
-    if (S.filter.lini !== lini || S.filter.slug !== slug || temaAwal) { S.filter = { lini, slug, q: '', f1: '', f2: temaAwal, f3: temaAwal === 'signature' && E.D.kelompokSig[params[2]] ? params[2] : f3Awal, f4: '', urut: 'populer' }; $('#kat-cari').value = ''; $('#kat-urut').value = 'populer'; }
-    S.halaman = 1;
+    paket(isiHargaMulai);
+    $('#kat-sub').textContent = { undangan: 'Pilih tema, ganti warna, isi dari HP. Link tamu dan RSVP sudah termasuk.', kado: 'Kado yang dibuka sambil bermain, lalu muncul pesan dan foto darimu.', kartu: 'Kartu yang terbuka seperti aslinya. Kata-katanya sudah siap, tinggal ganti nama.', kalender: 'Pasang target dan tanggal penting, lihat jalannya setiap hari.' }[slug]; tenang($('#tenang-katalog'), 'desain');
+    $('#kat-tab').innerHTML = Object.keys(LINI).map(k => '<a class="chip ' + (k === slug ? 'aktif' : '') + '" href="#/katalog/' + k + '">' + SLUG[k] + '</a>').join(''); { const ak = $('#kat-tab .aktif'); if (ak) $('#kat-tab').scrollLeft = Math.max(0, ak.offsetLeft - $('#kat-tab').offsetLeft - 60); }
+    const awal = {}; if (sp) params.slice(1).forEach(x => { // #/katalog/kado/ortu/anniversary, #/katalog/kalender/meja, #/katalog/kartu/kartun/anak
+      const m = x && (slug !== 'kalender' && PD.PENERIMA[x] && !awal.untuk ? 'untuk' : PD.BENTUK[lini][x] ? 'bentuk' : slug !== 'kalender' && PD.MOMEN[x] ? 'momen' : slug === 'kalender' && PD.TUJUAN[x] ? 'tujuan' : PD.GAYA[x] ? 'gaya' : ''); if (m) awal[m] = x; else if (slug === 'kalender' && x === 'spesial') awal.bentuk = 'kejutan'; else if (slug === 'kalender' && x === 'bulanan') awal.bentuk = 'bulanan'; });
+    if (S.filter.lini !== lini || S.filter.slug !== slug || temaAwal || Object.keys(awal).length) { S.filter = { lini, slug, q: '', f0: temaAwal || sp || S.filter.slug !== 'undangan' ? '' : S.filter.f0 || '', f1: '', f2: temaAwal, f3: temaAwal === 'signature' && E.D.kelompokSig[params[2]] ? params[2] : '', f4: '', s: awal, urut: 'populer' }; $('#kat-cari').value = ''; $('#kat-urut').value = 'populer'; }
+    if (acaraAwal) Object.assign(S.filter, { f0: acaraAwal, f2: '', f3: '' });
+    S.halaman = 1; $('#kat-urut').querySelector('[value=populer]').textContent = sp ? 'Paling cocok' : 'Terpopuler';
     gambarPersonal(lini, false);
     $('#kat-grid').innerHTML = T.skeleton(12);
     katalog(lini, () => { if (S.filter.lini === lini && !$('#hal-katalog').hidden) gambarKatalog(); });
@@ -250,8 +287,8 @@
     if (lini !== 'UNDANGAN') { el.innerHTML = ''; return; }
     const P = S.personal, pr = persUnd(), kats = E.D.kategori.UNDANGAN;
     if (!buka) {
-      el.innerHTML = pr ? '<div class="personal-bar aktif"><span class="pb-ik">✨</span><span>Semua desain di bawah memakai datamu: <b>' + esc(pr.nama) + '</b>' + (pr.tgl ? ' · ' + esc(pr.tgl) : '') + ' · ' + esc((kats.find(k => k.id === P.kategori) || {}).nama || '') + '</span><span class="pb-aksi"><button type="button" class="btn kecil garis" id="ps-ubah">Ubah</button><button type="button" class="btn kecil garis" id="ps-hapus" aria-label="Hapus data">×</button></span></div>'
-        : '<div class="personal-bar"><span class="pb-ik">✨</span><span><b>Lihat namamu di semua desain</b><br><small>Isi nama &amp; tanggal sekali, semua template langsung tampil dengan datamu.</small></span><button type="button" class="btn kecil utama" id="ps-ubah">Coba sekarang</button></div>';
+      el.innerHTML = pr ? '<div class="personal-bar aktif"><span class="pb-ik">' + T.ikon('check', 20) + '</span><span>Semua tema di bawah memakai namamu: <b>' + esc(pr.nama) + '</b>' + (pr.tgl ? ' · ' + esc(pr.tgl) : '') + ' · ' + esc((kats.find(k => k.id === P.kategori) || {}).nama || '') + '</span><span class="pb-aksi"><button type="button" class="btn kecil garis" id="ps-ubah">Ubah</button><button type="button" class="btn kecil garis" id="ps-hapus" aria-label="Hapus data">×</button></span></div>'
+        : '<div class="personal-bar"><span class="pb-ik">' + T.ikon('edit', 20) + '</span><span><b>Lihat namamu di semua tema</b><br><small>Isi nama sekali, semua contoh di bawah langsung memakai namamu.</small></span><button type="button" class="btn kecil garis" id="ps-ubah">Coba</button></div>';
       $('#ps-ubah').onclick = () => gambarPersonal(lini, true);
       if ($('#ps-hapus')) $('#ps-hapus').onclick = () => { setPersonal('', null); gambarPersonal(lini, false); gambarKatalog(); };
       return;
@@ -261,7 +298,7 @@
     const fNama = k => { const kk = kats.find(x => x.id === k) || kats[0]; return kk.tokoh.map((peran, i) => '<label class="fld setengah"><span>' + esc(peran) + '</span><input class="inp" data-ps="' + i + '" maxlength="80" value="' + esc((tk[i] || {}).nama || '') + '" placeholder="Nama lengkap"></label>').join(''); };
     el.innerHTML = '<form class="personal-bar form" id="ps-form"><div class="form-grid"><label class="fld"><span>Jenis acara</span><select class="inp" id="ps-kat">' + opsi + '</select></label><div class="form-grid" id="ps-nama" style="grid-column:1/-1">' + fNama(kat) + '</div>' +
       '<label class="fld setengah"><span>Tanggal acara</span><input class="inp" type="date" id="ps-tgl" value="' + esc(a0.tanggal || '') + '"></label></div>' +
-      '<div class="pb-aksi"><button type="submit" class="btn utama kecil">Tampilkan di semua desain</button><button type="button" class="btn kecil garis" id="ps-batal">Batal</button></div></form>';
+      '<div class="pb-aksi"><button type="submit" class="btn utama kecil">Tampilkan di semua tema</button><button type="button" class="btn kecil garis" id="ps-batal">Batal</button></div></form>';
     $('#ps-kat').onchange = e => { const lama = $$('#ps-nama [data-ps]').map(x => x.value); $('#ps-nama').innerHTML = fNama(e.target.value); $$('#ps-nama [data-ps]').forEach((x, i) => { x.value = lama[i] || ''; }); };
     $('#ps-batal').onclick = () => gambarPersonal(lini, false);
     $('#ps-form').onsubmit = e => {
@@ -273,66 +310,86 @@
       if (tgl) isian.acara = [Object.assign({}, (isian.acara || [])[0], { tanggal: tgl })]; else delete isian.acara;
       setPersonal($('#ps-kat').value, isian);
       gambarPersonal(lini, false); S.halaman = 1; gambarKatalog();
-      T.toast('Semua desain kini memakai namamu.');
+      T.toast('Semua tema kini memakai namamu.');
     };
     const pertama = $('#ps-nama [data-ps]'); if (pertama) pertama.focus();
   }
+  const AC_UTAMA = ['pernikahan', 'ultah', 'aqiqah', 'khitanan', 'pertunangan', 'wisuda', 'syukuran', 'natal', 'seminar'];
+  const MUSIM_NATAL = (d => d.getMonth() === 11 && d.getDate() < 26 || d.getMonth() === 10 && d.getDate() > 14)(new Date());
+  const khususNatal = k => cocokAcara(E.parse(k) || {})[0] === 'natal';
+  const polos = s => String(s).replace(/^[^A-Za-z0-9]+/, ''); // tanpa emoji di depan
+  // Tema yang paling sering dicari tampil lebih dulu; sisanya di balik "+ N lagi".
+  const TM_UTAMA = ['signature', 'kartun', 'superhero', 'islami', 'adatceria', 'bunga', 'petualangan', 'popup', 'anekagaya', 'klasik'];
+  const urutTema = L => L.map((x, i) => [TM_UTAMA.indexOf(x[0]) < 0 ? 99 + i : TM_UTAMA.indexOf(x[0]), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   function opsiFilter(lini) {
     const D = E.D, warna = [];
     D.palet.forEach(p => { if (!warna.find(w => w[0] === p.tag)) warna.push([p.tag, p.tag[0].toUpperCase() + p.tag.slice(1), p.c.pr]); });
-    if (lini === 'UNDANGAN' && S.filter.f2 === 'signature') return { f1: ['Warna', warna], f2: ['Tema', [['signature', '✦ Signature']].concat(SERI.map(x => [x[0], x[2]]), [['konsep', '◆ Konsep']], D.tema.map(t => [t.id, t.nama]))], f3: ['Kelompok', Object.keys(D.kelompokSig).map(k => [k, D.kelompokSig[k]])] };
-    if (lini === 'UNDANGAN') return { f1: ['Warna', warna], f2: ['Tema', [['signature', '✦ Signature']].concat(SERI.map(x => [x[0], x[2]]), [['konsep', '◆ Konsep']], D.tema.map(t => [t.id, t.nama]))], f3: ['Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])] };
-    const pilih = (o, L, k) => Object.keys(o).filter(x => L.some(t => [].concat(t[k]).indexOf(x) > -1)).map(x => [x, o[x]]), KU = D.kadoSpesial.filter(t => t.jenis === 'kartu'), KM = D.kadoSpesial.filter(t => t.jenis === 'main'), KB = D.kalSpesial.filter(t => t.jenis === 'bulan'), nk = D.kategori.KADO.map(k => [k.id, k.nama]);
-    if (S.filter.slug === 'kartu') return { f1: ['Warna', warna], f2: ['Gaya', pilih(GAYA32, KU, 'gaya')], f3: ['Untuk', Object.keys(PENERIMA).map(k => [k, PENERIMA[k]])], f4: ['Momen', nk] };
-    if (lini === 'KADO' && S.filter.f2 === 'spesial') return { f1: ['Warna', warna], f2: ['Bentuk', [['spesial', '🎮 Bisa dimainkan']].concat(D.wadahKado.map(w => [String(w.id), w.nama]))], f3: ['Untuk', Object.keys(PENERIMA).map(k => [k, PENERIMA[k]])], f4: ['Momen', nk] };
-    if (lini === 'KALENDER' && S.filter.f2 === 'bulanan') return { f1: ['Warna', warna], f2: ['Bentuk', [['bulanan', '📅 Kalender setahun'], ['spesial', '🎡 Kejutan bergambar']].concat(D.wadahKal.map(w => [String(w.id), w.nama]))], f3: ['Tujuan', Object.keys(TUJUAN).map(k => [k, TUJUAN[k]])], f4: ['Gaya', pilih(GAYA32, KB, 'gaya')] };
-    const wadah = lini === 'KADO' ? D.wadahKado : D.wadahKal, efek = lini === 'KADO' ? D.efekKado : D.efekKal;
-    return { f1: ['Warna', warna], f2: ['Bentuk', (lini === 'KADO' ? [['spesial', '🎮 Bisa dimainkan']] : [['bulanan', '📅 Kalender setahun'], ['spesial', '🎡 Kejutan bergambar']]).concat(wadah.map(w => [String(w.id), w.nama]))], f3: ['Efek', efek.map(e => [e, D.namaEfek[e] || e])] };
+    const acara = AC_UTAMA.concat(Object.keys(NAMA_ACARA).filter(k => AC_UTAMA.indexOf(k) < 0 && k !== 'umum')).map(k => [k, NAMA_ACARA[k]]);
+    if (lini === 'UNDANGAN' && S.filter.f2 === 'signature') return { f0: ['Acara', acara], f1: ['Warna', warna], f2: ['Tema', urutTema([['signature', '✦ Signature']].concat(SERI.map(x => [x[0], x[2]]), [['konsep', '◆ Konsep']], D.tema.map(t => [t.id, t.nama])))], f3: ['Kelompok', Object.keys(D.kelompokSig).map(k => [k, D.kelompokSig[k]])] };
+    if (lini === 'UNDANGAN') return { f0: ['Acara', acara], f1: ['Warna', warna], f2: ['Tema', urutTema([['signature', '✦ Signature']].concat(SERI.map(x => [x[0], x[2]]), [['konsep', '◆ Konsep']], D.tema.map(t => [t.id, t.nama])))], f3: ['Suasana', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])] };
+    return {};
+  }
+  /** Saringan Kado, Kartu Ucapan, dan Kalender: { untuk, momen, bentuk, tujuan, gaya, warna }. */
+  function cocokSp(p, slug, s) {
+    const t = p.sx; if (!t || (p.lini === 'KADO' && !!p.ku !== (slug === 'kartu'))) return false; const ada = (k, v) => [].concat(t[k] || []).indexOf(v) > -1;
+    return (!s.warna || p.pal.tag === s.warna) && (!s.untuk || ada('untuk', s.untuk)) && (!s.momen || ada('cocok', s.momen)) && (!s.bentuk || (s.bentuk === 'bulanan' ? p.kb : t.bentuk === s.bentuk)) && (!s.tujuan || ada('cocok', s.tujuan)) && (!s.gaya || t.gaya === s.gaya);
   }
   function cocok(kode, f) {
     const p = E.parse(kode); if (!p) return false;
     const pal = p.pal;
     if (f.f1 && pal.tag !== f.f1) return false;
     if (p.lini === 'UNDANGAN') {
+      if (f.f0 && cocokAcara(p).indexOf(f.f0) < 0) return false;
       if (f.f2 === 'signature') { if (!p.sig) return false; }
       else if (f.f2 === 'konsep') { if (!p.kon || seriDari(p)) return false; }
       else if (SERI.find(x => x[0] === f.f2)) { if (!p[SERI.find(x => x[0] === f.f2)[1]]) return false; }
       else if (f.f2 && ((p.tema !== f.f2 && !(f.f2 === 'nusantara' && p.luk && p.kn.adat)) || (p.kon && !seriDari(p)))) return false;
       if (f.f3 && (f.f2 === 'signature' ? p.sg.kel : E.D.cover[p.cover - 1].gaya) !== f.f3) return false;
     } else {
-      if (p.lini === 'KADO' && !!p.ku !== (f.slug === 'kartu')) return false;
-      const t = p.sx || {}, punya = (k, v) => [].concat(t[k] || []).indexOf(v) > -1;
-      if (f.slug === 'kartu') return (!f.f2 || punya('gaya', f.f2)) && (!f.f3 || punya('untuk', f.f3)) && (!f.f4 || punya('cocok', f.f4));
-      if (f.f2 === 'bulanan') return !!p.kb && (!f.f3 || punya('cocok', f.f3)) && (!f.f4 || punya('gaya', f.f4));
-      if (f.f2 === 'spesial') { if (!p.sp || p.kb) return false; if (p.lini === 'KADO') return (!f.f3 || punya('untuk', f.f3) || (!t.untuk && f.f3 !== 'kerja')) && (!f.f4 || punya('cocok', f.f4)); }
-      else if (f.f2 && String(p.W) !== f.f2) return false;
-      if (f.f3 && p.efek !== f.f3) return false;
+      return cocokSp(p, f.slug, f.s || {});
     }
     return true;
   }
   function gambarKatalog() {
     const f = S.filter, items = S.kat[f.lini] || [];
-    const op = opsiFilter(f.lini);
-    if (!$('#kat-f4')) $('#kat-f3').insertAdjacentHTML('afterend', '<div class="chips" id="kat-f4"></div>');
-    ['f1', 'f2', 'f3', 'f4'].forEach(k => {
+    if (f.lini !== 'UNDANGAN') return gambarKatalogSp(f, items);
+    const op = opsiFilter(f.lini); $('#kat-pandu').innerHTML = ''; $('#kat-saring').hidden = false; if (f.f1 || f.f3) $('#kat-lain').open = true;
+    const gs = {}; ['f0', 'f1', 'f2', 'f3'].forEach(k => { const c = $('#kat-' + k + ' .chips'); gs[k] = c ? c.scrollLeft : 0; });
+    ['f0', 'f1', 'f2', 'f3'].forEach(k => {
       if (!op[k]) { $('#kat-' + k).innerHTML = ''; return; }
-      $('#kat-' + k).innerHTML = '<span class="chip" style="border:0;background:none;padding-left:0;font-weight:800;color:var(--ink)">' + op[k][0] + ':</span>' +
-        '<button class="chip ' + (!f[k] ? 'aktif' : '') + '" data-f="' + k + '" data-v="">Semua</button>' +
-        op[k][1].map(o => '<button class="chip ' + (f[k] === o[0] ? 'aktif' : '') + '" data-f="' + k + '" data-v="' + esc(o[0]) + '">' + (o[2] ? '<i class="titik" style="background:' + o[2] + '"></i>' : '') + esc(o[1]) + '</button>').join('');
+      $('#kat-' + k).innerHTML = '<h3>' + op[k][0] + '</h3><div class="chips"><button class="chip ' + (!f[k] ? 'aktif' : '') + '" data-f="' + k + '" data-v="">Semua</button>' +
+        TSDPandu.lipat(op[k][1].map(o => '<button class="chip' + (f[k] === o[0] ? ' aktif' : '') + '" data-f="' + k + '" data-v="' + esc(o[0]) + '">' + (o[2] ? '<i class="titik" style="background:' + o[2] + '"></i>' : '') + esc(polos(o[1])) + '</button>'), 7, 'kat-' + k) + '</div>'; $('#kat-' + k + ' .chips').scrollLeft = gs[k];
     });
     const q = f.q.toLowerCase();
     let hasil = items.filter(it => cocok(it[0], f) && (!q || (it[0] + ' ' + it[1]).toLowerCase().indexOf(q) > -1));
     if (f.urut === 'baru') hasil = hasil.slice().reverse();
+    else if (f.urut !== 'nama' && !f.f0 && !f.f2 && !q && !MUSIM_NATAL) hasil = hasil.filter(it => !khususNatal(it[0])).concat(hasil.filter(it => khususNatal(it[0]))); // di luar musimnya, tema Natal tidak menjadi kartu pertama
     else if (f.urut === 'nama') hasil = hasil.slice().sort((a, b) => a[1].localeCompare(b[1]));
-    $('#kat-jumlah').textContent = hasil.length.toLocaleString('id-ID') + ' template' + (items.length !== hasil.length && f.slug !== 'kartu' ? ' dari ' + items.length.toLocaleString('id-ID') : '');
+    const pilihan = ['f0', 'f1', 'f2', 'f3'].filter(k => f[k]);
+    $('#kat-jumlah').innerHTML = '<span><b>' + hasil.length.toLocaleString('id-ID') + ' desain</b>' + (f.f0 ? ' untuk ' + esc(NAMA_ACARA[f.f0].toLowerCase()) : ' siap pilih') + '</span>' + (pilihan.length ? '<button type="button" class="kat-hapus" id="kat-hapus">Hapus pilihan</button>' : '');
+    if ($('#kat-hapus')) $('#kat-hapus').onclick = () => { pilihan.forEach(k => { f[k] = ''; }); S.halaman = 1; gambarKatalog(); };
     const tampil = hasil.slice(0, S.halaman * PER);
-    $('#kat-grid').innerHTML = tampil.length ? tampil.map(it => kartuTpl(it, it[2] >= 3 ? 'Terlaris' : '')).join('') : '<div class="kosong-box" style="grid-column:1/-1">' + T.ikon('search') + '<p>Tidak ada template yang cocok. Coba ubah filter.</p></div>';
+    $('#kat-grid').innerHTML = tampil.length ? tampil.map(it => kartuTpl(it, it[2] >= 3 ? 'Terlaris' : '')).join('') : '<div class="kosong-box" style="grid-column:1/-1">' + T.ikon('search') + '<p>Belum ada yang pas. Kurangi satu pilihan, atau <a href="#/masukan/desain">minta tema baru</a>.</p></div>';
+    $('#kat-lagi').hidden = tampil.length >= hasil.length;
+  }
+  const TAG = { merah: '#D43B45', pink: '#F0679B', oranye: '#F2843A', kuning: '#F5C518', emas: '#D9A62E', hijau: '#3E9A5B', tosca: '#17A398', biru: '#2F6FD6', ungu: '#8A5FD0', coklat: '#8F5A36', hitam: '#22222A', abu: '#9AA3B2', putih: '#FFFFFF' };
+  function gambarKatalogSp(f, items) {
+    const s = f.s = f.s || {}, q = f.q.toLowerCase().split(/\s+/).filter(Boolean), P = items.map(it => [it, E.parse(it[0])]).filter(x => x[1] && x[1].sp), warna = [];
+    ['f0', 'f1', 'f2', 'f3'].forEach(k => { $('#kat-' + k).innerHTML = ''; }); $('#kat-saring').hidden = true; P.forEach(x => { const t = x[1].pal.tag; if (!warna.find(w => w[0] === t)) { const d = E.D.palet.find(z => z.tag === t); warna.push([t, t[0].toUpperCase() + t.slice(1), TAG[t] || (d ? d.c.pr : x[1].pal.c.pr)]); } }); warna.sort((a, b) => Object.keys(TAG).indexOf(a[0]) - Object.keys(TAG).indexOf(b[0]));
+    const teks = p => { const t = p.sx; return (E.nama(p.kode) + ' ' + p.kode + ' ' + t.deskripsi + ' ' + PD.label(p).join(' ') + ' ' + (t.untuk || []).map(namaP).join(' ') + ' ' + p.pal.tag).toLowerCase(); }, cari = p => !q.length || (h => q.every(w => h.indexOf(w) > -1))(teks(p));
+    TSDPandu.panel($('#kat-pandu'), { slug: f.slug, s, warna, hitung: z => { const ds = {}; P.forEach(x => { if (cocokSp(x[1], f.slug, z)) ds[x[1].X] = 1; }); return Object.keys(ds).length; },
+      ubah: (k, v) => { if (v) s[k] = v; else delete s[k]; if (k === 'untuk') { ['momen', 'bentuk', 'gaya'].forEach(z => { if (s[z] && !P.some(x => cocokSp(x[1], f.slug, s))) delete s[z]; }); } S.halaman = 1; gambarKatalog(); }, hapus: () => { f.s = {}; S.halaman = 1; gambarKatalog(); }, bebas: () => T.toast('Buka salah satu desain, lalu ketuk “Ganti warna sendiri”. Warna utama, aksen, latar, dan logamnya bebas.', 'info', 6000) });
+    let hasil = P.filter(x => cocokSp(x[1], f.slug, s) && cari(x[1])).map(x => x[0]); const ds = {}; hasil.forEach(it => { ds[E.parse(it[0]).X] = 1; });
+    if (f.urut === 'baru') hasil = hasil.slice().sort((a, b) => { const x = E.parse(a[0]), y = E.parse(b[0]); return x.V - y.V || y.X - x.X; }); else if (f.urut === 'nama') hasil = hasil.slice().sort((a, b) => a[1].localeCompare(b[1])); else hasil = PD.urut(hasil, f.lini, s);
+    $('#kat-jumlah').innerHTML = '<span><b>' + Object.keys(ds).length + ' desain</b> dalam ' + hasil.length.toLocaleString('id-ID') + ' warna siap pilih' + (s.untuk ? ' untuk ' + esc(namaP(s.untuk).toLowerCase()) : '') + '</span>' + (Object.keys(s).length ? '<button type="button" class="kat-hapus" id="kat-hapus">Hapus pilihan</button>' : ''); if ($('#kat-hapus')) $('#kat-hapus').onclick = () => { f.s = {}; S.halaman = 1; gambarKatalog(); };
+    const tampil = hasil.slice(0, S.halaman * PER), batas = s.untuk ? 6 : 0;
+    $('#kat-grid').innerHTML = tampil.length ? tampil.map((it, i) => kartuTpl(it, f.urut === 'populer' && i < batas ? 'Paling cocok' : it[2] >= 3 ? 'Terlaris' : '')).join('') : '<div class="kosong-box" style="grid-column:1/-1">' + T.ikon('search') + '<p>Belum ada desain yang pas. Kurangi satu pilihan, ya.</p></div>';
     $('#kat-lagi').hidden = tampil.length >= hasil.length;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest('#hal-katalog .chip[data-f]');
     if (!b) return;
-    S.filter[b.dataset.f] = b.dataset.v; if (b.dataset.f === 'f2' && S.filter.slug !== 'kartu') { S.filter.f3 = ''; S.filter.f4 = ''; } S.halaman = 1; gambarKatalog();
+    S.filter[b.dataset.f] = b.dataset.v; if (b.dataset.f === 'f2') { S.filter.f3 = ''; S.filter.f4 = ''; } S.halaman = 1; gambarKatalog();
   });
   $('#kat-cari').addEventListener('input', T.debounce(e => { S.filter.q = e.target.value.trim(); S.halaman = 1; gambarKatalog(); }, 250));
   $('#kat-urut').onchange = e => { S.filter.urut = e.target.value; S.halaman = 1; gambarKatalog(); };
@@ -342,30 +399,30 @@
   // ---------- Detail template ----------
   let ctrlDetail = null;
   function halDetail(params) {
-    const kode = String(params[0] || '').toUpperCase(), f = E.parse(kode);
+    const kode = String(params[0] || '').toUpperCase(), f = E.parse(kode); $('#det-bar').hidden = true; $('#det-atas').innerHTML = '';
+    if (f && E.pensiun(kode)) { T.toast('Desain ' + kode + ' sudah diganti dengan versi baru yang lebih bagus.', 'info', 5000); location.replace('#/t/' + E.pengganti(kode)); return; }
     T.tampil('hal-detail');
     $('#det-aksi').hidden = true;
-    if (!f) { $('#det-info').innerHTML = '<div class="info-box err">Kode template tidak valid.</div>'; return; }
+    if (!f) { $('#det-info').innerHTML = '<div class="info-box err">Desain ini tidak ditemukan. <a href="#/katalog/undangan">Lihat semua desain</a></div>'; return; }
     const info = E.info(kode), kats = (E.D.kategori[f.lini] || []).filter(k => f.lini !== 'KALENDER' || !!k.bulan === !!f.kb), UC = window.TSDUcapan;
     const P = f.lini === 'UNDANGAN' && S.personal && S.personal.isian ? S.personal : null;
     const katAwal = P ? P.kategori : f.sig ? f.sg.cocok[0] : f.kon ? f.kn.cocok[0] : f.sp ? f.sx.cocok[0] : kats[0].id;
-    const kat = (S.co && S.co.kode === kode && S.co.kategori) || katAwal;
+    const katS = f.lini === 'UNDANGAN' ? !P && S.filter.f0 : f.sp && S.filter.s && S.filter.lini === f.lini && (S.filter.s.momen || S.filter.s.tujuan), kat = (S.co && S.co.kode === kode && S.co.kategori) || (katS && kats.some(k => k.id === katS) ? katS : katAwal);
     const und = f.lini === 'UNDANGAN';
     const DT = { format: (S.co && S.co.kode === kode && S.co.format) || (f.sig && f.sg.story ? 'story' : f.kon ? f.kn.format : 'gulir'), warna: E.warnaBersih(S.wrn && S.wrn.kode === kode ? S.wrn.w : S.co && S.co.kode === kode && S.co.isian && S.co.isian.warna) };
-    if (f.sp && !f.kb && UC) { const lm = S.co && S.co.kode === kode && S.co.isian; DT.untuk = (lm && lm.untuk) || (S.filter.slug && PENERIMA[S.filter.f3] && (!f.sx.untuk || f.sx.untuk.indexOf(S.filter.f3) > -1) ? S.filter.f3 : f.sx.untuk ? f.sx.untuk[0] : 'pasangan'); DT.kata = 0; }
+    if (f.sp && !f.kb && UC) { const lm = S.co && S.co.kode === kode && S.co.isian; DT.untuk = (lm && lm.untuk) || (S.filter.s && PENERIMA[S.filter.s.untuk] && (!f.sx.untuk || f.sx.untuk.indexOf(S.filter.s.untuk) > -1) ? S.filter.s.untuk : f.sx.untuk ? f.sx.untuk[0] : 'pasangan'); DT.kata = 0; }
     const contoh = k => { let d = P ? OTO.dataPratinjau('UNDANGAN', k, kode, P.isian) : E.contoh(f.lini, k, f.tema, E.agamaDari(k, f)); if (f.br) d = E.contohDesain(kode, k, d); if (f.sp && !f.kb && UC && DT.untuk) { const u = UC.contoh(f, k, DT.untuk), a = UC.ambil(DT.untuk, k)[DT.kata % UC.ambil(DT.untuk, k).length]; Object.assign(d, { untuk: DT.untuk, penerima: u.penerima, pengirim: u.pengirim, judul: a[0], pesan: a[1] }); } if (f.ku && DT.nama) d.penerima = DT.nama; if (und) d.format = DT.format; const lg = window.TSDMusik && TSDMusik.saran(f, k, 1)[0]; d.musik = lg ? lg.id : ''; if (DT.warna) d.warna = DT.warna; return d; };
     const pr = P && persUnd();
     if (ctrlDetail) ctrlDetail.destroy();
     ctrlDetail = E.mount($('#det-host'), { kode, kategori: kat, mode: 'preview', data: contoh(kat), branding: '' });
     const ganti = k => '#/t/' + k;
-    let pilihWarna, pilihTema = '';
+    let pilihWarna, pilihTema = '', serupa = '';
     if (f.kon) {
       pilihWarna = f.kn.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
       pilihTema = '<h3 style="margin-top:12px">' + (NAMA_LAIN[(seriDari(f) || [])[1]] || 'Konsep lain') + '</h3><div class="chips" style="flex-wrap:wrap">' + E.D.konsep.filter(t => (t.seri || '') === (f.kn.seri || '')).map(t => '<a class="chip ' + (f.K === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ kon: true, K: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
     } else if (f.sp) {
-      const L = (f.lini === 'KADO' ? E.D.kadoSpesial : E.D.kalSpesial).filter(t => f.ku ? t.jenis === 'kartu' : f.kb ? t.jenis === 'bulan' : f.lini === 'KADO' ? t.jenis !== 'kartu' : !t.jenis);
       pilihWarna = f.sx.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
-      pilihTema = '<h3 style="margin-top:12px">' + (f.ku ? 'Kartu lain' : f.kb ? 'Kalender setahun lain' : f.lini === 'KADO' ? 'Kado lain yang bisa dimainkan' : 'Kalender bergambar lain') + '</h3><div class="chips" style="flex-wrap:wrap">' + L.map(t => '<a class="chip ' + (f.X === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ sp: true, lini: f.lini, X: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
+      serupa = '<div class="kotak" id="det-serupa"><h3>' + (f.ku ? 'Kartu lain yang mirip' : f.lini === 'KADO' ? 'Kado lain yang mirip' : 'Kalender lain yang mirip') + '</h3><div class="grid-serupa">' + PD.serupa(f, 6, { untuk: DT.untuk }).map(t => { const k = E.kode({ sp: true, lini: f.lini, X: t.id, V: Math.max(1, t.varian.findIndex(v => v.tag === f.pal.tag) + 1) }); return '<a href="' + ganti(k) + '">' + E.thumb(k) + '<b>' + esc(t.nama) + '</b></a>'; }).join('') + '</div></div>';
     } else if (f.sig) {
       pilihWarna = f.sg.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
       pilihTema = '<h3 style="margin-top:12px">Tema Signature lain</h3><div class="chips" style="flex-wrap:wrap">' + E.D.signature.map(t => '<a class="chip ' + (f.S === t.id ? 'aktif' : '') + '" href="' + ganti(E.kode({ sig: true, S: t.id, V: 1 })) + '">' + esc(t.nama) + '</a>').join('') + '</div>';
@@ -380,24 +437,30 @@
     const cocokKat = f.sig ? f.sg.cocok : f.kon ? f.kn.cocok : f.sp ? f.sx.cocok : null, urutKat = cocokKat ? kats.slice().sort((x, y) => (cocokKat.indexOf(y.id) > -1) - (cocokKat.indexOf(x.id) > -1)) : kats;
     const opsiKat = und ? [...new Set(urutKat.map(k => k.grup || ''))].map(g => '<optgroup label="' + esc(g || 'Lainnya') + '">' + urutKat.filter(k => (k.grup || '') === g).map(k => '<option value="' + k.id + '"' + (k.id === kat ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('') + '</optgroup>').join('')
       : kats.map(k => '<option value="' + k.id + '"' + (k.id === kat ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('');
+    const jalurS = () => { const z = S.filter.lini === f.lini && S.filter.slug === slugDari(f) && S.filter.s; return z && Object.keys(z).length ? '/' + ['untuk', 'momen', 'bentuk', 'tujuan', 'gaya'].map(k => z[k]).filter(Boolean).join('/') : ''; };
     const urSig = f.sig && window.TSDMewah ? window.TSDMewah.uraian(f) : null;
-    $('#det-info').innerHTML = '<a href="#/katalog/' + slugDari(f) + (f.sig ? '/signature' : seriDari(f) ? '/' + seriDari(f)[0] : f.kon ? '/konsep' : f.ku ? '' : f.kb ? '/bulanan' : f.sp ? '/spesial' : '') + '" class="btn kecil garis">' + T.ikon('kiri', 16) + ' Kembali ke katalog</a>' +
-      (f.sig ? '<div style="margin-top:14px"><span class="lbl-sig">✦ Seri Signature</span></div>' : seriDari(f) ? '<div style="margin-top:14px"><span class="' + seriDari(f)[3] + '">' + seriDari(f)[4] + '</span></div>' : f.sp ? '<div style="margin-top:14px"><span class="lbl-sp">' + (f.ku ? '💌 Kartu Ucapan' : f.kb ? '📅 Kalender setahun' : '🎮 Bisa dimainkan') + (f.sx.gaya ? ' · ' + GAYA32[f.sx.gaya].replace(/^\S+ /, '') : '') + '</span></div>' : f.kon ? '<div style="margin-top:14px"><span class="lbl-kon">◆ Seri Konsep</span></div>' : '') +
-      '<h1 style="margin-top:' + (f.sig || f.kon || f.sp ? 8 : 14) + 'px">' + esc(E.nama(kode)) + '</h1><p class="mut">' + esc(labelDari(f)) + ' · <code>' + esc(kode) + '</code></p>' +
-      (f.sig ? '<p style="margin:8px 0 0">' + esc(f.sg.deskripsi) + '</p>' : f.kon ? '<p style="margin:8px 0 0">' + esc(f.kn.deskripsi) + '</p>' : f.sp ? '<p style="margin:8px 0 0">' + esc(f.sx.deskripsi) + '</p>' : '') +
-      (pr ? '<div class="info-box ok" style="margin-top:12px">✨ Pratinjau memakai datamu: <b>' + esc(pr.nama) + '</b>' + (pr.tgl ? ' · ' + esc(pr.tgl) : '') + '. <a href="#/katalog/undangan">Ubah atau lihat di desain lain</a></div>' : '') +
-      '<div class="spek">' + [info.pembuka && 'Pembuka: ' + info.pembuka, urSig && 'Bingkai: ' + urSig.bingkai, urSig && 'Bunga: ' + urSig.bunga, !urSig && info.tema && 'Tema ' + info.tema, !urSig && info.layout && 'Layout ' + info.layout, !urSig && info.ornamen && 'Ornamen ' + info.ornamen, info.wadah && 'Wadah ' + info.wadah, info.animasi && 'Animasi ' + info.animasi, 'Palet ' + info.palet].filter(Boolean).map(x => T.badge(x, 'info')).join('') + '</div>' +
-      '<div class="kotak"><h3>' + (f.sig || f.kon || f.sp ? 'Pilih varian warna' : 'Coba warna lain') + '</h3><div class="chips" style="flex-wrap:wrap">' + pilihWarna + '</div>' + (window.TSDWarna ? '<details class="wr-lipat" id="det-warna"' + (DT.warna ? ' open' : '') + '><summary><b>🎨 Ganti warna sendiri</b><small>Palet di atas hanya saran. Dominan, aksen, dan latar bebas kamu ganti.</small></summary><div id="det-warna-isi"></div></details>' : '') + pilihTema + '</div>' +
-      (und && window.TSDPoster ? '<div class="kotak jt-poster"><div><h3>Termasuk kartu ucapan &amp; konten medsos</h3><p class="mut kecil">Save the date, terima kasih, dan hitung mundur dari desain yang sama, dalam ukuran kartu, feed, dan Story.</p></div><button type="button" class="btn kecil garis" id="det-poster">Lihat contohnya</button></div>' : '') +
-      (f.sp && !f.kb && UC ? '<div class="kotak dt-untuk"><h3>Untuk siapa?</h3><div class="chips" style="flex-wrap:wrap" id="det-untuk">' + Object.keys(PENERIMA).filter(k => !f.sx.untuk || f.sx.untuk.indexOf(k) > -1).map(k => '<button type="button" class="chip" data-u="' + k + '">' + PENERIMA[k] + '</button>').join('') + '</div><label class="fld" style="margin-top:12px"><span>Nama penerima (langsung terlihat di pratinjau)</span><input class="inp" id="det-nama" maxlength="40" placeholder="contoh: Rani"></label><p class="dt-kata" id="det-kata"></p><button type="button" class="btn kecil garis" id="det-lain">↻ Kata-kata lain</button></div>' : '') +
-      (f.ku ? '<div class="kotak jt-poster"><div><h3>Termasuk gambar siap kirim</h3><p class="mut kecil">Selain halaman web yang bisa dibuka seperti kartu lipat, kamu dapat gambar PNG bagian depan dan isinya untuk WhatsApp, feed, dan Story. Unduh dari editor setelah memesan.</p></div></div>' : '') +
-      (f.kb ? '<div class="kotak"><h3>Yang bisa kamu isi</h3><ul class="dt-fitur"><li><b>Tanggal penting</b> sampai 150, dengan ikon dan hitung mundur</li><li><b>Target dan kebiasaan</b> yang bisa dicentang di HP</li><li><b>Tabungan</b> dengan setoran per bulan</li><li>Hari libur nasional dan cuti bersama 2027 sudah terpasang</li><li>Tombol simpan semua tanggal ke kalender HP</li></ul></div>' : '') +
-      '<div class="kotak"><label class="fld"><span>' + (f.kb ? 'Tujuan kalender' : 'Jenis acara / momen') + '</span><select id="det-kat">' + opsiKat + '</select><small>Isi contoh di pratinjau menyesuaikan pilihan ini' + (und ? ', termasuk salam pembuka sesuai agama/adat.' : '.') + '</small></label>' +
-      '<h3 style="margin-top:16px">Pilih paket</h3><div class="paket-list" id="det-paket">' + T.skeleton(2, 'baris') + '</div>' +
-      '<button class="btn utama blok" id="det-pakai">' + T.ikon('sparkle', 18) + ' Pakai template ini</button>' +
-      '<p class="mut kecil" style="margin-top:10px;text-align:center">Tidak perlu akun. Link editor pribadi dikirim ke WhatsApp setelah pembayaran.</p>' +
-      '<a class="btn garis blok" style="margin-top:10px" href="#/buat/' + slugDari(f) + '/' + kode + '">✨ Isi otomatis dengan data saya</a></div>';
-    $('#det-info').insertAdjacentHTML('beforeend', '<div class="kotak" id="det-musik" hidden></div><div class="kotak" id="det-ulasan" hidden></div>');
+    const label = f.sig ? '<span class="lbl-sig">Seri Signature</span>' : seriDari(f) ? '<span class="' + seriDari(f)[3] + '">' + seriDari(f)[4] + '</span>' : f.sp ? '<span class="lbl-sp">' + esc(PD.label(f).join(' · ')) + '</span>' : f.kon ? '<span class="lbl-kon">Seri Konsep</span>' : '<span class="lbl-sp">Tema ' + esc(info.tema || '') + '</span>';
+    const ketDet = f.sig ? f.sg.deskripsi : f.kon ? f.kn.deskripsi : f.sp ? f.sx.deskripsi : 'Tema ' + (info.tema || '') + ' dengan ornamen ' + String(info.ornamen || '').toLowerCase() + '. Warna dan isinya bisa kamu ganti sendiri.';
+
+    $('#det-atas').innerHTML = '<a href="#/katalog/' + slugDari(f) + (f.sig ? '/signature' : seriDari(f) ? '/' + seriDari(f)[0] : f.kon ? '/konsep' : f.sp ? jalurS() : '') + '" class="det-kembali">' + T.ikon('kiri', 18) + ' Kembali ke katalog</a>';
+    const lagi = [und && window.TSDPoster && ['Termasuk kartu ucapan &amp; konten medsos', 'Save the date, terima kasih, dan hitung mundur dari desain yang sama.', '<button type="button" class="btn kecil garis" id="det-poster">Lihat contohnya</button>'], f.ku && ['Termasuk gambar siap kirim', 'Selain link kartu, kamu dapat gambar PNG untuk WhatsApp, feed, dan Story.', ''], f.sp && !f.kb && !f.ku && ['Bisa dimainkan penerimanya', 'Kado dibuka dengan sentuhan, lalu muncul ucapan, foto, dan lagu darimu.', ''], f.sig && urSig && ['Pembuka seperti film pendek', urSig.pembuka ? esc(urSig.pembuka) + '. ' : 'Pembuka: ' + esc(info.pembuka || '') + '. Bingkai ' + esc(urSig.bingkai) + ', bunga ' + esc(urSig.bunga) + '.', '']].filter(Boolean);
+    $('#det-info').innerHTML = '<div class="det-kepala">' + label + '<h1>' + esc(E.nama(kode)) + '</h1><p>' + esc(ketDet) + '</p>' +
+      '<ul class="nilai-mini"><li>Bisa custom warna</li><li>' + esc(alasan(f)) + '</li>' + (f.kb && ['meja', 'dinding'].indexOf(f.sx.bentuk) > -1 ? '<li>Bisa dicetak A4</li>' : '') + '</ul>' +
+      '<div class="det-beli"><span><small>Mulai</small><b data-hd></b><small class="det-sekali">sekali bayar</small></span><button type="button" class="btn utama" id="det-atur">Atur Warna &amp; Pesan</button></div>' +
+      (pr ? '<div class="info-box ok">' + T.ikon('check') + '<span>Contoh ini memakai namamu: <b>' + esc(pr.nama) + '</b>' + (pr.tgl ? ' · ' + esc(pr.tgl) : '') + '. <a href="#/katalog/undangan">Ubah</a></span></div>' : '') + '</div>' +
+      '<div class="kotak langkah-det" id="det-l1"><h3>Atur warnanya</h3><p class="mut kecil">Ketuk salah satu, contohnya langsung berubah.</p><div class="chips lentur">' + pilihWarna + '</div>' + (window.TSDWarna ? '<details class="wr-lipat" id="det-warna"' + (DT.warna ? ' open' : '') + '><summary><b>Custom Warna</b><small>Pilih sendiri warna utama, aksen, latar' + (f.sp ? ', dan logamnya' : '') + '.</small></summary><div id="det-warna-isi"></div></details>' : '') + '</div>' +
+      '<div class="kotak langkah-det"><h3>' + (und ? 'Untuk acara apa?' : f.kb ? 'Untuk tujuan apa?' : f.lini === 'KALENDER' ? 'Menuju hari apa?' : 'Untuk siapa?') + '</h3>' +
+      (f.sp && !f.kb && UC ? '<div class="dt-untuk"><div class="chips lentur" id="det-untuk">' + Object.keys(PENERIMA).filter(k => !f.sx.untuk || f.sx.untuk.indexOf(k) > -1).map(k => '<button type="button" class="chip" data-u="' + k + '">' + PENERIMA[k] + '</button>').join('') + '</div><label class="fld"><span>Nama penerima</span><input class="inp" id="det-nama" maxlength="40" placeholder="contoh: Rani"><small>Langsung terlihat di contoh.</small></label></div>' : '') +
+      '<label class="fld"><span>' + (und ? 'Jenis acara' : f.kb ? 'Tujuan kalender' : 'Momen') + '</span><select id="det-kat">' + opsiKat + '</select>' + (und ? '<small>Isi contoh dan salam pembukanya ikut menyesuaikan.</small>' : '') + '</label>' +
+      (f.sp && !f.kb && UC ? '<p class="dt-kata" id="det-kata"></p><button type="button" class="btn kecil garis" id="det-lain">Ganti kata-kata</button>' : '') + '</div>' +
+      '<div class="kotak langkah-det" id="det-l3"><h3>Pilih paketnya</h3><div class="paket-list" id="det-paket">' + T.skeleton(2, 'baris') + '</div>' +
+      '<button class="btn utama blok besar" id="det-pakai">Pesan Sekarang<span data-hp></span></button>' +
+      '<p class="det-janji">Tanpa daftar akun. Bayar lewat Lynk.id, lalu link editor dikirim ke WhatsApp setelah pembayaran dicek.</p>' +
+      '<a class="btn garis blok" href="#/buat/' + slugDari(f) + '/' + kode + '">Isikan otomatis untukku</a></div>' +
+      (lagi.length ? '<div class="kotak det-lagi">' + lagi.map(x => '<div class="jt-poster"><div><h3>' + x[0] + '</h3><p class="mut kecil">' + x[1] + '</p></div>' + x[2] + '</div>').join('') + '</div>' : '') +
+      (f.kb ? '<div class="kotak"><h3>Yang bisa kamu isi</h3><ul class="dt-fitur"><li><b>Tanggal penting</b> sampai 150, dengan ikon dan hitung mundur</li><li><b>Target dan kebiasaan</b> yang bisa dicentang di HP</li><li><b>Tabungan</b> dengan setoran per bulan</li><li>Libur nasional dan cuti bersama 2027 sudah terpasang</li><li>Simpan semua tanggal ke kalender HP</li><li>Cetak 12 halaman A4 atau simpan sebagai PDF</li></ul></div>' : '') +
+      (pilihTema ? '<details class="kotak det-tema"><summary><h3>Lihat tema lain dari seri ini</h3></summary>' + pilihTema + '</details>' : '') + '<p class="det-kode mut kecil">Kode desain: <code>' + esc(kode) + '</code></p>';
+    $('#det-info').insertAdjacentHTML('beforeend', serupa + '<div class="kotak" id="det-musik" hidden></div><div class="kotak" id="det-ulasan" hidden></div>');
     const musikDetail = k => {
       const el = $('#det-musik'), L = window.TSDMusik ? TSDMusik.saran(f, k, 3) : []; if (!el) return;
       el.hidden = !L.length;
@@ -421,7 +484,7 @@
       // Tombol format tampilan (Gulir / Story) + putar pembuka
       const aksi = $('#det-aksi');
       aksi.hidden = false;
-      aksi.innerHTML = '<div class="fmt-tgl" role="group" aria-label="Format tampilan"><button type="button" data-fmt="gulir">Gulir</button><button type="button" data-fmt="story">📱 Story</button><button type="button" data-fmt="aplikasi">▦ Aplikasi</button></div><button type="button" class="btn kecil garis" id="det-putar">▶ Putar pembuka</button>';
+      aksi.innerHTML = '<div class="fmt-tgl" role="group" aria-label="Format tampilan"><button type="button" data-fmt="gulir">Gulir</button><button type="button" data-fmt="story">Story</button><button type="button" data-fmt="aplikasi">Aplikasi</button></div><button type="button" class="btn kecil garis" id="det-putar">▶ Putar pembuka</button>';
       const tandaiFmt = () => $$('#det-aksi [data-fmt]').forEach(b => b.classList.toggle('aktif', b.dataset.fmt === DT.format));
       tandaiFmt();
       $$('#det-aksi [data-fmt]').forEach(b => { b.onclick = () => { DT.format = b.dataset.fmt; tandaiFmt(); ctrlDetail.update(contoh(katSkrg()), { putar: false }); }; });
@@ -430,8 +493,14 @@
     paket(list => {
       const pk = (list || []).filter(p => paketCocok(p, f.lini, kode));
       const ia = indeksAwal(pk);
+      const hm = hargaMulai(kode, f), segarHp = () => { const x = $('#det-paket input:checked'), p = x && pk.find(q => q.id === x.value); $('[data-hp]', $('#det-info')).textContent = p ? ' · ' + T.rp(p.harga) : ''; };
+      if (hm) { $('[data-hd]', $('#det-info')).textContent = T.rp(hm); $('#det-bar-harga').textContent = T.rp(hm); } else $('.det-beli>span', $('#det-info')).hidden = true;
+      $('#det-paket').onchange = segarHp; setTimeout(segarHp, 0);
       $('#det-paket').innerHTML = pk.length ? pk.map((p, i) => kartuPilihPaket(p, 'paket', i === ia)).join('') : '<p class="mut">Paket ' + (f.sig ? 'Signature ' : '') + 'belum tersedia.</p>';
     });
+    // Bilah beli di HP: mengantar ke langkah berikutnya, lalu menjadi tombol pesan saat paket sudah terlihat
+    const keAtur = () => $('#det-l1').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#det-atur').onclick = keAtur; pasangBar(keAtur);
+    tenang($('#tenang-detail'), 'desain', 'Halo admin, saya mau tanya dulu tentang desain ' + E.nama(kode) + ' (' + kode + ').');
     $('#det-pakai').onclick = () => {
       const pk = $('#det-paket input:checked');
       if (!pk) return T.toast('Pilih paket dulu.', 'err');
@@ -444,6 +513,12 @@
       T.ls.set('co', S.co);
       T.go('#/checkout');
     };
+  }
+  let amatBar = null;
+  function pasangBar(keAtur) {
+    const bar = $('#det-bar'), btn = $('#det-bar-btn'); bar.hidden = false; btn.textContent = 'Atur Warna & Pesan'; btn.onclick = keAtur; if (amatBar) amatBar.disconnect(); if (!('IntersectionObserver' in window)) return;
+    amatBar = new IntersectionObserver(es => es.forEach(e => { if (e.target.id === 'det-pakai' || e.target.id === 'tenang-detail') { e.target._t = e.isIntersecting; bar.classList.toggle('turun', !!($('#det-pakai') || {})._t || !!$('#tenang-detail')._t); } else { const lewat = e.isIntersecting || e.boundingClientRect.top < 0; btn.textContent = lewat ? 'Pesan Sekarang' : 'Atur Warna & Pesan'; btn.onclick = lewat ? () => { const p = $('#det-paket input:checked'); if (p) $('#det-pakai').click(); else $('#det-l3').scrollIntoView({ behavior: 'smooth' }); } : keAtur; } }), { rootMargin: '0px 0px -80px 0px' });
+    [$('#det-l3'), $('#det-pakai'), $('#tenang-detail')].forEach(x => amatBar.observe(x));
   }
   function fiturTeks(p) {
     const f = p.fitur || {}, o = [];
@@ -470,8 +545,8 @@
   const B = { lini: 'UNDANGAN', kategori: 'pernikahan', cerita: '', f: {}, pref: {}, manual: {}, liniManual: false, seed: 7, pilih: '', pilihManual: false, rek: [], ctrl: null, ctrlLini: '', items: {}, siap: false };
   const CONTOH_CERITA = {
     UNDANGAN: 'Contoh: Undangan nikah Rani Lestari & Dimas Pratama, 14 Februari 2027 jam 09.00 di Gedung Melati Jakarta. Nuansa islami, warna hijau sage.',
-    KADO: 'Contoh: Kartu ucapan terima kasih untuk Ibu dari Dimas, bergaya cat air. Atau: kado ulang tahun untuk Rani, gelitik monster, warna pink.',
-    KALENDER: 'Contoh: Kalender keluarga 2027 bergaya adat, warna hijau. Atau: kalender Ramadhan buat Mas Arif mulai 08/02/2027.'
+    KADO: 'Contoh: Hampers terima kasih untuk Ibu dari Dimas, bergaya adat. Atau: kado ulang tahun untuk Bima, telur naga, warna hijau.',
+    KALENDER: 'Contoh: Kalender meja 2027 bergaya batik, warna coklat. Atau: kalender Ramadhan buat Mas Arif mulai 08/02/2027.'
   };
   const OTO = window.Otomatis;
   function halBuat(params) {
@@ -481,7 +556,7 @@
     const pl = LINI[params[0]], pk = params[1] && E.parse(params[1]);
     if (pl && pl !== B.lini) { B.lini = pl; B.liniManual = true; B.kategori = (E.D.kategori[pl][0] || {}).id; B.f = {}; B.pref = params[0] === 'kartu' ? { jenis: 'kartu' } : {}; B.manual = params[0] === 'kartu' ? { jenis: 1 } : {}; }
     if (pk && pk.sp && pk.lini === B.lini && !pk.sx.cocok.includes(B.kategori)) { B.kategori = pk.sx.cocok[0]; B.manual.kategori = 1; } if (pk && pk.ku) B.pref.jenis = 'kartu';
-    if (pk && pk.lini === B.lini) { B.pilih = pk.kode; B.pilihManual = true; if (pk.tema) { B.pref.tema = pk.tema; B.manual.tema = 1; } if (pk.sig) { B.pref.signature = '1'; B.manual.signature = 1; } if (pk.kon) { B.pref.konsep = String(pk.K); B.manual.konsep = 1; delete B.pref.tema; } if (pk.sp) { B.pref.spesial = String(pk.X); B.manual.spesial = 1; delete B.pref.wadah; } }
+    if (pk && pk.lini === B.lini) { B.pilih = pk.kode; B.pilihManual = true; if (pk.tema) { B.pref.tema = pk.tema; B.manual.tema = 1; } if (pk.sig) { B.pref.signature = '1'; B.manual.signature = 1; } if (pk.kon) { B.pref.konsep = String(pk.K); B.manual.konsep = 1; delete B.pref.tema; } if (pk.sp) { B.pref.spesial = String(pk.X); B.manual.spesial = 1; delete B.pref.bentuk; } }
     if (!B.siap) { B.siap = true; gambarFormBuat(); } else { gambarDataBuat(); gambarPrefBuat(); }
     hitungRek();
   }
@@ -491,9 +566,9 @@
       '<div class="kotak"><h3><span class="no-l">2</span>Ceritakan keinginanmu</h3><p class="mut kecil">Tulis bebas. Nama, tanggal, tempat, tema, dan warna akan terbaca otomatis.</p><textarea class="inp" id="b-cerita" rows="4" maxlength="600"></textarea><div class="terdeteksi" id="b-deteksi"></div></div>' +
       '<div class="kotak"><h3><span class="no-l">3</span>Periksa datanya</h3><div class="form-grid" id="b-data"></div></div>' +
       '<div class="kotak"><h3><span class="no-l">4</span>Selera desain</h3><div id="b-pref"></div><button type="button" class="btn utama blok" id="b-lihat" style="margin-top:8px">Tampilkan desain untukku</button></div>';
-    $('#buat-hasil').innerHTML = '<div class="kotak hasil-lengket"><div class="seksi-kepala" style="margin-bottom:10px"><div><h3>Desain untukmu</h3><p class="mut kecil" id="b-info">Memuat…</p></div><span class="pb-aksi"><button type="button" class="btn kecil garis" id="b-semua">🖼 Lihat di semua desain</button><button type="button" class="btn kecil garis" id="b-acak">🔀 Acak lagi</button></span></div>' +
+    $('#buat-hasil').innerHTML = '<div class="kotak hasil-lengket"><div class="seksi-kepala" style="margin-bottom:10px"><div><h3>Desain pilihan untukmu</h3><p class="mut kecil" id="b-info">Memuat…</p></div><span class="pb-aksi"><button type="button" class="btn kecil garis" id="b-semua">Lihat di semua tema</button><button type="button" class="btn kecil garis" id="b-acak">Pilihan lain</button></span></div>' +
       '<div class="rek-grid" id="b-rek">' + T.skeleton(8) + '</div><div class="b-pratinjau"><div class="bingkai-hp"><div class="layar-hp"><div id="b-host"></div></div></div></div>' +
-      '<h3 style="margin-top:14px">Pilih paket</h3><div class="paket-list" id="b-paket"></div><button type="button" class="btn utama blok" id="b-lanjut">' + T.ikon('sparkle', 18) + ' Pakai desain ini &amp; lanjut bayar</button>' +
+      '<h3 style="margin-top:14px">Pilih paket</h3><div class="paket-list" id="b-paket"></div><button type="button" class="btn utama blok" id="b-lanjut">' + T.ikon('sparkle', 18) + ' Pakai desain ini &amp; pesan</button>' +
       '<p class="mut kecil" style="text-align:center;margin-top:8px">Setelah pembayaran terverifikasi, desain ini otomatis terisi datamu dan siap dibagikan.</p></div>';
     $$('#b-lini button').forEach(b => { b.onclick = () => { if (B.lini === b.dataset.l) return; B.lini = b.dataset.l; B.liniManual = true; B.kategori = E.D.kategori[B.lini][0].id; B.f = {}; B.pref = {}; B.manual = {}; B.pilih = ''; B.pilihManual = false; terapkanCerita(true); gambarDataBuat(); gambarPrefBuat(); hitungRek(); }; });
     const ta = $('#b-cerita');
@@ -518,7 +593,7 @@
     (h.tokoh || []).forEach((t, i) => { set('tokoh.' + i + '.nama', t.nama); set('tokoh.' + i + '.panggilan', t.nama.split(' ')[0]); });
     if (h.usia && B.kategori === 'ultah') set('tokoh.0.ortu', 'Ulang tahun ke-' + h.usia);
     set('tanggal', h.tanggal); set('jam', h.jam); set('tempat', h.tempat); set('penerima', h.penerima); set('pengirim', h.pengirim); set('mulai', h.mulai);
-    ['tema', 'warna', 'gaya', 'sub', 'wadah', 'spesial', 'signature', 'sigTema', 'konsep', 'format', 'jenis', 'untuk'].forEach(k => { if (!B.manual[k]) { if (h[k] !== undefined) B.pref[k] = h[k]; else if (!diam) delete B.pref[k]; } });
+    ['tema', 'warna', 'gaya', 'sub', 'bentuk', 'spesial', 'signature', 'sigTema', 'konsep', 'format', 'jenis', 'untuk'].forEach(k => { if (!B.manual[k]) { if (h[k] !== undefined) B.pref[k] = h[k]; else if (!diam) delete B.pref[k]; } });
     $('#b-deteksi').innerHTML = B.cerita.trim() ? (OTO.ringkas(h).length ? '<span class="mut kecil">Terbaca:</span> ' + OTO.ringkas(h).map(x => '<span class="badge info">' + esc(x) + '</span>').join(' ') : '<span class="mut kecil">Belum ada yang terbaca. Coba sebutkan nama, tanggal, atau tema.</span>') : '';
   }
   function fieldBuat(k, label, o) {
@@ -532,8 +607,8 @@
     $$('#b-lini button').forEach(b => b.classList.toggle('aktif', b.dataset.l === B.lini));
     $('#b-cerita').placeholder = CONTOH_CERITA[B.lini];
     const kk = E.D.kategori[B.lini], chipKat = k => '<button type="button" class="chip ' + (k.id === B.kategori ? 'aktif' : '') + '" data-kat="' + k.id + '">' + esc(k.nama) + '</button>';
-    $('#b-kat').innerHTML = B.lini === 'UNDANGAN' ? [...new Set(kk.map(k => k.grup))].map(g => '<div class="chips wrap grup-kat"><span class="lbl-grup">' + esc(g) + '</span>' + kk.filter(k => k.grup === g).map(chipKat).join('') + '</div>').join('') : kk.map(chipKat).join('');
-    $$('#b-kat [data-kat]').forEach(b => { b.onclick = () => { B.kategori = b.dataset.kat; B.manual.kategori = 1; if (B.lini === 'KALENDER') { delete B.pref.spesial; delete B.pref.wadah; delete B.pref.gaya; B.pilih = ''; B.pilihManual = false; gambarPrefBuat(); } gambarDataBuat(); hitungRek(); }; });
+    $('#b-kat').innerHTML = B.lini === 'UNDANGAN' ? [...new Set(kk.map(k => k.grup))].map(g => '<div class="chips wrap grup-kat"><span class="lbl-grup">' + esc(g) + '</span><div>' + kk.filter(k => k.grup === g).map(chipKat).join('') + '</div></div>').join('') : kk.map(chipKat).join('');
+    $$('#b-kat [data-kat]').forEach(b => { b.onclick = () => { B.kategori = b.dataset.kat; B.manual.kategori = 1; if (B.lini === 'KALENDER') { delete B.pref.spesial; delete B.pref.bentuk; delete B.pref.gaya; B.pilih = ''; B.pilihManual = false; gambarPrefBuat(); } gambarDataBuat(); hitungRek(); }; });
     let h = '';
     if (B.lini === 'UNDANGAN') {
       const kat = E.D.kategori.UNDANGAN.find(k => k.id === B.kategori) || E.D.kategori.UNDANGAN[0];
@@ -548,10 +623,10 @@
       const nk = B.lini === 'KADO' ? E.naskahKado(B.kategori) : E.naskahKal(B.kategori);
       h += fieldBuat('pengirim', 'Dari (nama kamu)', { lebar: 'setengah', maks: 60, ph: 'Dimas' }) + fieldBuat('penerima', 'Untuk (nama penerima)', { lebar: 'setengah', maks: 60, ph: 'Rani' });
       if (B.lini === 'KADO') h += pilihUntuk() + fieldBuat('pesan', 'Pesan (kosongkan untuk pesan otomatis)', { tipe: 'textarea', ph: nk.pesan }) + fieldBuat('jadwal', 'Jadwal buka (opsional)', { tipe: 'datetime-local', bantu: 'Kado baru bisa dibuka pada waktu ini (jam server WIB).' });
-      else if (!(E.D.kategori.KALENDER.find(k => k.id === B.kategori) || {}).bulan) h += fieldBuat('mulai', 'Amplop pertama dibuka tanggal', { tipe: 'date', bantu: 'Satu amplop terbuka setiap hari mulai tanggal ini.' });
+      else if (!(E.D.kategori.KALENDER.find(k => k.id === B.kategori) || {}).bulan) h += fieldBuat('mulai', 'Kejutan pertama dibuka tanggal', { tipe: 'date', bantu: 'Satu kejutan terbuka setiap hari mulai tanggal ini.' });
     }
     $('#b-data').innerHTML = h;
-    $$('#b-data [data-bu]').forEach(b => { b.onclick = () => { const a = window.TSDUcapan.ambil(b.dataset.bu, B.kategori)[0]; Object.assign(B.f, { untuk: b.dataset.bu, judul: a[0], pesan: a[1] }); B.pref.untuk = b.dataset.bu; B.manual.pesan = 1; gambarDataBuat(); hitungRek(); }; });
+    $$('#b-data [data-bu]').forEach(b => { b.onclick = () => { const a = window.TSDUcapan.ambil(b.dataset.bu, B.kategori)[0]; Object.assign(B.f, { untuk: b.dataset.bu, judul: a[0], pesan: a[1] }); B.pref.untuk = b.dataset.bu; B.manual.pesan = 1; B.pilih = ''; B.pilihManual = false; gambarDataBuat(); gambarPrefBuat(); hitungRek(); }; });
     $$('#b-data [data-bw]').forEach(b => { b.onclick = () => { const a = window.TSDUcapan.ambil(B.f.untuk, B.kategori)[+b.dataset.bw]; Object.assign(B.f, { judul: a[0], pesan: a[1] }); gambarDataBuat(); pratinjauBuat(); }; });
     $$('#b-data [data-bk]').forEach(el => el.addEventListener('input', T.debounce(() => { B.f[el.dataset.bk] = el.value; B.manual[el.dataset.bk] = 1; pratinjauBuat(); }, 250)));
   }
@@ -567,11 +642,16 @@
     let h = '';
     if (B.lini === 'UNDANGAN') h += chipsPref('signature', 'Seri', [['1', '✦ Signature (pembuka sinematik)']], 'Semua') + chipsPref('konsep', 'Seri bergambar', D.konsep.slice().sort((a, b) => urutSeri(a) - urutSeri(b)).map(t => [String(t.id), ({ kartun: t.kel === 'superhero' ? '⚡ ' : '🎈 ', ceria: '🏮 ', gaya: '🎨 ', ilustrasi: '🖼 ', lukis: '🖌 ', pusaka: '❖ ', acara: '📣 ', petualang: '🧭 ', popup: '📖 ' }[t.seri] || '◆ ') + t.nama]), 'Semua') + chipsPref('tema', 'Tema', D.tema.map(t => [t.id, t.nama])) + chipsPref('warna', 'Warna', warna) + chipsPref('gaya', 'Gaya', [...new Set(D.cover.map(c => c.gaya))].map(g => [g, g[0].toUpperCase() + g.slice(1)])) +
       chipsPref('format', 'Tampilan', [['story', '📱 Story (geser seperti Instagram)'], ['aplikasi', '▦ Aplikasi (menu di bawah)']], 'Gulir biasa');
-    else if (B.lini === 'KADO') { const kt = B.pref.jenis === 'kartu'; h += chipsPref('jenis', 'Bentuk', [['main', '🎮 Kado yang dimainkan'], ['kartu', '💌 Kartu ucapan']], 'Semua') + chipsPref('gaya', 'Gaya', Object.keys(GAYA32).filter(g => D.kadoSpesial.some(t => t.gaya === g)).map(g => [g, GAYA32[g]])) + chipsPref('spesial', kt ? '💌 Desain kartu' : '🎮 Desain kado', D.kadoSpesial.filter(t => kt ? t.jenis === 'kartu' : t.jenis !== 'kartu').map(t => [String(t.id), t.nama]), 'Semua') + (kt ? '' : chipsPref('wadah', 'Wadah kado', D.wadahKado.map(w => [w.id, w.nama]))) + chipsPref('warna', 'Warna', warna); }
-    else if ((D.kategori.KALENDER.find(k => k.id === B.kategori) || {}).bulan) h += chipsPref('gaya', 'Gaya', Object.keys(GAYA32).filter(g => D.kalSpesial.some(t => t.gaya === g)).map(g => [g, GAYA32[g]])) + chipsPref('spesial', '📅 Desain kalender', D.kalSpesial.filter(t => t.jenis === 'bulan').map(t => [String(t.id), t.nama]), 'Semua') + chipsPref('warna', 'Warna', warna);
-    else h += chipsPref('spesial', B.lini === 'KADO' ? '🎮 Kado yang bisa dimainkan' : '🎡 Kalender bergambar', (B.lini === 'KADO' ? D.kadoSpesial : D.kalSpesial).filter(t => !t.jenis).map(t => [String(t.id), t.nama]), 'Semua') + chipsPref('wadah', B.lini === 'KADO' ? 'Wadah kado' : 'Bentuk amplop', (B.lini === 'KADO' ? D.wadahKado : D.wadahKal).map(w => [w.id, w.nama])) + chipsPref('warna', 'Warna', warna);
+    else {
+      // Urutan gaya dan bentuk mengikuti penerima yang dipilih
+      const kado = B.lini === 'KADO', kt = B.pref.jenis === 'kartu', bl = !kado && !!(D.kategori.KALENDER.find(k => k.id === B.kategori) || {}).bulan, P1 = PD.PENERIMA[B.pref.untuk], uk = (o, L) => Object.keys(o).sort((x, y) => L ? ((L.indexOf(x) + 99) % 99) - ((L.indexOf(y) + 99) % 99) : 0);
+      const L1 = (kado ? D.kadoSpesial : D.kalSpesial).filter(t => kado ? (kt ? t.jenis === 'kartu' : B.pref.jenis === 'main' ? t.jenis !== 'kartu' : true) : bl === (t.jenis === 'bulan')), BT = PD.BENTUK[B.lini];
+      if (kado) h += chipsPref('jenis', 'Jenis', [['main', '🎁 Kado interaktif'], ['kartu', '💌 Kartu ucapan']], 'Semua');
+      if (!kt && (kado || bl)) h += chipsPref('bentuk', 'Bentuk', uk(BT, P1 && P1.bentuk).filter(b => L1.some(t => t.bentuk === b)).map(b => [b, BT[b][0]]), 'Semua');
+      h += chipsPref('gaya', 'Tema', uk(PD.GAYA, P1 && P1.gaya).filter(z => L1.some(t => t.gaya === z)).map(z => [z, GAYA32[z]])) + chipsPref('spesial', 'Desain', L1.filter(t => (!B.pref.gaya || t.gaya === B.pref.gaya) && (!B.pref.bentuk || kt || t.bentuk === B.pref.bentuk) && (!B.pref.untuk || !t.untuk || t.untuk.indexOf(B.pref.untuk) > -1)).map(t => [String(t.id), t.nama]), 'Semua') + chipsPref('warna', 'Warna', warna);
+    }
     $('#b-pref').innerHTML = h;
-    $$('#b-pref [data-pk]').forEach(b => { b.onclick = () => { const k = b.dataset.pk; if (b.dataset.pv) B.pref[k] = b.dataset.pv; else delete B.pref[k]; if (k === 'tema') delete B.pref.sub; if (k === 'jenis') { delete B.pref.spesial; delete B.pref.wadah; delete B.pref.gaya; } B.manual[k] = 1; if (k === 'format') { gambarPrefBuat(); pratinjauBuat(); return; } B.pilih = ''; B.pilihManual = false; gambarPrefBuat(); hitungRek(); }; });
+    $$('#b-pref [data-pk]').forEach(b => { b.onclick = () => { const k = b.dataset.pk; if (b.dataset.pv) B.pref[k] = b.dataset.pv; else delete B.pref[k]; if (k === 'tema') delete B.pref.sub; if (k === 'jenis') { delete B.pref.spesial; delete B.pref.bentuk; delete B.pref.gaya; } if (k === 'gaya' || k === 'bentuk') delete B.pref.spesial; B.manual[k] = 1; if (k === 'format') { gambarPrefBuat(); pratinjauBuat(); return; } B.pilih = ''; B.pilihManual = false; gambarPrefBuat(); hitungRek(); }; });
   }
   function hitungRek() {
     const lini = B.lini;
@@ -581,9 +661,9 @@
       // Pilihan otomatis mengikuti rekomendasi teratas; pilihan pembeli sendiri dipertahankan.
       if (!B.pilih || !B.pilihManual || E.parse(B.pilih).lini !== lini) { B.pilih = B.rek[0]; B.pilihManual = false; }
       else if (B.rek.indexOf(B.pilih) === -1) { B.rek.unshift(B.pilih); B.rek.length = Math.min(B.rek.length, 12); }
-      $('#b-info').textContent = 'Dipilih dari ' + ((items && items.length) || OTO.daftarKurasi(lini).length).toLocaleString('id-ID') + ' template sesuai keinginanmu';
+      $('#b-info').textContent = 'Dipilih dari ' + ((items && items.length) || OTO.daftarKurasi(lini).length).toLocaleString('id-ID') + ' desain sesuai ceritamu';
       const isi = isianBuat(), prs = lini === 'UNDANGAN' ? E.pers(lini, { tokoh: isi.tokoh, acara: isi.acara }, B.kategori) : (isi.penerima ? { untuk: isi.penerima } : null);
-      $('#b-rek').innerHTML = B.rek.map(k => { const i = E.info(k); return '<button type="button" class="rek-item' + (k === B.pilih ? ' aktif' : '') + '" data-k="' + k + '" title="' + esc(E.nama(k)) + '">' + E.thumb(k, prs) + '<small>' + esc(i.signature ? '✦ ' + i.signature : (i.tema || i.wadah)) + ' · ' + esc(i.palet) + '</small></button>'; }).join('');
+      $('#b-rek').innerHTML = B.rek.map(k => { const i = E.info(k); return '<button type="button" class="rek-item' + (k === B.pilih ? ' aktif' : '') + '" data-k="' + k + '" title="' + esc(E.nama(k)) + '">' + E.thumb(k, prs) + '<small>' + esc(i.signature ? '✦ ' + i.signature : i.spesial || i.tema || i.wadah) + ' · ' + esc(i.palet) + '</small></button>'; }).join('');
       $$('#b-rek .rek-item').forEach(b => { b.onclick = () => { B.pilih = b.dataset.k; B.pilihManual = true; $$('#b-rek .rek-item').forEach(x => x.classList.toggle('aktif', x === b)); pratinjauBuat(); gambarPaketBuat(); }; });
       pratinjauBuat();
       gambarPaketBuat();
@@ -599,7 +679,7 @@
       const pk = (list || []).filter(p => paketCocok(p, lini, kode));
       const ada = pk.some(p => p.id === lama);
       const ia = indeksAwal(pk);
-      $('#b-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket' + (p.sorot ? ' sorot' : '') + '"><input type="radio" name="b-paket" value="' + esc(p.id) + '"' + ((ada ? p.id === lama : i === ia) ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' + (p.label ? ' <span class="badge-label">' + esc(p.label) + '</span>' : '') + '<p class="mut kecil">' + esc(p.slogan || p.deskripsi || '') + '</p></div><span class="harga">' + hargaHtml(p, true) + '</span></label>').join('') : '<p class="mut">Paket ' + (/^SIG-/.test(kode || '') ? 'Signature ' : '') + 'belum tersedia.</p>';
+      $('#b-paket').innerHTML = pk.length ? pk.map((p, i) => '<label class="paket' + (p.sorot ? ' sorot' : '') + '"><input type="radio" name="b-paket" value="' + esc(p.id) + '"' + ((ada ? p.id === lama : i === ia) ? ' checked' : '') + '><div><b>' + esc(p.nama) + '</b>' + (p.label ? ' <span class="badge-label">' + esc(labelPaket(p)) + '</span>' : '') + '<p class="mut kecil">' + esc(p.slogan || p.deskripsi || '') + '</p></div><span class="harga">' + hargaHtml(p, true) + '</span></label>').join('') : '<p class="mut">Paket ' + (/^SIG-/.test(kode || '') ? 'Signature ' : '') + 'belum tersedia.</p>';
     });
   }
   function isianBuat() {
@@ -631,10 +711,10 @@
   const hemat = p => p.normal > p.harga ? Math.round((p.normal - p.harga) / p.normal * 100) : 0;
   const gambarProduk = (p, w) => p.gambar ? '<img src="' + esc(E.img(p.gambar, w)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : T.ikon('file', 64);
   function kartuProduk(p) {
-    const gratis = !p.harga, h = hemat(p);
-    return '<div class="kartu-tpl kartu-produk">' + (h ? '<span class="pita hemat">Hemat ' + h + '%</span>' : '') + '<a class="th" href="#/produk/' + encodeURIComponent(p.id) + '" aria-label="Detail ' + esc(p.nama) + '">' + gambarProduk(p, 700) + '</a>' +
-      '<span class="meta">' + (p.kategori ? '<small class="kat">' + esc(p.isi ? p.isi.length + ' produk · ' + p.kategori : p.kategori) + '</small>' : '') + '<a class="nm" href="#/produk/' + encodeURIComponent(p.id) + '"><b>' + esc(p.nama) + '</b></a><small>' + esc(String(p.deskripsi || '').split('\n')[0]).slice(0, 96) + '</small>' +
-      '<span class="baris-beli"><b class="hg">' + (h ? '<s>' + T.rp(p.normal) + '</s> ' : '') + (gratis ? 'Gratis' : T.rp(p.harga)) + '</b><button class="btn kecil utama" data-beli="' + esc(p.id) + '">' + (gratis ? 'Ambil' : 'Beli') + '</button></span></span></div>';
+    const gratis = !p.harga, h = hemat(p), ke = '#/produk/' + encodeURIComponent(p.id);
+    return '<div class="kartu-tpl kartu-produk kt"><a class="th kt-gbr" href="' + ke + '" aria-label="Lihat isi ' + esc(p.nama) + '">' + gambarProduk(p, 700) + (h ? '<span class="pita hemat">Hemat ' + h + '%</span>' : '') + '</a>' +
+      '<span class="meta"><a class="nm" href="' + ke + '"><b>' + esc(p.nama) + '</b></a><small>' + (p.isi ? '<strong>' + p.isi.length + ' produk sekaligus.</strong> ' : '') + esc(String(p.deskripsi || '').split('\n')[0]) + '</small>' +
+      '<span class="kt-kaki baris-beli"><span class="kt-harga hg">' + (h ? '<s>' + T.rp(p.normal) + '</s> ' : '') + '<b>' + (gratis ? 'Gratis' : T.rp(p.harga)) + '</b></span><button class="kt-aksi" data-beli="' + esc(p.id) + '" aria-label="Ambil sekarang: ' + esc(p.nama) + '">Ambil Sekarang</button></span></span></div>';
   }
   function beliProduk(id) { S.co = { lini: 'UNDUHAN', id_produk: id }; T.ls.set('co', S.co); T.go('#/checkout'); }
   const ikatBeli = el => $$('[data-beli]', el).forEach(b => { b.onclick = () => beliProduk(b.dataset.beli); });
@@ -667,7 +747,7 @@
       const serupa = list.filter(x => x.id !== id && x.kategori === p.kategori).slice(0, 4);
       el.innerHTML = '<a href="#/produk" class="btn kecil garis">' + T.ikon('kiri', 16) + ' Semua produk</a><div class="pd-atas"><div class="pd-gambar">' + gambarProduk(p, 1080) + '</div><div class="pd-info"><small class="kat">' + esc(p.kategori || 'Produk digital') + '</small><h1>' + esc(p.nama) + '</h1>' +
         '<p class="pd-harga">' + (h ? '<s>' + T.rp(p.normal) + '</s>' : '') + '<b>' + (p.harga ? T.rp(p.harga) : 'Gratis') + '</b>' + (h ? '<span class="badge ok">Hemat ' + T.rp(p.normal - p.harga) + '</span>' : '') + '</p>' + (h ? '<p class="mut kecil" style="margin:-6px 0 12px">Harga coret = jumlah harga satuan isi paket.</p>' : '') +
-        '<div class="hero-aksi"><button class="btn utama" data-beli="' + esc(p.id) + '">' + (p.harga ? 'Beli sekarang' : 'Ambil gratis') + '</button><button class="btn" id="pd-bagi">' + T.ikon('send', 18) + ' Bagikan</button></div>' +
+        '<div class="hero-aksi"><button class="btn utama" data-beli="' + esc(p.id) + '">' + 'Ambil Sekarang' + '</button><button class="btn" id="pd-bagi">' + T.ikon('send', 18) + ' Bagikan</button></div>' +
         '<ul class="pd-janji"><li>' + T.ikon('check', 16) + ' Sekali bayar lewat Lynk.id</li><li>' + T.ikon('check', 16) + ' Link pribadi dikirim ke WhatsApp & email</li>' + (p.alat ? '<li>' + T.ikon('check', 16) + ' Bisa dibuka langsung di browser HP</li>' : '') + '</ul>' + htmlDesk(p.deskripsi) + '</div></div>' +
         (p.isi ? '<h2 class="pd-jd">Isi paket (' + p.isi.length + ' produk)</h2><div class="pd-isi">' + p.isi.map(i => { const x = cari(i); return x ? '<a href="#/produk/' + encodeURIComponent(i) + '"><span class="gb">' + gambarProduk(x, 240) + '</span><span><b>' + esc(x.nama) + '</b><small>' + esc(String(x.deskripsi || '').split('\n')[0]).slice(0, 110) + '</small></span><em>' + (x.harga ? T.rp(x.harga) : 'Gratis') + '</em></a>' : ''; }).join('') +
           '<div class="tot"><span>Harga satuan</span><s>' + T.rp(p.normal) + '</s></div><div class="tot b"><span>Harga paket</span><b>' + T.rp(p.harga) + '</b></div></div>' : '') +
@@ -683,7 +763,7 @@
   function halProduk(params) {
     if (params && params[0] && params[0] !== 'kategori') return halProdukDetail(decodeURIComponent(params[0]));
     if (params && params[0] === 'kategori' && params[1]) S.filter.produk = decodeURIComponent(params[1]);
-    T.tampil('hal-produk');
+    T.tampil('hal-produk'); tenang($('#tenang-produk'), 'produk');
     $('#produk-grid').innerHTML = T.skeleton(4);
     const cr = $('#produk-cari'), ur = $('#produk-urut'); $('#ik-cari-pd').innerHTML = T.ikon('search', 18);
     produk(list => {
@@ -695,7 +775,7 @@
         let t = list.filter(p => pilih === 'Semua' || p.kategori === pilih).filter(p => { const s = (p.nama + ' ' + p.kategori + ' ' + p.deskripsi).toLowerCase(); return q.every(w => s.indexOf(w) > -1); });
         if (ur.value === 'murah') t = t.slice().sort((a, b) => a.harga - b.harga); else if (ur.value === 'nama') t = t.slice().sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
         $('#produk-grid').innerHTML = t.length ? t.map(kartuProduk).join('') : '<div class="kosong-box" style="grid-column:1/-1">' + T.ikon('package') + (list.length ? '<p>Tidak ada produk yang cocok dengan "' + esc(cr.value.trim()) + '".</p><p><a class="btn kecil" href="#/masukan/desain">Usulkan produk ini</a></p>' : '<p>Produk digital segera hadir.</p>') + '</div>';
-        $('#produk-jumlah').textContent = t.length ? t.length + ' produk' : '';
+        $('#produk-jumlah').textContent = t.length ? t.length + ' produk siap unduh' : '';
         $$('#produk-kat [data-kat]').forEach(b => { b.onclick = () => { S.filter.produk = b.dataset.kat; gambar(); }; });
         ikatBeli($('#produk-grid'));
       }
@@ -735,14 +815,15 @@
   function halCheckout() {
     T.tampil('hal-checkout');
     S.co = S.co || T.ls.get('co');
-    if (!S.co) { $('#co-isi').innerHTML = '<div class="info-box">Belum ada produk dipilih. <a href="#/katalog/undangan">Pilih template</a> dulu.</div>'; return; }
+    if (!S.co) { $('#co-isi').innerHTML = '<div class="info-box">Belum ada yang dipilih. <a href="#/katalog/undangan">Pilih tema dulu</a>, ya.</div>'; $('#tenang-checkout').innerHTML = ''; return; }
+    tenang($('#tenang-checkout'), 'checkout', S.co.kode ? 'Halo admin, saya mau tanya sebelum memesan ' + S.co.kode + '.' : '');
     langkah(1);
     const co = S.co, pre = T.ls.get('pembeli') || {};
     const muat = (cb) => co.lini === 'UNDUHAN' ? produk(l => cb((l || []).find(p => p.id === co.id_produk))) : paket(l => cb((l || []).find(p => p.id === co.id_paket)));
     muat(item => {
       if (!item) { $('#co-isi').innerHTML = '<div class="info-box err">Produk tidak tersedia lagi. <a href="#/">Kembali</a></div>'; return; }
       const kats = E.D.kategori[co.lini] || [];
-      $('#co-isi').innerHTML = (co.isian && co.isian.warna && window.TSDWarna ? '<div class="info-box ok" style="margin-bottom:12px">' + TSDWarna.titik(Object.assign({ dom: 'transparent', aks: 'transparent', latar: 'transparent' }, co.isian.warna)) + ' <span><b>Warna pilihanmu ikut tersimpan.</b> Masih bisa diganti kapan saja di editor.</span></div>' : '') + (co.isian && Object.keys(co.isian).some(k => k !== 'warna' && k !== 'format') ? '<div class="info-box ok" style="margin-bottom:12px">✨ <span><b>Dibuat otomatis.</b> Data yang kamu tulis langsung terisi ke ' + esc(LABEL[co.lini].toLowerCase()) + ' setelah pembayaran terverifikasi.</span></div>' : '') +
+      $('#co-isi').innerHTML = (co.isian && co.isian.warna && window.TSDWarna ? '<div class="info-box ok" style="margin-bottom:12px">' + TSDWarna.titik(Object.assign({ dom: 'transparent', aks: 'transparent', latar: 'transparent' }, co.isian.warna)) + ' <span><b>Warna pilihanmu ikut tersimpan.</b> Masih bisa diganti kapan saja di editor.</span></div>' : '') + (co.isian && Object.keys(co.isian).some(k => k !== 'warna' && k !== 'format') ? '<div class="info-box ok" style="margin-bottom:12px">' + T.ikon('check') + ' <span><b>Isianmu ikut tersimpan.</b> Data yang kamu tulis langsung terisi ke ' + esc(LABEL[co.lini].toLowerCase()) + ' setelah pembayaran terverifikasi.</span></div>' : '') +
         '<div class="kotak" style="display:flex;gap:14px;align-items:center">' + (co.kode ? '<div style="width:72px;border-radius:12px;overflow:hidden;flex-shrink:0">' + E.thumb(co.kode) + '</div>' : '<span class="ik-besar">' + T.ikon('file', 30) + '</span>') +
         '<div style="flex:1"><b>' + esc(item.nama) + '</b><p class="mut kecil">' + (co.kode ? esc(E.nama(co.kode)) + ' · ' + esc(co.kode) : 'Produk unduhan') + '</p></div><b style="color:var(--pr);font-family:var(--fj);font-size:1.2rem">' + T.rp(item.harga) + '</b></div>' +
         '<form class="kotak" id="co-form">' + T.form([
@@ -750,8 +831,8 @@
           { k: 'email', label: 'Email', tipe: 'email', wajib: true, lebar: 'setengah', auto: 'email', ph: 'nama@email.com', bantu: 'Kwitansi & link akses dikirim ke sini' },
           { k: 'wa', label: 'Nomor WhatsApp', tipe: 'tel', wajib: true, lebar: 'setengah', auto: 'tel', ph: '08xxxxxxxxxx', bantu: 'Link editor pribadi dikirim ke WA ini' }
         ].concat(kats.length ? [{ k: 'kategori', label: 'Jenis acara / momen', tipe: 'select', opsi: kats.map(k => [k.id, k.nama]), def: co.kategori }] : [])
-          .concat([{ k: 'promo', label: 'Kode promo (opsional)', lebar: 'setengah', ph: 'KODEPROMO / FOL-XXXXXX', def: kodeFolTersimpan(), bantu: 'Kode follower (FOL-…) hanya berlaku untuk email yang mengklaimnya.' }, { tipe: 'html', html: '<p class="mut kecil promo-ajak">🎟️ Belum punya kode? <a href="#/promo">Follow akun kami &amp; dapatkan diskon</a></p>' }, { tipe: 'html', html: '<div id="co-ringkas" class="ringkas"></div>' }, { k: 'setuju', label: 'Saya setuju dengan Syarat & Ketentuan, Kebijakan Revisi & Refund, dan Kebijakan Privasi', tipe: 'switch', wajib: true }, { tipe: 'html', html: '<p class="mut kecil">Baca: <a href="#/syarat" target="_blank">Syarat &amp; Ketentuan</a> · <a href="#/refund" target="_blank">Revisi &amp; Refund</a> · <a href="#/privasi" target="_blank">Privasi</a></p>' }]), pre) +
-        '<button class="btn utama blok" style="margin-top:16px" type="submit">Buat pesanan</button></form>';
+          .concat([{ k: 'promo', label: 'Kode promo (opsional)', lebar: 'setengah', ph: 'KODEPROMO / FOL-XXXXXX', def: kodeFolTersimpan(), bantu: 'Kode follower (FOL-…) hanya berlaku untuk email yang mengklaimnya.' }, { tipe: 'html', html: '<p class="mut kecil promo-ajak">Belum punya kode? <a href="#/promo">Follow akun kami &amp; dapatkan diskon</a></p>' }, { tipe: 'html', html: '<div id="co-ringkas" class="ringkas"></div>' }, { k: 'setuju', label: 'Saya setuju dengan Syarat & Ketentuan, Kebijakan Revisi & Refund, dan Kebijakan Privasi', tipe: 'switch', wajib: true }, { tipe: 'html', html: '<p class="mut kecil">Baca: <a href="#/syarat" target="_blank">Syarat &amp; Ketentuan</a> · <a href="#/refund" target="_blank">Revisi &amp; Refund</a> · <a href="#/privasi" target="_blank">Privasi</a></p>' }]), pre) +
+        '<button class="btn utama blok" style="margin-top:16px" type="submit">' + (item.harga ? 'Lanjut ke Pembayaran' : 'Ambil Sekarang') + '</button><p class="det-janji">Belum ada yang ditagih di langkah ini. Kamu dapat kode pesanan dulu.</p></form>';
       const harga = item.harga;
       let potongan = 0;
       const ringkas = () => { $('#co-ringkas').innerHTML = '<div><span>Harga</span><span>' + T.rp(harga) + '</span></div>' + (potongan ? '<div><span>Potongan promo</span><span>−' + T.rp(potongan) + '</span></div>' : '') + '<div class="total"><span>Total bayar</span><span>' + T.rp(Math.max(harga - potongan, 0)) + '</span></div>'; };
@@ -776,7 +857,7 @@
         T.ls.set('pembeli', { nama: d.nama, email: d.email, wa: d.wa });
         const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Membuat pesanan…';
         const r = await T.api('pesanan.buat', Object.assign({}, d, { id_paket: co.id_paket, id_produk: co.id_produk, kode_template: co.kode, kategori: d.kategori || co.kategori, isian: co.isian || null }), { tulis: true });
-        btn.disabled = false; btn.textContent = 'Buat pesanan';
+        btn.disabled = false; btn.textContent = item.harga ? 'Lanjut ke Pembayaran' : 'Ambil Sekarang';
         if (!r.success) return T.toast(r.message, 'err');
         simpanPesananSaya({ kode: r.data.kode, email: d.email, item: item.nama, t: Date.now() });
         T.ls.del('co'); S.co = null;
@@ -980,7 +1061,7 @@
       const wajib = p.akun.filter(a => a.wajib);
       const kata = a => a.platform === 'YOUTUBE' ? 'Subscribe' : 'Follow';
       box.innerHTML =
-        '<div class="promo-hero"><span class="badge-fol besar">🎟️ Promo follower</span><h1>' + esc(p.judul) + '</h1>' +
+        '<div class="promo-hero"><span class="badge-fol besar">Promo follower</span><h1>' + esc(p.judul) + '</h1>' +
         '<p>Follow &amp; subscribe semua akun di bawah, kirim bukti, lalu terima <b>kode ' + esc(p.label) + '</b> pribadi lewat WhatsApp dan email.</p>' +
         '<ol class="promo-langkah"><li><b>Ikuti semua akun</b><span>Ketuk tiap kartu, lalu ' + (wajib.some(a => a.platform === 'YOUTUBE') ? 'follow / subscribe' : 'follow') + '.</span></li><li><b>Kirim bukti</b><span>Username Anda + tangkapan layar.</span></li><li><b>Terima kode</b><span>Dicek admin maks. 1×24 jam. Kode berlaku ' + p.hari + ' hari.</span></li></ol></div>' +
         (p.kuotaHabis ? '<div class="info-box warn" style="margin:14px 0">Kuota promo sudah habis. Klaim baru tidak bisa diproses.</div>' : '') +

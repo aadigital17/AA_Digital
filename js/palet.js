@@ -1,6 +1,6 @@
-/** palet.js — kombinasi warna siap pakai (dibuat oleh tools/tema32.js). [nama, kelompok, dominan, aksen, latar] */
+/** palet.js — kombinasi warna siap pakai (dibuat oleh tools/tema33.js). [nama, kelompok, dominan, aksen, latar] */
 window.TSDPalet = {
-  KEL: {berani:'Berani & segar',pastel:'Pastel tegas',bumi:'Warna bumi',emas:'Gelap & emas',malam:'Malam menyala',retro:'Retro',mono:'Hitam putih',segar:'Laut & buah'},
+  KEL: {berani:'Berani & segar',metalik:'Metalik',pastel:'Pastel tegas',bumi:'Warna bumi',emas:'Gelap & emas',malam:'Malam menyala',retro:'Retro',mono:'Hitam putih',segar:'Laut & buah'},
   DAFTAR: [
     ['Tomat & Langit', 'berani', '#E23B2E', '#2B7BE4', '#FDEFEF'],
     ['Magenta & Limau', 'berani', '#E0246F', '#6FB52A', '#FCEEF4'],
@@ -36,6 +36,33 @@ window.TSDPalet = {
     ['Pasar Sore', 'retro', '#C8352B', '#22577A', '#FDF4EA'],
     ['Hitam & Merah', 'mono', '#E0282E', '#1D1D1F', '#FEF9F9'],
     ['Tinta Biru', 'mono', '#1F4AA8', '#14305E', '#F8FAFC'],
+    ['Rose Gold & Blush', 'metalik', '#B5586B', '#E9A48F', '#FDF3F1'],
+    ['Rose Gold Malam', 'metalik', '#EDB09D', '#C77B8B', '#1D1318'],
+    ['Perak & Es', 'metalik', '#2F6496', '#7FB4D6', '#F4F7FB'],
+    ['Perak Malam', 'metalik', '#CBD8E8', '#7FA8E0', '#121A28'],
+    ['Tembaga & Arang', 'metalik', '#EB9560', '#C2603F', '#1C1512'],
+    ['Emas & Gading', 'metalik', '#A06C10', '#6E4B1F', '#FCF7EA'],
+    ['Perunggu & Zaitun', 'metalik', '#8A5A2B', '#5F6F3A', '#FAF5EC'],
+    ['Platinum & Nila', 'metalik', '#3D3A9C', '#8C7BD8', '#F5F5FB'],
+    ['Ceri & Toska', 'berani', '#D81E4A', '#12A594', '#FCEEF1'],
+    ['Limau & Nila', 'berani', '#4F9A12', '#3A3FD0', '#F1F7EC'],
+    ['Safir & Jingga', 'berani', '#1846B8', '#FF7A1A', '#ECF1F9'],
+    ['Karnaval', 'berani', '#9B1FBF', '#FF4D6D', '#F7EEFA'],
+    ['Flamingo & Daun', 'berani', '#EE4C80', '#14866B', '#FEF1F5'],
+    ['Cabai & Langit', 'berani', '#CF2A1B', '#21A5D8', '#FCEEED'],
+    ['Persik & Langit', 'pastel', '#EF7E56', '#5FB3E8', '#FEF5F2'],
+    ['Pistachio & Mawar', 'pastel', '#5FA15A', '#E8799A', '#F2F7F2'],
+    ['Vanila & Blueberry', 'pastel', '#5468D4', '#F2A65A', '#F1F3FC'],
+    ['Lilac & Mint', 'pastel', '#A36BD6', '#4FBFA5', '#F7F4FC'],
+    ['Tanah Toraja', 'bumi', '#9E2B25', '#2B2320', '#F7EEEE'],
+    ['Rempah', 'bumi', '#C2591A', '#7D2E1F', '#FAF2ED'],
+    ['Jati & Nila', 'bumi', '#8B5128', '#2B4C7E', '#F6F1EE'],
+    ['Delima & Emas', 'emas', '#F2C35E', '#FF7C8C', '#480C20'],
+    ['Teal Malam', 'malam', '#4FE0D8', '#FFB45C', '#08282D'],
+    ['Magenta Malam', 'malam', '#FF7AC0', '#8C9BFF', '#2E0B36'],
+    ['Semangka Segar', 'segar', '#E2405B', '#2F9E62', '#FDF0F2'],
+    ['Markisa', 'segar', '#7A2E8E', '#F2A71B', '#F4EFF6'],
+    ['Kelapa Muda', 'segar', '#1F8F5F', '#2FB4D8', '#EEF6F2'],
     ['Laut Tropis', 'segar', '#0077B6', '#FF8C42', '#EBF4F9'],
     ['Anggur & Koral', 'segar', '#7B2D8B', '#E85D75', '#F4EFF6']
   ]

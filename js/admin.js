@@ -306,7 +306,7 @@
   // ================= STUDIO TEMPLATE =================
   const ST = { lini: 'UNDANGAN', status: '', q: '', page: 1 };
   /** Jumlah template kurasi (sama dengan generator di server). */
-  const totalKurasi = (lini, lm) => (lini === 'UNDANGAN' ? 0 : E.kodeKhusus(lini).length) + (lini === 'UNDANGAN' ? E.D.signature.reduce((s, t) => s + t.varian.length, 0) + E.D.konsep.reduce((s, t) => s + t.varian.length, 0) + E.D.ornamen.reduce((s, o) => s + E.tema(o.tema).palet.length, 0) * Math.min(lm || E.N.L, E.N.L) : (lini === 'KADO' ? E.N.WK * E.N.AK : E.N.WC * E.N.AC) * E.N.P);
+  const totalKurasi = (lini, lm) => lini !== 'UNDANGAN' ? E.kodeKhusus(lini).length : E.D.signature.reduce((s, t) => s + t.varian.length, 0) + E.D.konsep.reduce((s, t) => s + t.varian.length, 0) + E.D.ornamen.reduce((s, o) => s + E.tema(o.tema).palet.length, 0) * Math.min(lm || E.N.L, E.N.L);
   const rb = n => n.toLocaleString('id-ID');
   function halStudio() {
     const { el, baru } = halaman('studio');

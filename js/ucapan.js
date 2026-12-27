@@ -4,7 +4,7 @@
  */
 window.TSDUcapan = (function () {
   'use strict';
-  const PENERIMA = { pasangan: 'Pasangan', sahabat: 'Sahabat', anak: 'Anak', ortu: 'Orang tua', kerja: 'Rekan kerja' };
+  const PENERIMA = { anak: 'Anak', ortu: 'Orang tua', pasangan: 'Pasangan', sahabat: 'Sahabat', kerja: 'Rekan kerja', keluarga: 'Keluarga besar' };
   const B = {
     pasangan: {
       ultah: [['Selamat Ulang Tahun, Sayang', 'Tahun ini kamu makin sibuk, tapi tetap ingat menanyakan aku sudah makan atau belum.\nTerima kasih sudah jadi rumah yang selalu kutuju. Semoga semua yang kamu doakan pelan-pelan sampai, dan semoga aku ada di sana saat itu terjadi.'], ['Hari Ini Milikmu', 'Hari ini tidak usah mikir cucian, kerjaan, atau siapa yang masak.\nTiup lilinnya, pejamkan mata, minta apa saja. Sisanya biar aku yang usahakan.']],
@@ -58,6 +58,19 @@ window.TSDUcapan = (function () {
       ortu: [['Selamat Hari Ibu', 'Tidak ada kartu yang cukup untuk semua yang Ibu lakukan. Tapi semoga yang satu ini sampai ke hati.\nKami sayang Ibu.'], ['Selamat Hari Ayah', 'Terima kasih untuk bahu yang kuat dan lelucon yang itu-itu saja.\nKami tidak mau ayah yang lain.']],
       natal: [['Selamat Natal, Ayah dan Ibu', 'Kado terindah kami setiap Natal tetap sama: duduk satu meja dengan Ayah dan Ibu.\nTuhan memberkati.'], ['Selamat Tahun Baru', 'Semoga tahun ini Ayah dan Ibu lebih sering tertawa dan lebih jarang khawatir.\nKami baik-baik saja di sini.']]
     },
+    keluarga: {
+      ultah: [['Selamat Ulang Tahun dari Kami Semua', 'Grup keluarga hari ini ramai sejak subuh, dan semuanya soal kamu.\nSehat selalu, lancar rezekinya, dan jangan lupa sisakan kue untuk yang datang terlambat.'], ['Satu Keluarga Merayakanmu', 'Dari yang paling kecil sampai yang paling sepuh, semua titip doa yang sama: panjang umur dan bahagia.\nPeluk dari kami semua.']],
+      anniversary: [['Selamat Hari Jadi, Oma dan Opa', 'Dari dua orang, jadilah meja makan sepanjang ini.\nTerima kasih sudah menjadi awal dari kami semua.'], ['Rumah Besar Kita', 'Bertahun-tahun rumah ini selalu punya kursi kosong untuk siapa saja yang pulang.\nSelamat hari jadi. Semoga tetap ramai.']],
+      wisuda: [['Sarjana Kebanggaan Keluarga', 'Nenek sudah menyiapkan syukuran, Paman sudah cerita ke tetangga.\nSelamat, ya. Kami semua ikut bangga.'], ['Akhirnya, Wisuda!', 'Dulu kamu yang paling sering menumpahkan sirup di acara keluarga. Sekarang pakai toga.\nSelamat dari kami sekeluarga.']],
+      lebaran: [['Selamat Idulfitri, Keluarga Besar', 'Mohon maaf lahir dan batin dari kami sekeluarga, untuk kata yang salah dan kabar yang jarang.\nSampai bertemu di rumah Nenek. Ketupatnya jangan dihabiskan dulu.'], ['Kumpul Lagi, Akhirnya', 'Setahun ini kita berjauhan. Hari ini duduk di tikar yang sama lagi.\nMaafkan kami, ya. Selamat Hari Raya.']],
+      juara: [['Satu Keluarga Ikut Menang', 'Fotomu naik podium sudah jadi foto profil separuh keluarga.\nSelamat! Kami tepuk tangan dari rumah masing-masing.'], ['Bangga Sekali', 'Kakek bilang, sifat pantang menyerah itu menurun. Hari ini terbukti.\nSelamat dari kami semua.']],
+      umum: [['Untuk Keluarga Tersayang', 'Kita jarang bisa kumpul lengkap. Jadi anggap saja ini pelukan yang dikirim lebih dulu.\nJaga kesehatan, ya, semuanya.'], ['Kapan Kumpul Lagi?', 'Rindu suara ramai di dapur, rebutan kamar mandi, dan cerita lama yang diulang terus.\nAyo atur tanggalnya.']],
+      terimakasih: [['Terima Kasih, Keluargaku', 'Waktu keadaan sulit, kalian datang tanpa diminta: ada yang memasak, ada yang menjaga anak, ada yang diam-diam mengirim ongkos.\nKami tidak akan lupa.'], ['Terima Kasih Sudah Datang', 'Acara kemarin selesai dengan indah karena semua turun tangan.\nLelahnya kita bagi, senangnya juga.']],
+      semangat: [['Kami Semua Mendoakanmu', 'Namamu disebut di doa banyak orang malam ini, dari kota yang berbeda-beda.\nPelan-pelan saja. Kamu tidak sendirian.'], ['Kuat, Ya. Kita Banyak', 'Kalau berat, bagi ke kami. Keluarga ini cukup besar untuk memikulnya bersama.\nKabari apa pun yang kamu perlukan.']],
+      maaf: [['Maafkan Kami, Ya', 'Kadang justru ke keluarga sendiri kita bicara paling sembarangan.\nMaaf untuk kata yang melukai. Kami ingin duduk bareng lagi.'], ['Pintu Rumah Selalu Terbuka', 'Yang kemarin biarlah selesai di sini.\nMaaf kalau kami terlambat memulai. Kami menunggu kabarmu.']],
+      ortu: [['Selamat Hari Ibu untuk Semua Ibu Kita', 'Untuk Nenek, Mama, Tante, dan Bude: masakan, omelan, dan doa kalian yang membesarkan kami.\nTerima kasih banyak.'], ['Selamat Hari Ayah, Para Bapak', 'Untuk Kakek, Papa, Om, dan Pakde yang selalu bilang tidak apa-apa: hari ini kami yang mentraktir.\nKami sayang kalian.']],
+      natal: [['Selamat Natal, Keluarga Besar', 'Satu pohon, banyak kado, dan lebih banyak lagi tawa.\nSemoga damai Natal tinggal di rumah kita semua.'], ['Selamat Tahun Baru, Semuanya', 'Tahun ini semoga tidak ada kursi kosong waktu kita kumpul.\nSehat, rukun, dan sering-sering berkabar.']]
+    },
     kerja: {
       ultah: [['Selamat Ulang Tahun', 'Selamat bertambah usia. Semoga sehat, lancar pekerjaannya, dan cukup waktunya untuk keluarga.\nSenang bisa satu tim dengan Anda.'], ['Selamat Ulang Tahun dari Kami', 'Rapat boleh ditunda, kuenya jangan.\nTerima kasih sudah membuat hari kerja terasa lebih ringan.']],
       anniversary: [['Selamat atas Masa Bakti Anda', 'Bertahun-tahun memberi yang terbaik bukan hal kecil.\nTerima kasih atas dedikasi Anda. Kami bangga bekerja bersama Anda.'], ['Satu Tahun Lagi Bersama', 'Terima kasih telah tumbuh bersama tim ini.\nSemoga tahun berikutnya membawa lebih banyak pencapaian.']],
@@ -75,7 +88,7 @@ window.TSDUcapan = (function () {
   const ambil = (p, m) => { const o = B[p] || B.sahabat; return o[m] || o.umum; };
   /** Isian contoh kartu f: penerima dan momen utama desainnya; judul mengikuti sampul contohnya. */
   function contoh(f, kat, pn) {
-    const p = pn && B[pn] ? pn : f.sx.untuk[0], m = kat || f.sx.cocok[0], a = ambil(p, m)[0], nm = { pasangan: ['Rani', 'Dimas'], sahabat: ['Sinta', 'Bayu'], anak: ['Kirana', 'Ayah & Ibu'], ortu: [m === 'anniversary' || m === 'umum' ? 'Ayah & Ibu' : m === 'lebaran' || m === 'natal' ? 'Ibu & Ayah' : 'Ibu', 'Dimas'], kerja: ['Tim Pemasaran', 'Bu Ratna'] }[p];
+    const p = pn && B[pn] ? pn : f.sx.untuk[0], m = kat || f.sx.cocok[0], a = ambil(p, m)[0], nm = { pasangan: ['Rani', 'Dimas'], sahabat: ['Sinta', 'Bayu'], anak: ['Kirana', 'Ayah & Ibu'], ortu: [m === 'anniversary' || m === 'umum' ? 'Ayah & Ibu' : m === 'lebaran' || m === 'natal' ? 'Ibu & Ayah' : 'Ibu', 'Dimas'], kerja: ['Tim Pemasaran', 'Bu Ratna'], keluarga: [m === 'ultah' || m === 'wisuda' || m === 'juara' ? 'Tasya' : 'Keluarga Besar Wijaya', 'Keluarga Dimas'] }[p];
     return { untuk: p, penerima: nm[0], pengirim: nm[1], judul: a[0], pesan: a[1] };
   }
   // ================================================================ GAMBAR PNG: sampul depan & isi kartu

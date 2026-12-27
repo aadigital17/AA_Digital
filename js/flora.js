@@ -36,7 +36,13 @@ window.TSDFlora = (function () {
     return '<use href="#' + K.m['s' + kunci] + '" transform="translate(' + F(x) + ' ' + F(y) + ')' + (a ? ' rotate(' + F(a) + ')' : '') + ' scale(' + (balik ? '-' : '') + Math.round((s || 1) * 1000) / 1000 + ' ' + Math.round((s || 1) * 1000) / 1000 + ')"/>';
   };
   /** Bungkus menjadi dokumen SVG. */
-  const svg = (w, h, fn, o) => { o = o || {}; mulai(); const isi = fn(), d = selesai(); return '<svg xmlns="http://www.w3.org/2000/svg"' + (o.sisip ? '' : ' width="' + w * 2 + '" height="' + h * 2 + '"') + ' viewBox="' + (o.vb || '0 0 ' + w + ' ' + h) + '"' + (o.par ? ' preserveAspectRatio="' + o.par + '"' : '') + (o.cls ? ' class="' + o.cls + '"' : '') + (o.sisip ? ' aria-hidden="true"' : '') + '>' + (d ? '<defs>' + d + '</defs>' : '') + isi + '</svg>'; };
+  /** Aksen logam pilihan pembeli: rona emas pada gambar diganti rose gold, perak, atau tembaga; warna palet tema tidak ikut berubah. */
+  const RONA = { emas: [43, .72, .59], rosegold: [11, .52, .71], perak: [216, .16, .8], tembaga: [24, .55, .53] }; let LGM = null;
+  const keHsl = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), a = Math.max(r, g, b), m = Math.min(r, g, b), l = (a + m) / 2, d = a - m; return d ? [(a === r ? ((g - b) / d + 6) % 6 : a === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60, d / (1 - Math.abs(2 * l - 1)), l] : [0, 0, l]; };
+  const dariHsl = (h, t, l) => { const a = t * Math.min(l, 1 - l), f = q => { const k = (q + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+  const logam = n => { if (!n || !n.mtl || !RONA[n.mtl]) { LGM = null; return; } const tetap = {}, dekat = n.f.concat(n.s, n.d).some(c => { const q = keHsl(c); return q[1] > .5 && Math.abs(q[0] - 43) < 9; }); n.f.concat(n.s, n.d).forEach(c => { tetap[c.toLowerCase()] = 1; }); LGM = { r: RONA[n.mtl], tetap, dekat }; Promise.resolve().then(() => { LGM = null; }); };
+  const tukar = s => { if (!LGM) return s; const Q = LGM, m = {}; return s.replace(/#[0-9a-fA-F]{6}\b/g, c => { const k = c.toLowerCase(); if (m[k]) return m[k]; if (Q.tetap[k]) return (m[k] = c); const h = keHsl(k); return (m[k] = Math.abs(h[0] - 43) < (Q.dekat ? 1.6 : 6.5) && h[1] > .42 && h[2] > .2 && h[2] < .93 ? dariHsl(Q.r[0], Q.r[1] * Math.min(1, h[1] + .1), Math.max(.12, Math.min(.96, h[2] + (Q.r[2] - .59) * .8))) : c); }); };
+  const svg = (w, h, fn, o) => { o = o || {}; mulai(); const isi = fn(), d = selesai(); return '<svg xmlns="http://www.w3.org/2000/svg"' + (o.sisip ? '' : ' width="' + w * 2 + '" height="' + h * 2 + '"') + ' viewBox="' + (o.vb || '0 0 ' + w + ' ' + h) + '"' + (o.par ? ' preserveAspectRatio="' + o.par + '"' : '') + (o.cls ? ' class="' + o.cls + '"' : '') + (o.sisip ? ' aria-hidden="true"' : '') + '>' + tukar((d ? '<defs>' + d + '</defs>' : '') + isi) + '</svg>'; };
 
   // ---------------------------------------------------------------- Bunga (jari-jari ±50, tengah di 0,0)
   const lingkar = (n, a0, fn) => { let s = ''; for (let i = 0; i < n; i++) s += fn(a0 + 360 / n * i, i); return s; };
@@ -202,6 +208,6 @@ window.TSDFlora = (function () {
   const bungaMini = (c, s) => (s && s !== 1 ? '<g transform="scale(' + s + ')">' : '') + [0, 72, 144, 216, 288].map(q => O(0, -4.300, 3.300, 4, c, ' transform="rotate(' + q + ')"')).join('') + C(0, 0, 2.300, c === '#FFD27A' ? '#FFFFFF' : '#FFD45E') + (s && s !== 1 ? '</g>' : '');
   const buketMini = (w, d) => P('M-6 4L-3 26H3L6 4Z', pekat(d, .1)) + [[-20, -6, -30], [20, -6, 30], [-13, -18, -14], [13, -18, 14]].map(p => O(p[0], p[1], 5, 11, d, ' transform="rotate(' + p[2] + ' ' + p[0] + ' ' + p[1] + ')"')).join('') + [[-12, -4], [12, -4], [0, -13], [-6, 5], [7, 5], [0, -2]].map((p, i) => di(p[0], p[1], bungaMini(w[i % w.length], 1.750))).join('') + di(0, 13, pita('#FFFFFF', 1), .18);
 
-  return { F, cmp, lum, terang, redup, pekat, P, G, C, O, R, di, acak, lg, rg, svg, pakai, bunga, helai, bintang, kilau, hati, mutiara, untai, pita, kupu, awan, balon, lentera, bulan, bolaHias, sosok, bungaMini, buketMini, BUNGA: Object.keys(BUNGA), DAUN: Object.keys(DAUN), mulai, selesai };
+  return { F, cmp, lum, terang, redup, pekat, P, G, C, O, R, di, acak, lg, rg, svg, logam, pakai, bunga, helai, bintang, kilau, hati, mutiara, untai, pita, kupu, awan, balon, lentera, bulan, bolaHias, sosok, bungaMini, buketMini, BUNGA: Object.keys(BUNGA), DAUN: Object.keys(DAUN), mulai, selesai };
 })();
 if (typeof module !== 'undefined') module.exports = window.TSDFlora;

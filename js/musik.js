@@ -28,7 +28,7 @@
 
   const JENIS = { 'Pernikahan & Romantis': 'pernikahan pertunangan pemberkatan anniversary', 'Piano & Biola': 'pertunangan anniversary', 'Islami': 'khitanan halalbihalal bukber ramadhan lebaran', 'Jawa, Sunda & Bali': 'tedaksiten mepandes', 'Anak & Ulang Tahun': 'ultah', 'Bayi & Lembut': 'aqiqah tigabulanan baptisan', 'Kantor & Seminar': 'seminar peresmian rapattahunan target', 'Gala & Malam Penghargaan': 'gala', 'Wisuda & Prestasi': 'wisuda olahraga juara', 'Natal & Tahun Baru': 'natal tahunbaru', 'Teduh & Doa': 'tahlilan komuni melaspas', 'Kado & Kalender': 'harih umum terimakasih maaf ortu tabungan keluarga' };
 
-  M.muat = () => M._p || (M._p = fetch('assets/music/list.json?v=18').then(r => r.ok ? r.json() : []).then(l => (M.semua = (Array.isArray(l) ? l : []).filter(m => m && m.id && m.judul))).catch(() => { M._p = null; return []; }));
+  M.muat = () => M._p || (M._p = fetch('assets/music/list.json?v=20').then(r => r.ok ? r.json() : []).then(l => (M.semua = (Array.isArray(l) ? l : []).filter(m => m && m.id && m.judul))).catch(() => { M._p = null; return []; }));
   M.cari = id => M.semua.find(m => m.id === id);
   M.untukLini = lini => M.semua.filter(m => !lini || !m.lini || [].concat(m.lini).indexOf(lini) > -1);
   M.menit = d => d ? Math.floor(d / 60) + ':' + String(Math.round(d % 60)).padStart(2, '0') : '';

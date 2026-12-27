@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <script>if(/(^|\.)github\.io$/.test(location.hostname))location.replace('https://bungsaini.my.id/'+location.pathname.split('/').pop()+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AA_Digital — Undangan Digital, Kado, Kartu Ucapan & Kalender</title>
-<meta name="description" content="Undangan web, kado yang dibuka sambil bermain, kartu ucapan 3D, kalender setahun, dan produk digital. Pilih tema, ganti warnanya, langsung bagikan.">
-<meta name="theme-color" content="#011230">
+<title>AA_Digital — Undangan, Kado, Kartu & Kalender Digital</title>
+<meta name="description" content="Undangan, kado spesial, kartu ucapan, kalender, dan produk digital. Pilih tema, ganti warnanya, isi dari HP, lalu bagikan.">
+<meta name="theme-color" content="#0165FF">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AA_Digital — Undangan, Kado, Kartu & Kalender Digital">
 <meta property="og:description" content="Undangan web, kado interaktif, kartu ucapan, dan kalender dengan warna yang bebas diganti. Pesan, edit sendiri dari HP, langsung bagikan.">
 <meta property="og:url" content="https://bungsaini.my.id/">
 <meta property="og:site_name" content="AA_Digital">
-<meta property="og:image" content="https://bungsaini.my.id/assets/brand/og-image.jpg">
+<meta property="og:image" content="https://bungsaini.my.id/assets/brand/og-image.jpg?v=34">
 <link rel="canonical" href="https://bungsaini.my.id/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://script.google.com">
@@ -20,165 +20,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=18">
+<link rel="stylesheet" href="css/style.css?v=20">
+<link rel="stylesheet" href="css/toko.css?v=20">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 </head>
 <body>
 <header class="kepala">
   <div class="wadah">
-    <a class="logo" href="#/"><img class="logo-img" src="assets/brand/logo-128.png" alt="" width="40" height="40"><span id="nama-toko">AA<i>_</i>Digital</span></a>
-    <nav class="nav" id="nav">
-      <a href="#/" data-nav="/">Beranda</a>
+    <a class="logo" href="#/" aria-label="Beranda AA_Digital"><img class="logo-img" src="assets/brand/logo-128.png" alt="" width="42" height="42"><span id="nama-toko">AA<i>_</i>Digital</span></a>
+    <nav class="nav" id="nav" aria-label="Menu utama">
       <a href="#/katalog/undangan" data-nav="/katalog-undangan">Undangan</a>
-      <a href="#/katalog/kado" data-nav="/katalog-kado">Kado</a>
-      <a href="#/katalog/kartu" data-nav="/katalog-kartu">Kartu</a>
+      <a href="#/katalog/kado" data-nav="/katalog-kado">Kado Spesial</a>
+      <a href="#/katalog/kartu" data-nav="/katalog-kartu">Kartu Ucapan</a>
       <a href="#/katalog/kalender" data-nav="/katalog-kalender">Kalender</a>
-      <a href="#/tema" data-nav="/tema">🎨 Tema</a>
-      <a href="#/harga" data-nav="/harga">Harga</a>
       <a href="#/produk" data-nav="/produk">Produk Digital</a>
-      <a href="#/promo" data-nav="/promo">🎟️ Promo</a>
-      <a href="#/pesanan" data-nav="/pesanan">Cek Pesanan</a>
-      <a href="#/buat" data-nav="/buat" class="nav-cta">✨ Buat Otomatis</a>
+      <a href="#/harga" data-nav="/harga">Harga</a>
+      <a href="#/tema" data-nav="/tema" class="hanya-hp">Jelajah Tema</a>
+      <a href="#/promo" data-nav="/promo" class="hanya-hp">Promo</a>
+      <a href="#/musik" data-nav="/musik" class="hanya-hp">Musik</a>
+      <a href="#/pesanan" data-nav="/pesanan" class="nav-pesanan">Cek Pesanan</a>
+      <a href="#/buat" data-nav="/buat" class="nav-cta">Pilihkan untukku</a>
     </nav>
-    <button class="ikon-btn menu-hp" id="menu-hp" aria-label="Menu"></button>
+    <button class="ikon-btn menu-hp" id="menu-hp" aria-label="Buka menu" aria-expanded="false" aria-controls="nav"></button>
   </div>
 </header>
 
 <main id="app">
   <!-- Beranda -->
   <section data-hal id="hal-beranda" hidden>
-    <div class="hero-toko">
+    <div class="hero">
+      <svg class="hero-globe" viewBox="0 0 400 400" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="200" cy="200" r="190"/><ellipse cx="200" cy="200" rx="120" ry="190"/><ellipse cx="200" cy="200" rx="48" ry="190"/><path d="M10 200h380M34 110h332M34 290h332"/></svg>
       <div class="wadah">
-        <div>
-          <span class="badge info">✨ Siap pakai dalam 5 menit</span>
-          <h1 style="margin-top:12px">Undangan, kado &amp; kejutan <em>digital</em> yang bikin senyum</h1>
-          <p class="lead">Undangan web, kado yang dibuka sambil bermain, kartu ucapan dengan kata-kata yang tidak kaku, dan kalender yang membantumu ingat. Belasan ribu template, warnanya bebas kamu ganti, lengkap dengan 152 lagu latar. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
-          <div class="hero-aksi">
-            <a class="btn utama" href="#/buat">✨ Buat otomatis</a>
-            <a class="btn" href="#/katalog/undangan">Lihat template undangan</a>
-            <a class="btn" href="#/katalog/kado">Kirim kado</a>
-            <a class="btn" href="#/katalog/kartu">Kirim kartu ucapan</a>
-          </div>
-          <div class="hero-stat" id="hero-stat"></div>
-        </div>
-        <div class="hero-ilu" id="hero-ilu" aria-hidden="true"></div>
+        <h1>Undangan &amp; kado digital, tinggal pilih lalu bagikan</h1>
+        <p class="lead">Pilih tema, ganti warnanya, isi sendiri dari HP. Sekali bayar, tanpa langganan.</p>
+        <p class="hero-aksi"><a class="btn kuning" href="#/buat">Pilihkan untukku</a><span>Bingung mulai dari mana? Ceritakan acaramu, desainnya kami carikan.</span></p>
       </div>
     </div>
-    <div class="seksi seksi-cepat"><div class="wadah" id="cari-cepat"></div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><h2>Mau bikin apa hari ini?</h2></div>
-      <div class="lini-grid" id="lini-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-sig" id="seksi-sig">
-        <span class="lbl-sig">✦ Seri Signature</span>
-        <h2 style="margin-top:10px">24 tema mewah, penuh bunga, karakter, dan ornamen</h2>
-        <p class="mut">Mawar, sakura, tulip, peony, dan teratai yang bermekaran. Kelinci, kucing, dan beruang yang melambai. Pita, mutiara, merak, sampai mozaik Andalusia. Setiap tema punya bingkai, latar, pembatas, dan pembuka sinematik sendiri dalam 3 pilihan warna.</p>
-        <div class="sig-fitur"><span>🎬 22 pembuka sinematik</span><span>🌸 14 jenis bunga</span><span>🐰 Karakter bisa disentuh</span><span>📱 Mode Story</span></div>
-        <div class="sig-grid" id="sig-grid"></div>
-        <div class="sig-kel" id="sig-kel"></div>
-      </div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-ktn">🎈 Seri Kartun &amp; Superhero · Baru</span><h2 style="margin-top:10px">Tokoh kartun dan pahlawan cilik buatan sendiri</h2><p class="mut">Monster juru masak, kapibara santai, naga mungil, Kapten Pelangi, sampai jagoan berjubah batik. Semua digambar dengan garis dan gaya yang sama, jadi undangan, kartu, dan Story-nya serasi.</p></div><a class="btn kecil" href="#/tema?kat=kartun,superhero">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="kartun-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-cer">🏮 Seri Adat Ceria · Baru</span><h2 style="margin-top:10px">Adat 13 daerah, dengan warna yang meriah</h2><p class="mut">Busana pengantin, rumah adat, dan motif kain dari Jawa sampai Papua. Tirai kainnya tersibak saat tamu membuka undangan. Ada juga paduan modern untuk keluarga lintas daerah.</p></div><a class="btn kecil" href="#/tema?kat=adat">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="ceria-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-gys">🎨 Seri Aneka Gaya · Baru</span><h2 style="margin-top:10px">Editorial, botani, cat air, retro, anime, dan dongeng</h2><p class="mut">Sepuluh gaya gambar yang berbeda, dari halaman majalah yang tenang sampai pesta konfeti. Lebaran, Imlek, dan 17 Agustus juga sudah siap.</p></div><a class="btn kecil" href="#/tema">Jelajahi semua gaya</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="gaya-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-pet">🧭 Seri Petualangan Anak</span><h2 style="margin-top:10px">Pesta anak yang terasa seperti petualangan</h2><p class="mut">Pintu markas terangkat, roket meluncur, kapal selam menyelam, kereta membawa huruf nama si kecil. Tamu juga bisa memainkan gim kecil di dalam undangan.</p></div><a class="btn kecil" href="#/katalog/undangan/petualangan">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="petualang-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-pop">📖 Seri Buku Pop-up 3D</span><h2 style="margin-top:10px">Buku terbuka, pemandangannya berdiri</h2><p class="mut">Taman mawar, kota lentera, hutan pinus, masjid purnama, pesisir senja, dan kapel salju. Lapisannya ikut bergerak saat HP dimiringkan.</p></div><a class="btn kecil" href="#/katalog/undangan/popup">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="popup-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-aca">📣 Seri Acara &amp; Workshop</span><h2 style="margin-top:10px">Undangan seminar, workshop, dan pembukaan usaha</h2><p class="mut">Lengkap dengan halaman masalah, manfaat, fasilitas beserta nilainya, sisa kuota, dan tombol reservasi WhatsApp.</p></div><a class="btn kecil" href="#/katalog/undangan/acara">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="acara-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">💌 Kartu Ucapan</span><h2 style="margin-top:10px">Kartu yang terbuka seperti kartu lipat</h2><p class="mut">Dua belas gaya, dari monster kecil sampai hitam emas. Kata-katanya sudah disiapkan untuk pasangan, sahabat, anak, orang tua, dan rekan kerja, lalu bisa kamu ubah.</p></div><a class="btn kecil" href="#/katalog/kartu">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="kartu-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">📅 Kalender setahun</span><h2 style="margin-top:10px">Kalender yang membantumu ingat</h2><p class="mut">Tanggal penting langsung menonjol, target bisa dicentang, tabungan terlihat jalannya. Untuk keluarga, kerja, anak, ibadah, dan keuangan.</p></div><a class="btn kecil" href="#/katalog/kalender/bulanan">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="bulan-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">🎮 Kado yang bisa dimainkan</span><h2 style="margin-top:10px">Kado digital yang dibuka sambil bermain</h2><p class="mut">Gelitik monster penjaga, pukul gong, putar kaset, sambungkan bintang, atau tiup lilin lewat mikrofon. Hadiahmu muncul setelah permainannya selesai.</p></div><a class="btn kecil" href="#/katalog/kado/spesial">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="kds-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">🎡 Kalender bergambar</span><h2 style="margin-top:10px">Setiap hari, satu kejutan menyala</h2><p class="mut">Jendela kota, gerbong kereta, bintang di langit, dan pulau di peta terbuka satu per satu sampai hari istimewa.</p></div><a class="btn kecil" href="#/katalog/kalender/spesial">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="kls-grid"></div>
-    </div></div>
-    <div class="seksi" id="seksi-musik" hidden><div class="wadah">
-      <div class="seksi-kepala"><div><h2>Lagu latarnya sudah tersedia</h2><p class="mut" id="musik-ket"></p></div><a class="btn kecil" href="#/musik">Dengarkan semua lagu</a></div>
-      <ul class="ms-daftar ms-dua" id="musik-beranda"></ul>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-pus">❖ Seri Pusaka Nusantara</span><h2 style="margin-top:10px">Rumah dan kain Nusantara yang hidup</h2><p class="mut">Delapan bangunan tergambar goresan demi goresan, lampunya menyala saat malam. Delapan kain tercelup warna lalu tersibak untuk tamu. Setiap undangan memuat cerita di balik rumah atau kainnya.</p></div><a class="btn kecil" href="#/katalog/undangan/pusaka">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="pus-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-luk">🖌 Seri Lukisan</span><h2 style="margin-top:10px">Bunga cat air dengan karaktermu sendiri</h2><p class="mut">Karakter pasangan berbusana modern, Jawa, Sunda, Minang, Bugis, Betawi, Bali, atau Batak, berhijab atau tidak. Ada juga karakter anak, bayi, dan wisudawan. Semuanya bisa diganti di editor.</p></div><a class="btn kecil" href="#/katalog/undangan/lukisan">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="luk-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-kon">◆ Seri Konsep</span><h2 style="margin-top:10px">Undangan yang bercerita</h2><p class="mut">Paspor, boarding pass, playlist musik, malam penghargaan, koran edisi khusus, dan tiket konser. Tampil seperti aplikasi dengan menu di bawah layar.</p></div><a class="btn kecil" href="#/katalog/undangan/konsep">Lihat semua</a></div>
-      <div class="sig-grid kon-grid" id="kon-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-ilu">🎨 Seri Ilustrasi</span><h2 style="margin-top:10px">Berwarna, bergambar, dan bergerak</h2><p class="mut">Gapura bunga cat air, kartun pasangan, pantai tropis, batik pastel, lentera malam, desa hijau, pesta balon, sampai dunia laut. Ilustrasinya ikut berganti warna di setiap varian.</p></div><a class="btn kecil" href="#/katalog/undangan/ilustrasi">Lihat semua</a></div>
-      <div class="sig-grid kon-grid ilu-grid" id="ilu-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><h2>Pilih paket undangan</h2><p class="mut">Sekali bayar, tanpa biaya bulanan. Semua paket sudah termasuk link tamu personal dan musik latar.</p></div><a class="btn kecil" href="#/harga">Bandingkan paket</a></div>
+    <div class="wadah">
+      <nav class="lini-baris" id="lini-grid" aria-label="Kategori utama">
+      <a class="lini lini-besar" href="#/katalog/undangan">
+        <span class="lini-isi" aria-hidden="true"><img class="blk" src="assets/depan/undangan-2.webp" alt="" width="160" height="200"><img class="dpn" src="assets/depan/undangan-1.webp" alt="" width="160" height="200"></span>
+        <span class="lini-saku"><b>Undangan</b><small>Nikah, ulang tahun, aqiqah, acara kantor</small><span class="lini-kaki"><i data-mulai="UNDANGAN" hidden></i><u>Pilih Tema</u></span></span>
+      </a>
+      <a class="lini " href="#/katalog/kado">
+        <span class="lini-isi" aria-hidden="true"><img class="blk" src="assets/depan/kado-2.webp" alt="" width="160" height="200"><img class="dpn" src="assets/depan/kado-1.webp" alt="" width="160" height="200"></span>
+        <span class="lini-saku"><b>Kado Spesial</b><small>Dibuka sambil bermain, isinya pesanmu</small><span class="lini-kaki"><i data-mulai="KADO" hidden></i><u>Pilih Kado</u></span></span>
+      </a>
+      <a class="lini " href="#/katalog/kartu">
+        <span class="lini-isi" aria-hidden="true"><img class="blk" src="assets/depan/kartu-2.webp" alt="" width="160" height="200"><img class="dpn" src="assets/depan/kartu-1.webp" alt="" width="160" height="200"></span>
+        <span class="lini-saku"><b>Kartu Ucapan</b><small>Kata-katanya sudah kami siapkan</small><span class="lini-kaki"><i data-mulai="KADO" hidden></i><u>Pilih Kartu</u></span></span>
+      </a>
+      <a class="lini " href="#/katalog/kalender">
+        <span class="lini-isi" aria-hidden="true"><img class="blk" src="assets/depan/kalender-2.webp" alt="" width="160" height="200"><img class="dpn" src="assets/depan/kalender-1.webp" alt="" width="160" height="200"></span>
+        <span class="lini-saku"><b>Kalender Tujuan</b><small>Target, ibadah, tabungan, hitung mundur</small><span class="lini-kaki"><i data-mulai="KALENDER" hidden></i><u>Pilih Kalender</u></span></span>
+      </a>
+      <a class="lini " href="#/produk">
+        <span class="lini-isi" aria-hidden="true"><img class="blk" src="assets/depan/produk-2.webp" alt="" width="160" height="200"><img class="dpn" src="assets/depan/produk-1.webp" alt="" width="160" height="200"></span>
+        <span class="lini-saku"><b>Produk Digital</b><small>Planner, PPT, Excel, e-book siap unduh</small><span class="lini-kaki"><i data-mulai="UNDUHAN" hidden></i><u>Lihat Produk</u></span></span>
+      </a>
+      </nav>
+      <ul class="nilai" id="nilai"></ul>
+    </div>
+    <section class="seksi " id="cara-pesan"><div class="wadah">
+      <div class="judul"><div><h2>Pesan dalam 3 langkah</h2><p>Lihat contohnya dulu, bayar kalau sudah cocok.</p></div></div>
+      <ol class="alur">
+        <li><b>Pilih tema &amp; warna</b><span>Coba langsung di layar. Gratis, tanpa daftar.</span></li>
+        <li><b>Pesan &amp; bayar</b><span>QRIS, e-wallet, atau transfer lewat Lynk.id.</span></li>
+        <li><b>Isi &amp; bagikan</b><span>Link editor dikirim ke WhatsApp. Isi dari HP, lalu sebar.</span></li>
+      </ol>
+    </div></section>
+    <section class="seksi pita"><div class="wadah" id="cari-cepat"></div></section>
+    <section class="seksi "><div class="wadah">
+      <div class="judul"><div><h2>Kado ini untuk siapa?</h2><p>Pilih orangnya. Tema dan kata-katanya kami sesuaikan.</p></div><a class="lihat" href="#/katalog/kado" aria-label="Lihat semua kado"><span class="pj">Lihat semua kado</span><span class="pd">Semua</span></a></div>
+      <div class="pd-orang besar" id="beranda-untuk"></div>
+      <div class="deret" id="kds-grid"></div>
+    </div></section>
+    <section class="seksi pita" id="pamer"><div class="wadah">
+      <div class="judul"><div><h2>Undangan sesuai gayamu</h2><p><span id="pamer-ket"></span></p></div><a class="lihat" href="#/katalog/undangan" aria-label="Lihat semua undangan"><span class="pj">Lihat semua undangan</span><span class="pd">Semua</span></a></div>
+      <div class="chips pamer-tab" id="pamer-tab" role="group" aria-label="Pilih gaya undangan"></div>
+      <div class="deret dua" id="pamer-grid"></div>
+    </div></section>
+    <section class="seksi "><div class="wadah">
+      <div class="judul"><div><h2>Kartu ucapan, tinggal kirim</h2><p>Ganti namanya, kata-katanya sudah siap untuk enam penerima.</p></div><a class="lihat" href="#/katalog/kartu" aria-label="Lihat semua kartu"><span class="pj">Lihat semua kartu</span><span class="pd">Semua</span></a></div>
+      <div class="deret" id="kartu-grid"></div>
+    </div></section>
+    <section class="seksi pita"><div class="wadah">
+      <div class="judul"><div><h2>Kalender yang menjaga tujuanmu</h2><p>Target, tanggal penting, dan tabungan terlihat jelas setiap hari.</p></div><a class="lihat" href="#/katalog/kalender" aria-label="Lihat semua kalender"><span class="pj">Lihat semua kalender</span><span class="pd">Semua</span></a></div>
+      <div class="pd-bentuk" id="beranda-bentuk"></div>
+      <div class="deret" id="bulan-grid"></div>
+    </div></section>
+    <section class="seksi" id="seksi-paket" hidden><div class="wadah">
+      <div class="judul"><div><h2>Produk digital siap unduh</h2><p>Bayar sekali, langsung dipakai. Beli paket lebih hemat.</p></div><a class="lihat" href="#/produk" aria-label="Lihat semua produk"><span class="pj">Lihat semua produk</span><span class="pd">Semua</span></a></div>
+      <div class="deret" id="paket-hemat"></div>
+    </div></section>
+    <section class="seksi pita"><div class="wadah">
+      <div class="judul"><div><h2>Harga undangan</h2><p>Sekali bayar. Link tamu dan musik sudah termasuk.</p></div><a class="lihat" href="#/harga" aria-label="Bandingkan semua harga"><span class="pj">Bandingkan semua harga</span><span class="pd">Semua</span></a></div>
       <div class="harga-grid" id="harga-beranda"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><h2>Pilih tema favoritmu</h2><p class="mut">Setiap tema punya ornamen, warna, dan huruf sendiri.</p></div><a class="btn kecil" href="#/katalog/undangan">Semua tema</a></div>
-      <div class="tema-grid" id="tema-grid"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <a class="banner-oto" href="#/buat"><span class="bo-ik">✨</span><span><b>Tidak sempat memilih? Ceritakan saja.</b><br><span>Contoh: <i>“Undangan nikah Rani &amp; Dimas, 14 Februari 2027 di Gedung Melati, nuansa islami hijau.”</i> Kami pilihkan desain dan langsung mengisinya untukmu.</span></span><span class="btn utama">Coba sekarang</span></a>
-    </div></div>
-    <div class="seksi" id="seksi-promo" hidden><div class="wadah">
-      <a class="banner-promo" href="#/promo"><span class="bp-ik">🎟️</span><span class="bp-teks"><b id="bp-judul">Follow &amp; dapatkan diskon</b><span>Ikuti akun Instagram, TikTok, dan YouTube kami, kirim bukti, lalu terima kode diskon pribadi lewat WhatsApp.</span></span><span class="btn putih kecil">Klaim promo</span></a>
-    </div></div>
-    <div class="seksi" id="seksi-paket" hidden><div class="wadah">
-      <div class="seksi-kepala"><div><h2>Paket hemat produk digital</h2><p class="mut">Nikah, kantor, pelatih, mahasiswa, guru, sampai belajar sekeluarga. Lebih murah daripada membeli satuan.</p></div><a class="btn kecil" href="#/produk">Semua produk</a></div>
-      <div class="grid-tpl grid-produk" id="paket-hemat"></div>
-    </div></div>
-    <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><h2>Cara kerjanya gampang</h2></div>
-      <div class="langkah">
-        <div><h4>Pilih atau ceritakan</h4><p class="mut">Pilih dari belasan ribu desain, atau tulis keinginanmu dan sistem memilihkan yang cocok.</p></div>
-        <div><h4>Bayar via Lynk.id</h4><p class="mut">Pembayaran aman lewat QRIS, e-wallet, atau transfer bank.</p></div>
-        <div><h4>Edit &amp; bagikan</h4><p class="mut">Link editor pribadi dikirim ke WhatsApp. Isi sendiri, terbitkan, lalu sebar.</p></div>
-      </div>
-    </div></div>
-    <div class="seksi" id="unggulan"></div>
+    </div></section>
+    <section class="seksi" id="seksi-ajak"><div class="wadah dua-pita">
+      <a class="ajak biru" href="#/buat"><span><b>Tidak sempat memilih? Ceritakan saja.</b><span>“Nikah Rani &amp; Dimas, 14 Februari di Gedung Melati, nuansa hijau.” Desainnya langsung kami isikan.</span></span><span class="btn kuning">Pilihkan untukku</span></a>
+      <a class="ajak langit" href="#/promo" id="seksi-promo" hidden><span><b id="bp-judul">Follow &amp; dapatkan diskon</b><span>Ikuti akun kami, kirim bukti, kode diskonnya dikirim ke WhatsApp.</span></span><span class="btn utama">Ambil Sekarang</span></a>
+      <a class="ajak langit" href="#/musik" id="seksi-musik" hidden><span><b>Musiknya sudah ada</b><span id="musik-ket"></span></span><span class="btn garis">Dengarkan</span></a>
+    </div></section>
     <div class="seksi seksi-testi" id="testimoni" hidden></div>
-    <div class="seksi" id="seksi-masukan"><div class="wadah">
-      <a class="banner-masukan" href="#/masukan"><span aria-hidden="true">💡</span><span><b>Bantu kami jadi lebih baik</b><span>Usulkan fitur, minta desain baru, atau laporkan kendala. Kami baca satu per satu.</span></span><span class="btn kecil">Beri masukan</span></a>
-    </div></div>
+    <div class="wadah" id="tenang-beranda"></div>
   </section>
 
   <!-- Buat otomatis -->
   <section data-hal id="hal-buat" hidden>
     <div class="buat-hero"><div class="wadah">
-      <span class="badge info">✨ Pembuatan otomatis</span>
-      <h1>Ceritakan keinginanmu, kami buatkan desainnya</h1>
-      <p class="lead">Tulis dengan bahasa sehari-hari atau isi formulir singkat. Sistem memilihkan template yang cocok dan mengisinya dengan data kamu, lengkap dengan naskah sesuai tema. Setelah bayar, undanganmu sudah jadi. Tinggal cek, lalu bagikan.</p>
+      <h1>Ceritakan acaramu, kami pilihkan desainnya</h1>
+      <p class="lead">Tulis seperti sedang chat. Nama, tanggal, dan tempat langsung terisi. Kamu tinggal cek, bayar, lalu bagikan.</p>
     </div></div>
     <div class="wadah seksi">
       <div class="buat-grid">
@@ -190,52 +143,67 @@
 
   <!-- Katalog -->
   <section data-hal id="hal-katalog" hidden>
-    <div class="wadah seksi">
-      <div class="seksi-kepala"><div><h2 id="kat-judul">Katalog</h2><p class="mut" id="kat-sub"></p></div></div>
+    <div class="kat-kepala"><div class="wadah">
       <div class="tab-lini" id="kat-tab"></div>
+      <h1 id="kat-judul">Katalog</h1><p id="kat-sub"></p>
+      <ul class="nilai-mini"><li>Bisa custom warna</li><li>Tema lengkap siap pilih</li><li>Cocok untuk momen spesial</li></ul>
+    </div></div>
+    <div class="wadah seksi kat-badan">
+      <div id="kat-pandu"></div>
+      <div class="saring" id="kat-saring" hidden>
+        <div class="saring-judul"><h2>Cari tema yang pas</h2><p>Ketuk satu pilihan, hasilnya langsung berubah.</p></div>
+        <div class="saring-baris" id="kat-f0"></div>
+        <div class="saring-baris" id="kat-f2"></div>
+        <details class="saring-lain" id="kat-lain"><summary>Warna &amp; suasana</summary><div class="saring-baris" id="kat-f1"></div><div class="saring-baris" id="kat-f3"></div></details>
+      </div>
       <div id="kat-personal"></div>
       <div class="filter-bar">
-        <label class="cari"><span class="sr">Cari template</span><span id="ik-cari"></span><input id="kat-cari" type="search" placeholder="Cari nama atau kode template…" autocomplete="off"></label>
-        <select class="inp" id="kat-urut" style="width:auto;min-height:46px;border-radius:999px" aria-label="Urutkan">
+        <label class="cari"><span class="sr">Cari tema</span><span id="ik-cari"></span><input id="kat-cari" type="search" placeholder="Cari nama tema…" autocomplete="off"></label>
+        <select class="inp" id="kat-urut" aria-label="Urutkan">
           <option value="populer">Terpopuler</option><option value="baru">Terbaru</option><option value="nama">Nama A–Z</option>
         </select>
       </div>
-      <div class="chips" id="kat-f1"></div>
-      <div class="chips" id="kat-f2"></div>
-      <div class="chips" id="kat-f3"></div>
-      <p class="mut kecil" id="kat-jumlah" style="margin:6px 0 12px"></p>
+      <p id="kat-jumlah"></p>
       <div class="grid-tpl" id="kat-grid"></div>
-      <div class="muat-lagi"><button class="btn" id="kat-lagi" hidden>Muat lebih banyak</button></div>
+      <div class="muat-lagi"><button class="btn" id="kat-lagi" hidden>Tampilkan lagi</button></div>
+      <div id="tenang-katalog"></div>
     </div>
   </section>
 
   <!-- Jelajah tema -->
   <section data-hal id="hal-tema" hidden>
-    <div class="jt-hero"><div class="wadah"><h1>Jelajah tema</h1><p class="lead">Semua tema dalam satu tempat. Pilih gaya, acara, warna, atau daerah, dan jumlahnya langsung menyesuaikan.</p></div></div>
+    <div class="jt-hero"><div class="wadah"><h1>Jelajah semua tema</h1><p class="lead">Pilih acara, gaya, atau warna. Hasilnya langsung menyesuaikan.</p></div></div>
     <div class="wadah seksi" id="jt-badan"></div>
   </section>
 
   <!-- Detail template -->
   <section data-hal id="hal-detail" hidden>
     <div class="wadah">
+      <div id="det-atas"></div>
       <div class="detail">
         <div><div class="bingkai-hp"><div class="layar-hp"><div id="det-host"></div></div></div><div class="det-aksi-pratinjau" id="det-aksi" hidden></div></div>
         <div class="info-detail" id="det-info"></div>
       </div>
+      <div id="tenang-detail"></div>
     </div>
+    <div class="det-bar" id="det-bar" hidden><span><small>Mulai</small><b id="det-bar-harga"></b></span><button type="button" class="btn utama" id="det-bar-btn">Atur Warna &amp; Pesan</button></div>
   </section>
 
   <!-- Produk -->
   <section data-hal id="hal-produk" hidden>
-    <div class="wadah seksi">
-      <div class="seksi-kepala"><div><h2>Produk Digital</h2><p class="mut">Template yang bisa diedit, alat pelatih, alat belajar, e-book, planner, dan game. Link pribadi dikirim setelah pembayaran.</p></div></div>
+    <div class="kat-kepala"><div class="wadah">
+      <h1>Produk Digital</h1><p>Planner, PPT, Excel, surat, e-book, dan alat belajar. Bayar sekali, unduh, langsung dipakai.</p>
+      <ul class="nilai-mini"><li>File siap pakai</li><li>Ada petunjuk di setiap produk</li><li>Paket lebih hemat</li></ul>
+    </div></div>
+    <div class="wadah seksi kat-badan">
       <div class="filter-bar">
-        <label class="cari"><span class="sr">Cari produk</span><span id="ik-cari-pd"></span><input id="produk-cari" type="search" placeholder="Cari: PPT, surat, skripsi, pelatih, anak…" autocomplete="off"></label>
-        <select class="inp" id="produk-urut" style="width:auto;min-height:46px;border-radius:999px" aria-label="Urutkan"><option value="">Rekomendasi</option><option value="murah">Harga terendah</option><option value="nama">Nama A–Z</option></select>
+        <label class="cari"><span class="sr">Cari produk</span><span id="ik-cari-pd"></span><input id="produk-cari" type="search" placeholder="Coba: planner, skripsi, pelatih…" autocomplete="off"></label>
+        <select class="inp" id="produk-urut" aria-label="Urutkan"><option value="">Rekomendasi</option><option value="murah">Harga terendah</option><option value="nama">Nama A–Z</option></select>
       </div>
       <div class="chips" id="produk-kat"></div>
       <p class="mut kecil" id="produk-jumlah" style="margin:2px 0 12px"></p>
       <div class="grid-tpl grid-produk" id="produk-grid"></div>
+      <div id="tenang-produk"></div>
     </div>
   </section>
   <section data-hal id="hal-produk-detail" hidden><div class="wadah seksi pd-detail" id="pd-detail"></div></section>
@@ -259,20 +227,22 @@
   <!-- Checkout -->
   <section data-hal id="hal-checkout" hidden>
     <div class="wadah seksi" style="max-width:720px">
-      <h2>Checkout</h2>
-      <div class="stepper" id="co-step"><span data-n="1" class="aktif">Data diri</span><span data-n="2">Bayar</span><span data-n="3">Konfirmasi</span></div>
+      <h1 class="co-judul">Sedikit lagi selesai</h1>
+      <div class="stepper" id="co-step"><span data-n="1" class="aktif">Isi data</span><span data-n="2">Bayar</span><span data-n="3">Konfirmasi</span></div>
       <div id="co-isi"></div>
+      <div id="tenang-checkout"></div>
     </div>
   </section>
 
   <!-- Promo follower -->
   <section data-hal id="hal-harga" hidden>
     <div class="wadah seksi">
-      <div class="harga-kepala"><h1>Harga &amp; paket</h1><p class="mut">Sekali bayar lewat Lynk.id. Pilih paket sesuai acaramu, lalu pilih tema di katalog.</p></div>
+      <div class="harga-kepala"><h1>Harga jelas, sekali bayar</h1><p class="mut">Pilih paketnya, lalu pilih temanya. Tidak ada biaya bulanan.</p></div>
       <h2 class="harga-judul">Undangan digital</h2><div class="harga-grid" id="harga-und"></div>
       <h2 class="harga-judul">Kado Spesial &amp; Kartu Ucapan</h2><div class="harga-grid kecil" id="harga-kad"></div>
       <h2 class="harga-judul">Kalender</h2><div class="harga-grid kecil" id="harga-kal"></div>
       <p class="mut kecil" style="margin-top:18px">Harga coret adalah harga normal paket sebelum periode harga peluncuran. "Tayang selamanya" berarti selama layanan AA_Digital beroperasi, sesuai Syarat &amp; Ketentuan.</p>
+      <div id="tenang-harga"></div>
     </div>
   </section>
 
@@ -460,35 +430,42 @@
 
 <footer class="kaki">
   <div class="wadah">
-    <div class="kaki-merek"><img src="assets/brand/logo-128.png" alt="" width="56" height="56"><div><b id="kaki-nama">AA_Digital</b><br><span>Undangan, kado, kartu ucapan &amp; kalender digital.</span><br><span>bungsaini.my.id</span></div></div>
-    <div class="kaki-tautan"><a href="#/buat">Buat otomatis</a> · <a href="#/musik">Daftar musik</a> · <a href="#/syarat">Syarat &amp; ketentuan</a> · <a href="#/refund">Revisi &amp; refund</a> · <a href="#/privasi">Kebijakan privasi</a> · <a href="#/pesanan">Cek pesanan</a> · <a href="#/masukan">Saran &amp; masukan</a> · <a href="admin.html" rel="nofollow">Admin</a></div>
+    <div class="kaki-merek"><img src="assets/brand/logo-128.png" alt="" width="60" height="60"><div><b id="kaki-nama">AA_Digital</b><span>Undangan, kado, kartu ucapan &amp; kalender digital.</span><span>bungsaini.my.id</span></div></div>
+    <nav aria-label="Belanja"><b>Belanja</b><a href="#/katalog/undangan">Undangan</a><a href="#/katalog/kado">Kado Spesial</a><a href="#/katalog/kartu">Kartu Ucapan</a><a href="#/katalog/kalender">Kalender</a><a href="#/produk">Produk Digital</a></nav>
+    <nav aria-label="Bantu memilih"><b>Bantu memilih</b><a href="#/buat">Pilihkan untukku</a><a href="#/tema">Jelajah tema</a><a href="#/harga">Harga paket</a><a href="#/musik">Daftar musik</a><a href="#/promo">Promo</a></nav>
+    <nav aria-label="Bantuan"><b>Bantuan</b><a href="#/pesanan">Cek pesanan</a><a href="#/masukan">Saran &amp; usulan</a><a href="#/refund">Revisi &amp; refund</a><a href="#/syarat">Syarat &amp; ketentuan</a><a href="#/privasi">Kebijakan privasi</a><a href="admin.html" rel="nofollow">Admin</a></nav>
   </div>
 </footer>
 <a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
 
-<script src="js/config.js?v=18"></script>
-<script src="js/core.js?v=18"></script>
-<script src="js/karakter.js?v=18"></script>
-<script src="js/pusaka.js?v=18"></script>
-<script src="js/panggung.js?v=18"></script>
-<script src="js/flora.js?v=18"></script>
-<script src="js/mewah.js?v=18"></script>
-<script src="js/ceria.js?v=18"></script>
-<script src="js/ceria-tokoh.js?v=18"></script>
-<script src="js/ceria-tema.js?v=18"></script>
-<script src="js/kertas.js?v=18"></script>
-<script src="js/mainkado.js?v=18"></script>
-<script src="js/palet.js?v=18"></script>
-<script src="js/kreasi.js?v=18"></script>
-<script src="js/kado32.js?v=18"></script>
-<script src="js/bulanan.js?v=18"></script>
-<script src="js/ucapan.js?v=18"></script>
-<script src="js/engine.js?v=18"></script>
-<script src="js/musik.js?v=18"></script>
-<script src="js/otomatis.js?v=18"></script>
-<script src="js/warna.js?v=18"></script>
-<script src="js/poster.js?v=18"></script>
-<script src="js/tema.js?v=18"></script>
-<script src="js/toko.js?v=18"></script>
+<script src="js/config.js?v=20"></script>
+<script src="js/core.js?v=20"></script>
+<script src="js/karakter.js?v=20"></script>
+<script src="js/pusaka.js?v=20"></script>
+<script src="js/panggung.js?v=20"></script>
+<script src="js/flora.js?v=20"></script>
+<script src="js/mewah.js?v=20"></script>
+<script src="js/ceria.js?v=20"></script>
+<script src="js/ceria-tokoh.js?v=20"></script>
+<script src="js/ceria-tema.js?v=20"></script>
+<script src="js/kertas.js?v=20"></script>
+<script src="js/mainkado.js?v=20"></script>
+<script src="js/palet.js?v=20"></script>
+<script src="js/kreasi.js?v=20"></script>
+<script src="js/ruang.js?v=20"></script>
+<script src="js/kado32.js?v=20"></script>
+<script src="js/kado33.js?v=20"></script>
+<script src="js/bulanan.js?v=20"></script>
+<script src="js/bulan33.js?v=20"></script>
+<script src="js/kejut33.js?v=20"></script>
+<script src="js/ucapan.js?v=20"></script>
+<script src="js/engine.js?v=20"></script>
+<script src="js/musik.js?v=20"></script>
+<script src="js/otomatis.js?v=20"></script>
+<script src="js/warna.js?v=20"></script>
+<script src="js/poster.js?v=20"></script>
+<script src="js/tema.js?v=20"></script>
+<script src="js/pandu.js?v=20"></script>
+<script src="js/toko.js?v=20"></script>
 </body>
 </html>
