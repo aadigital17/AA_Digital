@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /edit.html
+Disallow: /checkin.html
+Disallow: /sapa.html
+Sitemap: https://bungsaini.my.id/sitemap.xml

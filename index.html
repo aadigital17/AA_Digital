@@ -2,21 +2,25 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<script>if(/(^|\.)github\.io$/.test(location.hostname))location.replace('https://bungsaini.my.id/'+location.pathname.split('/').pop()+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AA_Digital — Undangan Digital, Kado Interaktif & Kalender Kejutan</title>
-<meta name="description" content="Ribuan template undangan digital, kado digital interaktif, dan kalender kejutan. Pilih, bayar, edit sendiri, langsung bagikan.">
+<title>AA_Digital — Undangan Digital, Kado, Kartu Ucapan & Kalender</title>
+<meta name="description" content="Undangan web, kado yang dibuka sambil bermain, kartu ucapan 3D, kalender setahun, dan produk digital. Pilih tema, ganti warnanya, langsung bagikan.">
 <meta name="theme-color" content="#011230">
 <meta property="og:type" content="website">
-<meta property="og:title" content="AA_Digital — Undangan, Kado & Kejutan Digital">
-<meta property="og:description" content="Belasan ribu template undangan digital, kado interaktif, dan kalender kejutan. Pesan, edit sendiri dari HP, langsung bagikan.">
-<meta property="og:image" content="assets/brand/og-image.jpg">
+<meta property="og:title" content="AA_Digital — Undangan, Kado, Kartu & Kalender Digital">
+<meta property="og:description" content="Undangan web, kado interaktif, kartu ucapan, dan kalender dengan warna yang bebas diganti. Pesan, edit sendiri dari HP, langsung bagikan.">
+<meta property="og:url" content="https://bungsaini.my.id/">
+<meta property="og:site_name" content="AA_Digital">
+<meta property="og:image" content="https://bungsaini.my.id/assets/brand/og-image.jpg">
+<link rel="canonical" href="https://bungsaini.my.id/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=17">
+<link rel="stylesheet" href="css/style.css?v=18">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 </head>
@@ -28,8 +32,9 @@
       <a href="#/" data-nav="/">Beranda</a>
       <a href="#/katalog/undangan" data-nav="/katalog-undangan">Undangan</a>
       <a href="#/katalog/kado" data-nav="/katalog-kado">Kado</a>
+      <a href="#/katalog/kartu" data-nav="/katalog-kartu">Kartu</a>
       <a href="#/katalog/kalender" data-nav="/katalog-kalender">Kalender</a>
-      <a href="#/tema" data-nav="/tema">🎨 Jelajah Tema</a>
+      <a href="#/tema" data-nav="/tema">🎨 Tema</a>
       <a href="#/harga" data-nav="/harga">Harga</a>
       <a href="#/produk" data-nav="/produk">Produk Digital</a>
       <a href="#/promo" data-nav="/promo">🎟️ Promo</a>
@@ -48,11 +53,12 @@
         <div>
           <span class="badge info">✨ Siap pakai dalam 5 menit</span>
           <h1 style="margin-top:12px">Undangan, kado &amp; kejutan <em>digital</em> yang bikin senyum</h1>
-          <p class="lead">Kartun dan pahlawan cilik, adat 13 daerah, anime, retro, sampai kado yang bisa dimainkan. Belasan ribu template untuk semua acara, warnanya bebas kamu ganti, lengkap dengan 152 lagu latar. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
+          <p class="lead">Undangan web, kado yang dibuka sambil bermain, kartu ucapan dengan kata-kata yang tidak kaku, dan kalender yang membantumu ingat. Belasan ribu template, warnanya bebas kamu ganti, lengkap dengan 152 lagu latar. Ceritakan keinginanmu, kami isikan otomatis. Tinggal cek, bayar, lalu bagikan.</p>
           <div class="hero-aksi">
             <a class="btn utama" href="#/buat">✨ Buat otomatis</a>
             <a class="btn" href="#/katalog/undangan">Lihat template undangan</a>
-            <a class="btn" href="#/katalog/kado">Kirim kado digital</a>
+            <a class="btn" href="#/katalog/kado">Kirim kado</a>
+            <a class="btn" href="#/katalog/kartu">Kirim kartu ucapan</a>
           </div>
           <div class="hero-stat" id="hero-stat"></div>
         </div>
@@ -99,7 +105,15 @@
       <div class="sig-grid kon-grid ilu-grid" id="acara-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
-      <div class="seksi-kepala"><div><span class="lbl-sp">🎮 Kado yang bisa dimainkan</span><h2 style="margin-top:10px">Kado digital yang dibuka sambil bermain</h2><p class="mut">Tiup lilin lewat mikrofon, jalankan mesin capit, gali harta karun, atau putar kotak musik. Hadiahmu muncul setelah permainannya selesai.</p></div><a class="btn kecil" href="#/katalog/kado/spesial">Lihat semua</a></div>
+      <div class="seksi-kepala"><div><span class="lbl-sp">💌 Kartu Ucapan</span><h2 style="margin-top:10px">Kartu yang terbuka seperti kartu lipat</h2><p class="mut">Dua belas gaya, dari monster kecil sampai hitam emas. Kata-katanya sudah disiapkan untuk pasangan, sahabat, anak, orang tua, dan rekan kerja, lalu bisa kamu ubah.</p></div><a class="btn kecil" href="#/katalog/kartu">Lihat semua</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="kartu-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-sp">📅 Kalender setahun</span><h2 style="margin-top:10px">Kalender yang membantumu ingat</h2><p class="mut">Tanggal penting langsung menonjol, target bisa dicentang, tabungan terlihat jalannya. Untuk keluarga, kerja, anak, ibadah, dan keuangan.</p></div><a class="btn kecil" href="#/katalog/kalender/bulanan">Lihat semua</a></div>
+      <div class="sig-grid kon-grid ilu-grid" id="bulan-grid"></div>
+    </div></div>
+    <div class="seksi"><div class="wadah">
+      <div class="seksi-kepala"><div><span class="lbl-sp">🎮 Kado yang bisa dimainkan</span><h2 style="margin-top:10px">Kado digital yang dibuka sambil bermain</h2><p class="mut">Gelitik monster penjaga, pukul gong, putar kaset, sambungkan bintang, atau tiup lilin lewat mikrofon. Hadiahmu muncul setelah permainannya selesai.</p></div><a class="btn kecil" href="#/katalog/kado/spesial">Lihat semua</a></div>
       <div class="sig-grid kon-grid ilu-grid" id="kds-grid"></div>
     </div></div>
     <div class="seksi"><div class="wadah">
@@ -256,8 +270,8 @@
     <div class="wadah seksi">
       <div class="harga-kepala"><h1>Harga &amp; paket</h1><p class="mut">Sekali bayar lewat Lynk.id. Pilih paket sesuai acaramu, lalu pilih tema di katalog.</p></div>
       <h2 class="harga-judul">Undangan digital</h2><div class="harga-grid" id="harga-und"></div>
-      <h2 class="harga-judul">Kado digital</h2><div class="harga-grid kecil" id="harga-kad"></div>
-      <h2 class="harga-judul">Kalender kejutan</h2><div class="harga-grid kecil" id="harga-kal"></div>
+      <h2 class="harga-judul">Kado Spesial &amp; Kartu Ucapan</h2><div class="harga-grid kecil" id="harga-kad"></div>
+      <h2 class="harga-judul">Kalender</h2><div class="harga-grid kecil" id="harga-kal"></div>
       <p class="mut kecil" style="margin-top:18px">Harga coret adalah harga normal paket sebelum periode harga peluncuran. "Tayang selamanya" berarti selama layanan AA_Digital beroperasi, sesuai Syarat &amp; Ketentuan.</p>
     </div>
   </section>
@@ -294,7 +308,7 @@
       <p class="mut">Berlaku sejak 12 Desember 2026, diperbarui 20 Desember 2026. Dengan membuat pesanan di <span data-cfg="NAMA_TOKO">AA_Digital</span>, Anda menyetujui ketentuan berikut.</p>
 
       <h2>1. Tentang layanan</h2>
-      <p><span data-cfg="NAMA_TOKO">AA_Digital</span> ("kami") menyediakan undangan digital, kado digital interaktif, kalender kejutan, dan produk unduhan ("Produk"). Produk dipesan lewat situs ini, lalu diedit sendiri oleh pembeli ("Anda") melalui link editor pribadi.</p>
+      <p><span data-cfg="NAMA_TOKO">AA_Digital</span> ("kami") menyediakan undangan digital, kado digital interaktif, kartu ucapan, kalender digital, dan produk unduhan ("Produk"). Produk dipesan lewat situs ini, lalu diedit sendiri oleh pembeli ("Anda") melalui link editor pribadi.</p>
 
       <h2>2. Pemesanan &amp; pembayaran</h2>
       <ul>
@@ -446,30 +460,35 @@
 
 <footer class="kaki">
   <div class="wadah">
-    <div class="kaki-merek"><img src="assets/brand/logo-128.png" alt="" width="56" height="56"><div><b id="kaki-nama">AA_Digital</b><br><span>Undangan, kado &amp; kejutan digital.</span></div></div>
+    <div class="kaki-merek"><img src="assets/brand/logo-128.png" alt="" width="56" height="56"><div><b id="kaki-nama">AA_Digital</b><br><span>Undangan, kado, kartu ucapan &amp; kalender digital.</span><br><span>bungsaini.my.id</span></div></div>
     <div class="kaki-tautan"><a href="#/buat">Buat otomatis</a> · <a href="#/musik">Daftar musik</a> · <a href="#/syarat">Syarat &amp; ketentuan</a> · <a href="#/refund">Revisi &amp; refund</a> · <a href="#/privasi">Kebijakan privasi</a> · <a href="#/pesanan">Cek pesanan</a> · <a href="#/masukan">Saran &amp; masukan</a> · <a href="admin.html" rel="nofollow">Admin</a></div>
   </div>
 </footer>
 <a class="wa-mengambang" id="wa-admin" href="#" target="_blank" rel="noopener" aria-label="Chat admin via WhatsApp" hidden></a>
 
-<script src="js/config.js?v=17"></script>
-<script src="js/core.js?v=17"></script>
-<script src="js/karakter.js?v=17"></script>
-<script src="js/pusaka.js?v=17"></script>
-<script src="js/panggung.js?v=17"></script>
-<script src="js/flora.js?v=17"></script>
-<script src="js/mewah.js?v=17"></script>
-<script src="js/ceria.js?v=17"></script>
-<script src="js/ceria-tokoh.js?v=17"></script>
-<script src="js/ceria-tema.js?v=17"></script>
-<script src="js/kertas.js?v=17"></script>
-<script src="js/mainkado.js?v=17"></script>
-<script src="js/engine.js?v=17"></script>
-<script src="js/musik.js?v=17"></script>
-<script src="js/otomatis.js?v=17"></script>
-<script src="js/warna.js?v=17"></script>
-<script src="js/poster.js?v=17"></script>
-<script src="js/tema.js?v=17"></script>
-<script src="js/toko.js?v=17"></script>
+<script src="js/config.js?v=18"></script>
+<script src="js/core.js?v=18"></script>
+<script src="js/karakter.js?v=18"></script>
+<script src="js/pusaka.js?v=18"></script>
+<script src="js/panggung.js?v=18"></script>
+<script src="js/flora.js?v=18"></script>
+<script src="js/mewah.js?v=18"></script>
+<script src="js/ceria.js?v=18"></script>
+<script src="js/ceria-tokoh.js?v=18"></script>
+<script src="js/ceria-tema.js?v=18"></script>
+<script src="js/kertas.js?v=18"></script>
+<script src="js/mainkado.js?v=18"></script>
+<script src="js/palet.js?v=18"></script>
+<script src="js/kreasi.js?v=18"></script>
+<script src="js/kado32.js?v=18"></script>
+<script src="js/bulanan.js?v=18"></script>
+<script src="js/ucapan.js?v=18"></script>
+<script src="js/engine.js?v=18"></script>
+<script src="js/musik.js?v=18"></script>
+<script src="js/otomatis.js?v=18"></script>
+<script src="js/warna.js?v=18"></script>
+<script src="js/poster.js?v=18"></script>
+<script src="js/tema.js?v=18"></script>
+<script src="js/toko.js?v=18"></script>
 </body>
 </html>

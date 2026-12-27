@@ -29,7 +29,7 @@
   const bolehGantiTema = () => ADMIN || bisaEdit() || !!fitur().ganti_tema;
   const maksVideo = () => { const v = fitur().video; return v === undefined || v === true ? 1 : Math.max(0, +v || 0); };
   /** Aturan template per paket (sama dengan server cekTemplatePaket_). */
-  const tplBoleh = f => { if (ADMIN || !f) return true; const fi = fitur(); if (f.sig && !fi.signature) return false; const tm = Array.isArray(fi.tema) ? fi.tema : []; return !(tm.length && (f.sig || f.kon || tm.indexOf(f.tema) === -1)); };
+  const tplBoleh = f => { if (ADMIN || !f) return true; const fi = fitur(); if (f.sig && !fi.signature) return false; if (f.lini === 'KALENDER') return f.kb ? !!fi.bulanan : !(fi.bulanan && !fi.maks_amplop); const tm = Array.isArray(fi.tema) ? fi.tema : []; return !(tm.length && (f.sig || f.kon || tm.indexOf(f.tema) === -1)); };
   const bisaUnggah = () => !ADMIN && bisaEdit();
   const dis = () => (bisaEdit() ? '' : ' disabled');
   const disT = () => (ADMIN || st.boot.proyek.bisaEdit ? '' : ' disabled'); // daftar tamu tidak ikut terkunci revisi
@@ -136,15 +136,15 @@
       st.data = JSON.parse(JSON.stringify(b.data || {}));
       st.kal = p.lini === 'KALENDER' ? JSON.parse(JSON.stringify(b.kalender || [])) : null;
     }
-    if (p.lini === 'KALENDER') sesuaikanKal();
+    if (p.lini === 'KALENDER') isKb() ? siapkanBulanan() : sesuaikanKal();
     const tabs = [['isi', 'edit', 'Isi']];
-    if (p.lini === 'KALENDER') tabs.push(['amplop', 'envelope', 'Amplop']);
+    if (p.lini === 'KALENDER' && !isKb()) tabs.push(['amplop', 'envelope', 'Amplop']);
     if (!ADMIN && p.lini === 'UNDANGAN') tabs.push(['tamu', 'users', 'Tamu'], ['ucapan', 'mail', 'Ucapan']);
     if (!ADMIN) tabs.push(['stat', 'chart', 'Statistik']);
     tabs.push(['atur', 'settings', 'Pengaturan']);
     if (!tabs.find(t => t[0] === st.tab)) st.tab = 'isi';
     L.innerHTML = '<header class="ed-kepala"><div class="wadah">' + (ADMIN ? '<a class="ikon-btn" href="admin.html#/proyek" aria-label="Kembali">' + T.ikon('kiri') + '</a>' : '<img class="logo-img" src="assets/brand/logo-128.png" alt="" width="36" height="36">') +
-      '<div class="ed-judul"><b id="ed-nama">' + esc(judulProyek()) + '</b><small>' + esc({ UNDANGAN: 'Undangan', KADO: 'Kado', KALENDER: 'Kalender kejutan' }[p.lini]) + ' · ' + (ADMIN ? 'Mode admin' : (p.terbit ? 'Terbit' : 'Draf')) + '</small></div>' +
+      '<div class="ed-judul"><b id="ed-nama">' + esc(judulProyek()) + '</b><small>' + esc({ UNDANGAN: 'Undangan', KADO: isKu() ? 'Kartu ucapan' : 'Kado', KALENDER: isKb() ? 'Kalender setahun' : 'Kalender kejutan' }[p.lini]) + ' · ' + (ADMIN ? 'Mode admin' : (p.terbit ? 'Terbit' : 'Draf')) + '</small></div>' +
       '<span class="status-simpan" id="status-simpan"><i></i><span>Tersimpan</span></span>' +
       '<button class="btn kecil" id="btn-simpan">' + T.ikon('check', 16) + ' <span class="sembunyi-hp">Simpan</span></button>' + (ADMIN ? '' : '<button class="btn kecil utama" id="btn-bagikan">' + T.ikon('send', 16) + ' <span class="sembunyi-hp">Bagikan</span></button>') + '</div>' +
       '<nav class="ed-tab">' + tabs.map(t => '<button data-tab="' + t[0] + '" class="' + (st.tab === t[0] ? 'aktif' : '') + '">' + T.ikon(t[1], 16) + t[2] + '</button>').join('') + '</nav></header>' +
@@ -195,7 +195,13 @@
     return '<label class="fld ' + (o.lebar || '') + '" for="' + id + '"><span>' + esc(label) + '</span>' + inp + (o.bantu ? '<small>' + esc(o.bantu) + '</small>' : '') + '</label>';
   }
   function kotak(judul, isi, bantu) { return '<div class="kotak"><h3>' + esc(judul) + '</h3>' + (bantu ? '<p class="mut kecil" style="margin:-6px 0 12px">' + esc(bantu) + '</p>' : '') + '<div class="form-grid">' + isi + '</div></div>'; }
+  // v3.2: desain Kartu Ucapan (ku) dan Kalender Bulanan (kb)
+  const fKode = () => (st.boot && E.parse(st.boot.proyek.kode)) || {}, isKu = () => !!fKode().ku, isKb = () => !!fKode().kb;
+  function siapkanBulanan() { const D = st.data; ['agenda', 'anggota'].forEach(k => { if (!Array.isArray(D[k])) D[k] = []; }); ['target', 'kebiasaan'].forEach(k => { if (Array.isArray(D[k])) D[k] = D[k].join('\n'); }); if (!D.tabungan || typeof D.tabungan !== 'object') D.tabungan = { nama: '', total: 0, setor: 0 }; if (!D.tahun) D.tahun = new Date().getFullYear(); if (!D.tujuan) D.tujuan = 'keluarga'; }
+  const WARNA_ORG = ['#1D4ED8', '#DB2777', '#D97706', '#059669', '#7C3AED', '#DC2626', '#0891B2', '#65A30D'];
   const BARU = {
+    'd.agenda': () => ({ t: '', j: '', k: 'keluarga', c: '', u: 0, a: 0 }),
+    'd.anggota': () => ({ n: '', c: WARNA_ORG[(st.data.anggota || []).length % 8] }),
     'd.tokoh': () => ({ peran: '', nama: '', panggilan: '', ortu: '', foto: '', ig: '' }),
     'd.acara': () => ({ nama: 'Acara', tanggal: '', mulai: '09:00', selesai: '', zona: 'WIB', tempat: '', alamat: '', peta: '' }),
     'd.cerita': () => ({ judul: '', tanggal: '', isi: '' }),
@@ -298,7 +304,7 @@
   function gambarForm() {
     const f = $('#ed-form'); if (!f) return;
     const y = window.scrollY;
-    f.innerHTML = warnaKotak() + (lini() === 'UNDANGAN' ? formUndangan() : lini() === 'KADO' ? formKado() : formKalender()); pasangWarna();
+    f.innerHTML = warnaKotak() + (lini() === 'UNDANGAN' ? formUndangan() : lini() === 'KADO' ? formKado() : isKb() ? formBulanan() : formKalender()); pasangWarna();
     window.scrollTo({ top: y });
   }
   // v3.1: warna dominan, aksen, dan latar bebas diganti; gambar dan motif tema tetap
@@ -361,7 +367,7 @@
   function kataFld() {
     const f = E.parse(st.boot.proyek.kode), k = f && f.sp && f.sx.kunci, bw = k && window.TSDMain && window.TSDMain.KATA[k]; if (!bw) return '';
     if (!Array.isArray(st.data.kata)) st.data.kata = [];
-    return kotak('Kalimat saat dimainkan', bw.map((x, i) => fld('d.kata.' + i, { toples: 'Harapan di bintang ', buket: 'Kata di bunga ', lapis: 'Tulisan di kotak ' }[k] + (i + 1), { lebar: 'setengah', maks: 60, ph: x })).join(''), 'Kosongkan untuk memakai kalimat bawaan.');
+    return kotak('Kalimat saat dimainkan', bw.map((x, i) => fld('d.kata.' + i, ({ toples: 'Harapan di bintang ', buket: 'Kata di bunga ', lapis: 'Tulisan di kotak ', majalah: 'Teks majalah ', album: 'Tulisan album ', popart: 'Ledakan ' }[k] || 'Kalimat ') + (i + 1), { lebar: 'setengah', maks: 60, ph: x })).join(''), 'Kosongkan untuk memakai kalimat bawaan.');
   }
   // Seri Pusaka: suasana siang/malam (tema bangunan) dan bagian cerita rumah / makna kain
   function pusakaFld() {
@@ -404,15 +410,48 @@
       fld(pp + '.cerita', 'Cerita di balik lagunya (opsional)', { tipe: 'textarea', rows: 2, maks: 160, ph: 'Lagu yang menemani perjalanan pertama kami.' }), n,
       'Lagu favorit diputar lewat pemutar resmi YouTube atau Spotify setelah tamu mengetuknya. Di Spotify, tamu yang belum masuk akun biasanya hanya mendengar cuplikan. Untuk musik yang menyala otomatis, pakai Musik latar.');
   }
+  /** Kata-kata siap pakai per penerima dan momen. Ketuk satu untuk mengisi judul dan pesan. */
+  let momenKata = '';
+  function kataSiapFld() {
+    const U = window.TSDUcapan; if (!U) return ''; const u = st.data.untuk || '', m = momenKata || (E.D.kategori.KADO.some(k => k.id === st.boot.proyek.kategori) ? st.boot.proyek.kategori : 'umum');
+    return '<div class="kotak"><h3>Kata-kata</h3><p class="mut kecil" style="margin:-6px 0 10px">Pilih untuk siapa, lalu ketuk kalimat yang pas. Hasilnya masih bisa kamu ubah di bawah.</p><div class="chips wrap">' + Object.keys(U.PENERIMA).map(k => '<button type="button" class="chip' + (k === u ? ' aktif' : '') + '" data-kuntuk="' + k + '"' + dis() + '>' + esc(U.PENERIMA[k]) + '</button>').join('') + '</div>' +
+      (u ? '<label class="fld" style="margin-top:10px"><span>Momen</span><select data-kmomen>' + E.D.kategori.KADO.map(k => '<option value="' + k.id + '"' + (k.id === m ? ' selected' : '') + '>' + esc(k.nama) + '</option>').join('') + '</select></label><div class="dt-pilihan">' + U.ambil(u, m).map((a, i) => '<button type="button" data-kisi="' + i + '"' + dis() + '><b>' + esc(a[0]) + '</b><small>' + esc(a[1]) + '</small></button>').join('') + '</div>' : '') + '</div>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-kuntuk],[data-kisi],[data-kcontoh],[data-ktempel],[data-kpng]'); if (!b || !L.contains(b) || b.disabled) return; const U = window.TSDUcapan;
+    if (b.dataset.kuntuk) { st.data.untuk = b.dataset.kuntuk; gambarForm(); tandaiKotor(); }
+    else if (b.dataset.kisi) { const s = L.querySelector('[data-kmomen]'), a = U.ambil(st.data.untuk, s ? s.value : 'umum')[+b.dataset.kisi]; st.data.judul = a[0]; st.data.pesan = a[1]; gambarForm(); tandaiKotor(); T.toast('Kata-kata dipasang. Silakan ubah sesukamu.', 'ok'); }
+    else if (b.hasAttribute('data-kcontoh')) { const c = window.TSDBulan.contoh(st.data.tujuan, +st.data.tahun); Object.assign(st.data, { agenda: c.agenda, target: c.target.join('\n'), kebiasaan: c.kebiasaan.join('\n'), tabungan: c.tabungan }); gambarForm(); tandaiKotor(); }
+    else if (b.hasAttribute('data-ktempel')) tempelAgenda();
+    else if (b.hasAttribute('data-kpng')) U.buka({ T, kode: st.boot.proyek.kode, data: st.data, berkas: st.boot.proyek.slug });
+  });
+  document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-kmomen]')) { momenKata = e.target.value; gambarForm(); } if (e.target.dataset && e.target.dataset.p === 'd.tujuan' && isKb()) gambarForm(); });
+  /** Tempel banyak tanggal sekaligus: "14/02/2027 Ulang tahun Ibu" atau "14 Feb Ulang tahun Ibu". */
+  async function tempelAgenda() {
+    const BL = { jan: 1, feb: 2, mar: 3, apr: 4, mei: 5, may: 5, jun: 6, jul: 7, agu: 8, agt: 8, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, des: 12, dec: 12 }, th = +st.data.tahun || 2027, p2 = n => String(n).padStart(2, '0');
+    const urai = x => { let m = x.match(/^\s*(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?[\s,:;-]+(.+)$/), d, b, y, j; if (m) { d = +m[1]; b = +m[2]; y = m[3]; j = m[4]; } else { m = x.match(/^\s*(\d{1,2})\s+([a-z]{3})[a-z]*\.?(?:\s+(\d{4}))?[\s,:;-]+(.+)$/i); if (!m || !BL[m[2].toLowerCase()]) return null; d = +m[1]; b = BL[m[2].toLowerCase()]; y = m[3]; j = m[4]; } y = y ? (+y < 100 ? 2000 + +y : +y) : th; if (b < 1 || b > 12 || d < 1 || d > new Date(y, b, 0).getDate()) return null; const ul = /\b(ultah|ulang tahun|milad|birthday)\b/i.test(j); return { t: y + '-' + p2(b) + '-' + p2(d), j: j.trim().slice(0, 60), k: ul ? 'ultah' : /\b(rapat|deadline|kantor|kerja)\b/i.test(j) ? 'kerja' : /\b(bayar|gaji|tagihan|cicilan|pajak|spp)\b/i.test(j) ? 'uang' : /\b(ujian|sekolah|rapor|lomba)\b/i.test(j) ? 'sekolah' : /\b(libur|mudik|jalan|wisata)\b/i.test(j) ? 'liburan' : 'lain', c: '', u: ul ? 1 : 0, a: 0 }; };
+    let nilai = ''; await T.modal({ judul: 'Tempel banyak tanggal', isi: '<p class="mut kecil">Satu baris satu tanggal. Tahun boleh dikosongkan.</p><textarea class="inp" id="tp-ag" rows="9" placeholder="14/02 Ulang tahun Ibu&#10;5 Mar Bayar pajak motor&#10;20/03/2027 Mudik ke Solo"></textarea><p class="mut kecil" id="tp-hsl"></p>', tombol: [{ teks: 'Tambahkan', kelas: 'utama', aksi: () => { nilai = document.getElementById('tp-ag').value; } }], onBuka: m => { m.querySelector('#tp-ag').oninput = e => { const b = e.target.value.split('\n').filter(x => x.trim()), n = b.filter(urai).length; m.querySelector('#tp-hsl').textContent = b.length ? n + ' dari ' + b.length + ' baris terbaca.' : ''; }; } });
+    const A = nilai.split('\n').map(urai).filter(Boolean); if (!A.length) return; st.data.agenda = (st.data.agenda || []).concat(A).sort((a, b) => a.t < b.t ? -1 : 1).slice(0, 150); gambarForm(); tandaiKotor(); T.toast(A.length + ' tanggal ditambahkan.', 'ok');
+  }
+  function formBulanan() {
+    siapkanBulanan(); const B = window.TSDBulan, D = st.data, org = [[0, 'Semua']].concat((D.anggota || []).map((a, i) => [i + 1, a.n || 'Anggota ' + (i + 1)])), jn = Object.keys(B.JENIS).map(k => [k, B.JENIS[k].join(' ')]), kosong = !(D.agenda || []).length && !String(D.target || '').trim(), th = new Date().getFullYear();
+    return (kosong && bisaEdit() ? '<div class="info-box">' + T.ikon('info') + '<span style="flex:1">Masih kosong. Mulai dari contoh, lalu ganti isinya.</span><button type="button" class="btn kecil utama" data-kcontoh>Isi contoh</button></div>' : '') +
+      kotak('Kalender', fld('d.judul', 'Judul', { lebar: 'setengah', maks: 80 }) + fld('d.penerima', 'Milik siapa', { lebar: 'setengah', maks: 60, ph: 'Keluarga Pratama' }) + fld('d.tujuan', 'Tujuan', { tipe: 'select', lebar: 'setengah', opsi: Object.keys(B.TUJUAN).map(k => [k, B.TUJUAN[k]]), bantu: 'Mengatur urutan bagian dan kalimat penyemangat tiap bulan.' }) + fld('d.tahun', 'Tahun', { tipe: 'select', num: true, lebar: 'setengah', opsi: [th, th + 1, th + 2].map(y => [y, y]), bantu: +D.tahun === 2027 ? 'Libur nasional dan cuti bersama 2027 sudah terpasang.' : 'Libur resmi terpasang untuk 2027. Tahun lain hanya libur bertanggal tetap.' }) + fld('d.moto', 'Kalimat di bawah kalender (opsional)', { maks: 140, ph: B.MOTO[D.tujuan] ? B.MOTO[D.tujuan][0] : '' })) +
+      repeater('d.anggota', 'Anggota (opsional)', pp => fld(pp + '.n', 'Nama', { lebar: 'setengah', maks: 24 }) + fld(pp + '.c', 'Warna penanda', { tipe: 'color', lebar: 'setengah' }), 8, 'Setiap orang punya garis warna sendiri di kalender.') +
+      (bisaEdit() ? '<div class="adm-alat" style="margin:4px 0"><button type="button" class="btn kecil garis" data-ktempel>📋 Tempel banyak tanggal sekaligus</button></div>' : '') +
+      repeater('d.agenda', 'Tanggal penting (' + (D.agenda || []).length + ')', pp => fld(pp + '.t', 'Tanggal', { tipe: 'date', lebar: 'setengah' }) + fld(pp + '.k', 'Jenis', { tipe: 'select', lebar: 'setengah', opsi: jn }) + fld(pp + '.j', 'Nama acara', { maks: 60, ph: 'Ulang tahun Ibu' }) + fld(pp + '.c', 'Catatan (opsional)', { lebar: 'setengah', maks: 120 }) + ((D.anggota || []).length ? fld(pp + '.a', 'Untuk siapa', { tipe: 'select', num: true, lebar: 'setengah', opsi: org }) : '') + fld(pp + '.u', 'Berulang tiap tahun', { tipe: 'select', num: true, lebar: 'setengah', opsi: [[0, 'Tidak'], [1, 'Ya, setiap tahun']] }), 150) +
+      kotak('Target & kebiasaan', fld('d.target', 'Target (satu baris satu target)', { tipe: 'textarea', rows: 6, maks: 4000, ph: '3 | Mudik bertemu Nenek\n6 | Liburan ke pantai\nFoto keluarga', bantu: 'Awali dengan nomor bulan dan garis tegak supaya muncul di bulan itu, contoh: 3 | Mudik. Tanpa nomor, target tampil setiap bulan.' }) + fld('d.kebiasaan', 'Kebiasaan harian (maks. 6 baris)', { tipe: 'textarea', rows: 3, maks: 300, ph: 'Olahraga 20 menit\nMembaca 10 halaman' })) +
+      kotak('Tabungan (opsional)', fld('d.tabungan.nama', 'Untuk apa', { maks: 50, ph: 'Liburan ke Jepang' }) + fld('d.tabungan.total', 'Jumlah target (Rp)', { tipe: 'number', num: true, lebar: 'setengah' }) + fld('d.tabungan.setor', 'Setoran per bulan (Rp)', { tipe: 'number', num: true, lebar: 'setengah' }), 'Kosongkan jumlah target bila tidak dipakai. Centang setoran dilakukan di halaman kalender.') + kotak('Musik', musikFld('d.musik'));
+  }
   function formKado() {
     const fi = fitur(), ada = st.data.kunci && st.data.kunci.ada;
-    return kotak('Kado', fld('d.pengirim', 'Dari (pengirim)', { lebar: 'setengah', maks: 60 }) + fld('d.penerima', 'Untuk (penerima)', { lebar: 'setengah', maks: 60, bantu: 'Bisa diganti per orang lewat link ?to=Nama' }) + fld('d.judul', 'Judul', { maks: 80 }) + fld('d.pesan', 'Pesan / ucapan', { tipe: 'textarea', rows: 6, maks: 2000 })) + kataFld() +
+    return kataSiapFld() + kotak(isKu() ? 'Isi kartu' : 'Kado', fld('d.pengirim', 'Dari (pengirim)', { lebar: 'setengah', maks: 60 }) + fld('d.penerima', 'Untuk (penerima)', { lebar: 'setengah', maks: 60, bantu: 'Bisa diganti per orang lewat link ?to=Nama' }) + fld('d.judul', 'Judul', { maks: 80 }) + fld('d.pesan', 'Pesan / ucapan', { tipe: 'textarea', rows: 6, maks: 2000 })) + kataFld() +
       '<div class="kotak">' + fotoBanyak('d.foto', 'Foto', fi.foto || 5) + '</div>' +
       ((fi.video || fi.voice) ? '<div class="kotak"><h3>Video & suara</h3><div class="form-grid">' + (fi.video ? fld('d.video', 'Link video YouTube', { tipe: 'url', ph: 'https://youtu.be/…' }) : '') + (fi.voice ? voiceFld() : '') + '</div></div>' : '<div class="info-box">' + T.ikon('info') + ' Video & voice note tersedia di paket Plus.</div>') +
       kotak('Hadiah di dalam kado', fld('d.voucher.kode', 'Kode voucher / hadiah', { lebar: 'setengah', maks: 60, ph: 'KOPI-7H2Q' }) + fld('d.voucher.ket', 'Keterangan', { lebar: 'setengah', maks: 200, ph: 'Voucher kopi favoritmu' }) + fld('d.tautan.label', 'Label tombol tautan', { lebar: 'setengah', maks: 60, ph: 'Buka hadiah' }) + fld('d.tautan.url', 'Tautan (opsional)', { tipe: 'url', lebar: 'setengah', ph: 'https://…' }), 'Untuk angpao, tulis nominal & info e-wallet di pesan. Aplikasi tidak memindahkan uang.') +
       laguFld() + kotak('Kejutan', (fi.jadwal === false ? '' : fld('d.jadwal', 'Jadwal buka (WIB)', { tipe: 'datetime-local', lebar: 'setengah', bantu: 'Kosongkan bila bisa langsung dibuka. Dijaga jam server.' })) +
         (fi.kunci === false ? '' : fld('d.kunci.tanya', 'Pertanyaan kunci (opsional)', { lebar: 'setengah', maks: 120, ph: 'Kota pertama kita ketemu?' }) + fld('d.kunci.jawab', 'Jawaban', { lebar: 'setengah', maks: 60, ph: ada ? '•••• sudah diatur (isi untuk mengganti)' : 'Jawaban rahasia', bantu: 'Disimpan terenkripsi. Huruf besar/kecil & spasi diabaikan.' })) +
-        musikFld('d.musik') + fld('d.tampilBalas', 'Penerima boleh membalas', { tipe: 'switch', lebar: 'setengah' }));
+        musikFld('d.musik') + fld('d.tampilBalas', 'Penerima boleh membalas', { tipe: 'switch', lebar: 'setengah' })) + (isKu() ? '<div class="kotak"><h3>Gambar siap kirim</h3><p class="mut kecil" style="margin:-6px 0 10px">Bagian depan dan isi kartu dalam bentuk PNG untuk WhatsApp, feed, dan Story.</p><button type="button" class="btn" data-kpng>' + T.ikon('image', 16) + ' Unduh gambar kartu</button></div>' : '');
   }
   function voiceFld() {
     const v = st.data.voice;
@@ -537,7 +576,7 @@
     st.menyimpan = true; setStatus('simpan', 'Menyimpan…');
     const snap = JSON.stringify([st.data, st.kal]);
     const body = { data: st.data };
-    if (lini() === 'KALENDER') body.kalender = st.kal;
+    if (lini() === 'KALENDER' && !isKb()) body.kalender = st.kal;
     const r = ADMIN ? await T.api('proyek.simpan', Object.assign({ id: ADMIN_ID }, body), { tulis: true }) : await T.api('klien.simpan', body, { tulis: true });
     st.menyimpan = false;
     if (r.success) {
@@ -734,10 +773,10 @@
           const kode = $('#pt-pakai', m).dataset.kode;
           if (!kode || kode === p.kode) return;
           const r = ADMIN ? await T.api('proyek.simpan', { id: ADMIN_ID, data: st.data, kalender: st.kal, kode }, { tulis: true }) : await T.api('klien.gantiTemplate', { kode }, { tulis: true });
-          if (T.hasil(r, 'Desain diganti.')) { if (ctlCoba) ctlCoba.destroy(); p.kode = kode; if (!ADMIN) T.ls.set('bootKlien', st.boot); tutup(true); tampilTab(); }
+          if (T.hasil(r, 'Desain diganti.')) { if (ctlCoba) ctlCoba.destroy(); p.kode = kode; if (!ADMIN) T.ls.set('bootKlien', st.boot); tutup(true); if (p.lini === 'UNDANGAN') tampilTab(); else { st.data = null; T.ls.del('bootKlien'); ADMIN ? bootAdmin() : bootKlien(); } }
         };
         const gambar = () => {
-          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'spesial' ? f.sp : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus && !f.s28 && !f.krt : tema === 'petualangan' ? f.pet : tema === 'popup' ? f.pop : tema === 'acara' ? f.aca : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : tema === 'kartun' ? f.ktn : tema === 'superhero' ? f.hro : tema === 'adatceria' ? f.cer : tema === 'anekagaya' ? f.gys : f.tema === tema && !f.kon)); });
+          const hit = items.filter(it => { const f = E.parse(it[0]); return f && tplBoleh(f) && (!q || (it[0] + it[1]).toLowerCase().indexOf(q) > -1) && (!warna || f.pal.tag === warna) && (!tema || (tema === 'signature' ? f.sig : tema === 'spesial' ? f.sp && !f.ku && !f.kb : tema === 'kartu' ? f.ku : tema === 'bulan' ? f.kb : tema === 'konsep' ? f.kon && !f.ilu && !f.luk && !f.pus && !f.s28 && !f.krt : tema === 'petualangan' ? f.pet : tema === 'popup' ? f.pop : tema === 'acara' ? f.aca : tema === 'ilustrasi' ? f.ilu : tema === 'lukisan' ? f.luk : tema === 'pusaka' ? f.pus : tema === 'kartun' ? f.ktn : tema === 'superhero' ? f.hro : tema === 'adatceria' ? f.cer : tema === 'anekagaya' ? f.gys : f.tema === tema && !f.kon)); });
           $('#pt-grid', m).innerHTML = hit.slice(0, n).map(it => '<button class="kartu-tpl" data-kode="' + it[0] + '" style="text-align:left">' + E.thumb(it[0], prs) + '<span class="meta"><b>' + esc(it[1]) + '</b><small>' + it[0] + (it[0] === p.kode ? ' · dipakai' : '') + '</small></span></button>').join('');
           $('#pt-lagi', m).hidden = hit.length <= n;
           $$('#pt-grid [data-kode]', m).forEach(b => { b.onclick = () => coba(b.dataset.kode); });
@@ -746,7 +785,7 @@
         $('#pt-warna', m).onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; warna = b.dataset.w; $$('#pt-warna .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); };
         $('#pt-lagi', m).onclick = () => { n += 48; gambar(); };
         const ptt = $('#pt-tema', m);
-        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (p.lini !== 'UNDANGAN' ? '<button class="chip" data-t="spesial">' + (p.lini === 'KADO' ? '🎮 Bisa dimainkan' : '🎮 Bergambar & interaktif') + '</button>' : (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="kartun">🎈 Kartun</button><button class="chip" data-t="superhero">⚡ Superhero</button><button class="chip" data-t="adatceria">🏮 Adat Ceria</button><button class="chip" data-t="anekagaya">🎨 Aneka Gaya</button><button class="chip" data-t="petualangan">🧭 Petualangan Anak</button><button class="chip" data-t="popup">📖 Buku Pop-up</button><button class="chip" data-t="acara">📣 Acara</button><button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join('')); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
+        if (ptt) { ptt.innerHTML = '<button class="chip aktif" data-t="">Semua tema</button>' + (p.lini !== 'UNDANGAN' ? (p.lini === 'KADO' ? '<button class="chip" data-t="spesial">🎮 Bisa dimainkan</button><button class="chip" data-t="kartu">💌 Kartu ucapan</button>' : (tplBoleh({ lini: 'KALENDER', kb: true }) ? '<button class="chip" data-t="bulan">📅 Kalender setahun</button>' : '') + (tplBoleh({ lini: 'KALENDER' }) ? '<button class="chip" data-t="spesial">🎡 Kejutan bergambar</button>' : '')) : (ADMIN || fitur().signature ? '<button class="chip" data-t="signature">✦ Signature</button>' : '') + (tplBoleh({ kon: true, tema: '' }) ? '<button class="chip" data-t="kartun">🎈 Kartun</button><button class="chip" data-t="superhero">⚡ Superhero</button><button class="chip" data-t="adatceria">🏮 Adat Ceria</button><button class="chip" data-t="anekagaya">🎨 Aneka Gaya</button><button class="chip" data-t="petualangan">🧭 Petualangan Anak</button><button class="chip" data-t="popup">📖 Buku Pop-up</button><button class="chip" data-t="acara">📣 Acara</button><button class="chip" data-t="konsep">◆ Konsep</button><button class="chip" data-t="ilustrasi">🎨 Ilustrasi</button><button class="chip" data-t="lukisan">🖌 Lukisan</button><button class="chip" data-t="pusaka">❖ Pusaka</button>' : '') + E.D.tema.filter(t => tplBoleh({ tema: t.id })).map(t => '<button class="chip" data-t="' + t.id + '">' + esc(t.nama) + '</button>').join('')); ptt.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; tema = b.dataset.t; $$('#pt-tema .chip', m).forEach(x => x.classList.toggle('aktif', x === b)); n = 48; gambar(); }; }
         gambar();
       }
     });

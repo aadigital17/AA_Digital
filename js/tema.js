@@ -7,10 +7,11 @@ window.TSDTema = (function () {
   'use strict';
   const E = window.Engine, D = E.D, esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // ---------------------------------------------------------------- KAMUS
-  const KAT = { kartun: ['🎈', 'Kartun & karakter'], superhero: ['⚡', 'Superhero'], adat: ['🏮', 'Adat Nusantara'], bunga: ['🌸', 'Floral & botani'], catair: ['🖌', 'Cat air & ilustrasi'], minimalis: ['◻', 'Minimalis & editorial'], elegan: ['👑', 'Elegan & mewah'], islami: ['🕌', 'Islami'], retro: ['📼', 'Retro 80-an & 90-an'], pondok: ['🧺', 'Cozy & cottagecore'], anime: ['🌤', 'Anime'], fantasi: ['📖', 'Fantasi & dongeng'], langit: ['🪐', 'Langit & antariksa'], pesta: ['🎉', 'Pesta anak'], musiman: ['🎊', 'Musiman & hari raya'], konsep: ['🎫', 'Konsep unik'], acara: ['📣', 'Seminar & kantor'], main: ['🎮', 'Bisa dimainkan'] };
+  const KAT = { kartun: ['🎈', 'Kartun & karakter'], superhero: ['⚡', 'Superhero'], adat: ['🏮', 'Adat Nusantara'], bunga: ['🌸', 'Floral & botani'], catair: ['🖌', 'Cat air & ilustrasi'], minimalis: ['◻', 'Minimalis & editorial'], elegan: ['👑', 'Elegan & mewah'], islami: ['🕌', 'Islami'], retro: ['📼', 'Retro 80-an & 90-an'], pondok: ['🧺', 'Cozy & cottagecore'], anime: ['🌤', 'Anime'], fantasi: ['📖', 'Fantasi & dongeng'], langit: ['🪐', 'Langit & antariksa'], pesta: ['🎉', 'Pesta anak'], musiman: ['🎊', 'Musiman & hari raya'], konsep: ['🎫', 'Konsep unik'], acara: ['📣', 'Seminar & kantor'], popart: ['💥', 'Pop-art & komik'], jelajah: ['🧭', 'Petualangan'], tipografi: ['🔤', 'Huruf besar & blok warna'], fokus: ['📋', 'Rapi & produktif'], main: ['🎮', 'Bisa dimainkan'] };
   const SUA = { ceria: 'Ceria', lucu: 'Lucu', romantis: 'Romantis', elegan: 'Elegan', megah: 'Megah', tenang: 'Tenang', hangat: 'Hangat', religius: 'Religius', modern: 'Modern', nostalgia: 'Nostalgia', ajaib: 'Ajaib' };
   const DAERAH = { jawa: 'Jawa', sunda: 'Sunda', bali: 'Bali', minang: 'Minangkabau', batak: 'Batak', melayu: 'Melayu', bugis: 'Bugis-Makassar', dayak: 'Dayak', banjar: 'Banjar', sasak: 'Sasak', ntt: 'NTT', maluku: 'Maluku', papua: 'Papua', betawi: 'Betawi', palembang: 'Palembang', lampung: 'Lampung', toraja: 'Toraja', padu: 'Paduan modern' };
-  const PRODUK = { UNDANGAN: '💌 Undangan web', UCAPAN: '🖼 Kartu ucapan', MEDSOS: '📱 Konten medsos', KADO: '🎁 Kado digital', KALENDER: '📅 Kalender kejutan' };
+  const PRODUK = { UNDANGAN: '💌 Undangan web', KADO: '🎁 Kado Spesial', UCAPAN: '💌 Kartu Ucapan', KALENDER: '📅 Kalender', MEDSOS: '📱 Konten medsos' };
+  const PENERIMA = { pasangan: 'Pasangan', sahabat: 'Sahabat', anak: 'Anak', ortu: 'Orang tua', kerja: 'Rekan kerja' };
   const HARI = { anniversary: 'Anniversary', lebaran: 'Lebaran / Angpao', juara: 'Selamat juara', ramadhan: 'Ramadhan', harih: 'Menuju hari H' };
   const FIT = { karakter: 'Karakter bisa diganti', gim: 'Ada gim kecil', gerak: 'Latar 3D bergerak', malam: 'Mode siang dan malam', aplikasi: 'Tampil seperti aplikasi', cerita: 'Cerita rumah / makna kain', formulir: 'Kuota dan reservasi', main: 'Dibuka sambil bermain' };
   const POLA = { terang: 'Latar terang', gelap: 'Latar gelap' };
@@ -65,11 +66,63 @@ window.TSDTema = (function () {
     K57: ['bunga fantasi', 'romantis', 'pop', '', 'karakter gerak'], K58: ['fantasi langit', 'romantis hangat', 'pop', '', 'karakter gerak'], K59: ['fantasi pondok', 'tenang hangat', 'pop', '', 'karakter gerak'], K60: ['islami fantasi', 'religius tenang', 'pop', '', 'karakter gerak'], K61: ['fantasi', 'romantis tenang', 'pop', '', 'karakter gerak'], K62: ['musiman fantasi', 'hangat religius', 'pop', '', 'karakter gerak'],
     A1: ['main fantasi', 'romantis nostalgia', 'main', '', 'main'], A2: ['main pesta retro', 'ceria', 'main', '', 'main'], A3: ['main musiman', 'hangat tenang', 'main', '', 'main'], A4: ['main langit', 'romantis tenang', 'main', '', 'main'], A5: ['main pesta', 'ceria', 'main', '', 'main'], A6: ['main langit pesta', 'ceria', 'main', '', 'main'], A7: ['main bunga', 'romantis', 'main', '', 'main'], A8: ['main fantasi', 'ceria ajaib', 'main', '', 'main'], A9: ['main pesta', 'ceria lucu', 'main', '', 'main'], A10: ['main', 'romantis ceria', 'main', '', 'main'],
     L1: ['main langit', 'hangat', 'main', '', 'main'], L2: ['main islami musiman', 'tenang hangat', 'main', '', 'main'], L3: ['main pesta kartun', 'ceria', 'main', '', 'main'], L4: ['main langit', 'romantis tenang', 'main', '', 'main'], L5: ['main fantasi pesta', 'ceria ajaib', 'main', '', 'main'], L6: ['main', 'nostalgia hangat', 'main', '', 'main'],
+    A11: ['main kartun', 'lucu ceria', 'krt', '', 'main', 'Monster berbulu memeluk kado, balon, donat', 'Kado ulang tahun anak, hadiah kejutan untuk sahabat'],
+    A12: ['main superhero', 'ceria megah', 'hero', '', 'main', 'Lampu sorot, siluet kota, pahlawan cilik berjubah', 'Hadiah kelulusan, juara lomba, semangat untuk anak'],
+    A13: ['main adat', 'megah hangat', 'adat', 'jawa bali minang sunda', 'main', 'Gong, tirai kain, rumah adat', 'Kado pernikahan, ucapan Lebaran keluarga, terima kasih'],
+    A14: ['main retro', 'nostalgia ceria', 'Retro 90-an, garis tebal, warna Memphis', '', 'main', 'Kaset, boombox, pelangi busur', 'Anniversary, ulang tahun ke-30 atau 40, sahabat lama'],
+    A15: ['main catair bunga', 'romantis tenang', 'Cat air berlapis tanpa garis tepi', '', 'main', 'Sketsa pensil yang berubah menjadi buket', 'Hari Ibu, permintaan maaf, anniversary'],
+    A16: ['main minimalis', 'modern ceria', 'Editorial majalah, huruf besar', '', 'main', 'Sampul majalah dengan nama penerima', 'Ulang tahun teman, wisuda, apresiasi rekan kerja'],
+    A17: ['main pondok', 'hangat tenang', 'Cottagecore: kain kotak, anyaman, bunga kebun', '', 'main', 'Kain piknik, roti, teh, keranjang buah', 'Hadiah untuk orang tua, pindah rumah, terima kasih'],
+    A18: ['main langit', 'romantis tenang', 'Rasi bintang di langit malam', '', 'main', 'Delapan bintang yang membentuk hati', 'Anniversary, hubungan jarak jauh, permintaan maaf'],
+    A19: ['main popart', 'ceria megah', 'Pop-art: titik raster dan ledakan komik', '', 'main', 'Empat panel komik yang meledak', 'Pengumuman kabar gembira, ulang tahun, juara'],
+    A20: ['main musiman', 'megah ceria', 'Siluet kota dan kembang api', '', 'main', 'Kembang api, gedung, orang bersorak', 'Tahun baru, Lebaran, kemenangan tim'],
+    A21: ['main elegan', 'elegan tenang', 'Hitam dan logam, garis halus', '', 'main', 'Amplop, segel lilin berinisial, surat', 'Apresiasi klien, pensiun, kelulusan'],
+    A22: ['main pondok', 'nostalgia hangat', 'Buku tempel dengan foto instan', '', 'main', 'Album kain, foto instan, pita kertas', 'Hari Ibu, anniversary, perpisahan sahabat'],
+    A23: ['kartun', 'lucu ceria', 'krt', '', '', 'Tiga monster kecil dan balon kata', 'Ulang tahun anak, ucapan semangat'],
+    A24: ['kartun', 'lucu tenang', 'krt', '', '', 'Kapibara membawa papan kayu', 'Semangat ujian, lekas sembuh, sahabat'],
+    A25: ['superhero', 'ceria megah', 'hero', '', '', 'Pahlawan cilik terbang di atas kota', 'Untuk ayah hebat, anak pemberani, juara'],
+    A26: ['superhero popart', 'ceria', 'hero', '', '', 'Tiga panel komik bercerita', 'Terima kasih untuk penolong, sahabat'],
+    A27: ['adat', 'megah hangat', 'adat', 'jawa bali minang sunda', '', 'Pasangan berbusana adat, gapura kain', 'Anniversary orang tua, pernikahan adat, Lebaran'],
+    A28: ['adat elegan', 'tenang elegan', 'Motif kain datar beraksen emas', 'jawa', '', 'Kawung dan songket, label tengah', 'Ucapan resmi, terima kasih klien'],
+    A29: ['retro', 'nostalgia romantis', 'Retro 70-an dan 90-an, garis tebal', '', '', 'Kaset pita, pelangi busur', 'Lagu kenangan, anniversary'],
+    A30: ['retro pesta', 'ceria', 'Memphis: bentuk geometris warna tegas', '', '', 'Zigzag, lingkaran, segitiga', 'Ulang tahun, pesta kantor'],
+    A31: ['catair bunga', 'romantis tenang', 'Cat air berlapis tanpa garis tepi', '', '', 'Karangan bunga cat air', 'Hari Ibu, terima kasih, duka yang lembut'],
+    A32: ['catair', 'tenang', 'Cat air pemandangan', '', '', 'Danau berkabut, gunung, burung', 'Permintaan maaf, dukungan, renungan'],
+    A33: ['minimalis', 'modern elegan', 'Editorial: huruf besar dan bidang warna', '', '', 'Bidang warna dan garis tegas', 'Kelulusan, promosi jabatan'],
+    A34: ['minimalis bunga', 'tenang romantis', 'Satu garis tanpa putus', '', '', 'Tulip dan hati dari satu garis', 'Permintaan maaf, anniversary'],
+    A35: ['pondok', 'hangat', 'Cottagecore bernuansa dapur', '', '', 'Teko, roti, jendela, tanaman herba', 'Untuk ibu, pulang kampung, terima kasih'],
+    A36: ['pondok kartun', 'ceria hangat', 'Kartun kebun', '', '', 'Pagar, jamur, siput, bunga matahari', 'Untuk anak, guru, tetangga'],
+    A37: ['langit', 'romantis ajaib', 'Rasi bintang di langit malam', '', '', 'Rasi bintang berbentuk hati', 'Anniversary, lamaran, hubungan jarak jauh'],
+    A38: ['langit kartun', 'romantis lucu', 'Kartun antariksa', '', '', 'Astronaut cilik, planet, bulan', 'Rindu, semangat, sahabat jauh'],
+    A39: ['popart', 'ceria megah', 'Pop-art: titik raster dan ledakan komik', '', '', 'Ledakan dan tangan mengepal', 'Selamat juara, lulus, naik jabatan'],
+    A40: ['popart retro', 'ceria lucu', 'Pop-art dengan telepon kabel', '', '', 'Telepon kabel, bibir, balon kata', 'Rindu sahabat, minta maaf dengan jenaka'],
+    A41: ['musiman islami', 'hangat ceria', 'krt', '', '', 'Ketupat, lampion, pohon Natal, kembang api', 'Idulfitri, Imlek, Natal, Tahun Baru'],
+    A42: ['musiman pesta', 'ceria', 'krt', '', '', 'Kue raksasa tiga tingkat, lilin, balon', 'Ulang tahun segala usia'],
+    A43: ['elegan acara', 'modern megah', 'Bidang diagonal dan medali', '', '', 'Pita, medali, bintang', 'Penghargaan karyawan, tim terbaik'],
+    A44: ['elegan', 'elegan tenang', 'Art deco hitam dan emas', '', '', 'Bingkai art deco dan inisial', 'Terima kasih klien, ucapan direksi'],
+    L7: ['kartun', 'ceria lucu', 'krt', '', '', 'Dua belas satwa dan makhluk, satu tiap bulan', 'Kalender anak, hitung mundur ulang tahun, jadwal sekolah'],
+    L8: ['superhero', 'ceria megah', 'hero', '', '', 'Pahlawan cilik, kota, papan misi', 'Target bulanan ala misi, kebiasaan anak'],
+    L9: ['adat', 'hangat ceria', 'adat', 'jawa sunda minang bali batak melayu bugis dayak sasak maluku papua', '', 'Rumah dan busana dari dua belas daerah', 'Kalender keluarga besar, kantor, sekolah'],
+    L10: ['adat elegan', 'tenang elegan', 'Motif kain datar beraksen emas', 'jawa sunda minang bali batak dayak bugis sasak ntt maluku papua', '', 'Dua belas kain Nusantara', 'Ibadah dan hari besar, hadiah klien'],
+    L11: ['bunga elegan', 'romantis tenang', 'Bunga kertas berlapis', '', '', 'Satu bunga untuk setiap bulan', 'Kalender keluarga, hadiah untuk ibu'],
+    L12: ['bunga', 'tenang', 'Botani tropis', '', '', 'Rumah kaca, monstera, anggrek', 'Rencana kerja, jadwal merawat tanaman'],
+    L13: ['tipografi minimalis', 'modern', 'Angka bulan raksasa', '', '', 'Nomor bulan besar, garis tegas', 'Target kerja, keuangan'],
+    L14: ['tipografi', 'ceria modern', 'Blok warna geometris', '', '', 'Kolom hari berwarna', 'Jadwal tim, kelas, keluarga aktif'],
+    L15: ['retro', 'nostalgia', 'Retro 70-an', '', '', 'Piringan hitam berputar, gelombang warna', 'Kalender keluarga, kafe, komunitas musik'],
+    L16: ['retro', 'ceria nostalgia', 'Neon arkade 90-an', '', '', 'Kisi neon, matahari bergaris, skor', 'Kebiasaan ala gim, target bersama'],
+    L17: ['langit islami', 'tenang religius', 'Langit malam dengan fase bulan', '', '', 'Fase bulan setiap hari, tanggal Hijriah', 'Ibadah, puasa sunah, renungan'],
+    L18: ['langit', 'modern ajaib', 'Antariksa kartun', '', '', 'Roket yang maju saat target beres', 'Target pribadi, resolusi, tabungan'],
+    L19: ['jelajah', 'ceria hangat', 'Kartun perjalanan', '', '', 'Dua belas tempat di Indonesia, stempel paspor', 'Rencana liburan keluarga, komunitas jalan-jalan'],
+    L20: ['jelajah kartun', 'ceria', 'krt', '', '', 'Tanggal di sepanjang jalan setapak hutan', 'Kalender anak, petualangan keluarga'],
+    L21: ['fokus minimalis', 'modern tenang', 'Rapi dengan nomor minggu', '', '', 'Bilah kemajuan tahun, nomor minggu', 'Kerja, proyek, skripsi'],
+    L22: ['fokus', 'hangat modern', 'Kartun datar', '', '', 'Stoples koin yang terisi sesuai setoran', 'Tabungan liburan, umrah, dana darurat'],
+    L23: ['kartun pondok', 'hangat ceria', 'krt', '', '', 'Pintu kulkas, magnet, foto keluarga', 'Jadwal rumah, ulang tahun keluarga'],
+    L24: ['islami', 'religius megah', 'Kubah dan lentera emas', '', '', 'Masjid, lentera, tanggal Hijriah', 'Ramadan, pengajian, hari besar'],
     klasik: ['minimalis elegan', 'elegan tenang', 'Ornamen garis klasik di atas latar lembut'], islami: ['islami', 'religius tenang', 'Geometri islami bergaris halus'], nusantara: ['adat', 'hangat', 'Ornamen ukir dan batik bergaris', 'padu'], bunga: ['bunga', 'romantis tenang', 'Bunga dan ranting bergaris halus'], anak: ['pesta kartun', 'ceria lucu', 'Bentuk bulat dan ikon ceria'], modern: ['minimalis', 'modern', 'Bidang geometris dan ruang kosong'], sport: ['acara', 'modern ceria', 'Garis cepat dan ikon olahraga'], kantor: ['acara minimalis', 'modern elegan', 'Tata letak rapi bergaya korporat'], sekolah: ['acara', 'ceria', 'Ikon toga, buku, dan pita'], perayaan: ['musiman', 'hangat ceria', 'Cemara, salju, dan kembang api'],
     dKADO: ['main', 'ceria hangat', 'Wadah kado bergaya kartun datar'], dKALENDER: ['main', 'ceria hangat', 'Amplop harian bergaya kartun datar']
   };
   // ---------------------------------------------------------------- DAFTAR TEMA
-  const katNama = {}; D.kategori.UNDANGAN.forEach(k => { katNama[k.id] = k.nama; }); Object.keys(HARI).forEach(k => { katNama[k] = HARI[k]; });
+  const katNama = {}; D.kategori.UNDANGAN.forEach(k => { katNama[k.id] = k.nama; }); Object.keys(HARI).forEach(k => { katNama[k] = HARI[k]; }); D.kategori.KADO.concat(D.kategori.KALENDER).forEach(k => { if (!katNama[k.id]) katNama[k.id] = k.nama; });
   const tagHex = { biru: '#2F6FD6', hijau: '#3E9A5B', pink: '#E8709A', emas: '#D4A233', oranye: '#EE8034', ungu: '#8A5FD0', merah: '#D43B45', hitam: '#22222A', tosca: '#17A398', abu: '#8A93A3', coklat: '#8F5A36', kuning: '#F2C230' }, tagNama = { tosca: 'Toska' };
   const U = s => String(s || '').toUpperCase(), kapital = s => s[0].toUpperCase() + s.slice(1);
   /** Palet tampil: dominan, aksen, latar, lalu warna pendukung. */
@@ -85,7 +138,7 @@ window.TSDTema = (function () {
     const L = [], tambah = (kunci, o) => {
       const m = M[kunci] || ['konsep', 'modern', 'kon'], pal = o.pal || o.kode.map(k => palet(E.parse(k))), gaya = GY[m[2]] || m[2], sp = s => (s || '').split(' ').filter(Boolean);
       const acara = o.cocok.filter((x, i, a) => a.indexOf(x) === i), nmA = acara.map(a => katNama[a] || kapital(a)), lini = o.lini || 'UNDANGAN';
-      const it = Object.assign({ kunci, lini, kat: sp(m[0]), sua: sp(m[1]).filter((x, i, a) => a.indexOf(x) === i), gaya, daerah: sp(m[3]), fit: sp(m[4]), pal, acara, produk: lini === 'UNDANGAN' ? ['UNDANGAN', 'UCAPAN', 'MEDSOS'] : [lini], warna: pal.map(p => p.tag).filter((x, i, a) => a.indexOf(x) === i), nuansa: pal.map(p => p.gelap ? 'gelap' : 'terang').filter((x, i, a) => a.indexOf(x) === i), elemen: m[5] || o.deskripsi, guna: m[6] || (lini === 'UNDANGAN' ? 'Undangan ' : lini === 'KADO' ? 'Kado untuk ' : 'Kalender ') + nmA.slice(0, 3).join(', ').toLowerCase() + (lini === 'UNDANGAN' ? '; kartu ucapan dan Story dari desain yang sama' : '') }, o);
+      const it = Object.assign({ kunci, lini, kat: sp(m[0]), sua: sp(m[1]).filter((x, i, a) => a.indexOf(x) === i), gaya, daerah: sp(m[3]), fit: sp(m[4]), pal, acara, produk: lini === 'UNDANGAN' ? ['UNDANGAN', 'UCAPAN', 'MEDSOS'] : o.jenis === 'kartu' ? ['UCAPAN'] : [lini], warna: pal.map(p => p.tag).filter((x, i, a) => a.indexOf(x) === i), nuansa: pal.map(p => p.gelap ? 'gelap' : 'terang').filter((x, i, a) => a.indexOf(x) === i), elemen: m[5] || o.deskripsi, guna: m[6] || (lini === 'UNDANGAN' ? 'Undangan ' : o.jenis === 'kartu' ? 'Kartu ucapan ' : lini === 'KADO' ? 'Kado untuk ' : 'Kalender ') + nmA.slice(0, 3).join(', ').toLowerCase() + (lini === 'UNDANGAN' ? '; kartu ucapan dan Story dari desain yang sama' : '') }, o);
       it.teks = (it.nama + ' ' + it.seri + ' ' + it.kat.map(k => KAT[k] ? KAT[k][1] : k).join(' ') + ' ' + it.sua.join(' ') + ' ' + it.daerah.map(d => DAERAH[d]).join(' ') + ' ' + gaya + ' ' + it.elemen + ' ' + it.guna + ' ' + nmA.join(' ') + ' ' + it.warna.join(' ') + ' ' + pal.map(p => p.nama).join(' ') + ' ' + it.deskripsi).toLowerCase(); L.push(it);
     };
     const v = (t, b) => t.varian.map((_, i) => E.kode(Object.assign({}, b, { V: i + 1 })));
@@ -93,7 +146,7 @@ window.TSDTema = (function () {
     const baru = D.konsep.filter(t => ['kartun', 'ceria', 'gaya'].indexOf(t.seri) > -1), kon = t => tambah('K' + t.id, { nama: t.nama, seri: t.seri === 'kartun' && t.kel === 'superhero' ? 'Seri Superhero' : NS[t.seri] || 'Seri Konsep', kode: v(t, { kon: true, K: t.id }), cocok: t.cocok, deskripsi: t.deskripsi, paket: 'kon' });
     baru.forEach(kon); D.signature.slice().reverse().forEach(t => tambah('S' + t.id, { nama: t.nama, seri: 'Seri Signature', kode: v(t, { sig: true, S: t.id }), cocok: t.cocok, deskripsi: t.deskripsi, paket: 'sig' }));
     D.konsep.filter(t => baru.indexOf(t) < 0).reverse().forEach(kon);
-    [['A', D.kadoSpesial, 'KADO', 'Kado Spesial'], ['L', D.kalSpesial, 'KALENDER', 'Kalender Spesial']].forEach(q => q[1].forEach(t => tambah(q[0] + t.id, { nama: t.nama, seri: q[3], lini: q[2], kode: v(t, { sp: true, lini: q[2], X: t.id }), cocok: t.cocok, deskripsi: t.deskripsi, paket: '' })));
+    const gilir = L => ['kartu', 'main', 'bulan', undefined].reduce((a, j) => a.concat(L.filter(t => t.jenis === j)), []); [['A', gilir(D.kadoSpesial), 'KADO', 'Kado Spesial'], ['L', gilir(D.kalSpesial), 'KALENDER', 'Kalender Kejutan']].forEach(q => q[1].forEach(t => tambah(q[0] + t.id, { nama: t.nama, seri: t.jenis === 'kartu' ? 'Kartu Ucapan' : t.jenis === 'bulan' ? 'Kalender Setahun' : q[3], lini: q[2], untuk: t.untuk || [], jenis: t.jenis || '', kode: v(t, { sp: true, lini: q[2], X: t.id }), cocok: t.cocok, deskripsi: t.deskripsi, paket: '' })));
     D.tema.forEach((t, i) => { const o = D.ornamen.filter(x => x.tema === t.id); tambah(t.id, { nama: 'Tema ' + t.nama, seri: 'Tema dasar', kode: t.palet.slice(0, 3).map((P, j) => E.kode({ lini: 'UNDANGAN', L: [3, 13, 37, 20, 32, 46, 9][(i + j) % 7], P, O: (o[j % o.length] || o[0]).id })), cocok: COCOK_DASAR[t.id].split(' '), deskripsi: 'Ornamen ' + o.map(x => x.nama).join(', ') + '.', paket: 'dasar', semuaKe: '#/katalog/undangan/' + t.id }); });
     [['KADO', D.wadahKado, 'Kado digital'], ['KALENDER', D.wadahKal, 'Kalender kejutan']].forEach(q => tambah('d' + q[0], { nama: q[2] + ' klasik', seri: 'Tema dasar', lini: q[0], kode: [5, 15, 25].map((P, j) => E.kode({ lini: q[0], W: [3, 1, 6][j], A: j + 1, P })), cocok: D.kategori[q[0]].map(k => k.id), deskripsi: q[1].map(w => w.nama).join(', ') + '.', paket: '', semuaKe: '#/katalog/' + q[0].toLowerCase() }));
     return (SEMUA = L);
@@ -105,6 +158,7 @@ window.TSDTema = (function () {
     { id: 'produk', nama: 'Produk', ambil: i => i.produk, label: k => PRODUK[k], urut: Object.keys(PRODUK) },
     { id: 'kat', nama: 'Gaya', ambil: i => i.kat, label: k => KAT[k][0] + ' ' + KAT[k][1], urut: Object.keys(KAT) },
     { id: 'acara', nama: 'Acara', ambil: i => i.acara, label: k => katNama[k] || kapital(k), urut: ['pernikahan', 'ultah', 'aqiqah', 'khitanan', 'pertunangan', 'wisuda', 'syukuran', 'anniversary', 'halalbihalal', 'tujuhbulanan', 'reuni', 'seminar', 'peresmian', 'gathering', 'pemberkatan', 'lebaran', 'ramadhan', 'bukber', 'perpisahan', 'tahunbaru', 'natal', 'gala', 'olahraga', 'tedaksiten', 'mepandes', 'melaspas', 'tigabulanan', 'baptisan', 'komuni', 'tahlilan', 'rapattahunan', 'juara', 'harih', 'umum'] },
+    { id: 'penerima', nama: 'Untuk', ambil: i => i.untuk || [], label: k => PENERIMA[k], urut: Object.keys(PENERIMA) },
     { id: 'warna', nama: 'Warna', ambil: i => i.warna, label: k => tagNama[k] || kapital(k), titik: k => tagHex[k], urut: Object.keys(tagHex) },
     { id: 'daerah', nama: 'Daerah', ambil: i => i.daerah, label: k => DAERAH[k], urut: Object.keys(DAERAH) },
     { id: 'suasana', nama: 'Suasana', ambil: i => i.sua, label: k => SUA[k], urut: Object.keys(SUA) },
@@ -211,7 +265,7 @@ window.TSDTema = (function () {
   }
 
   // ---------------------------------------------------------------- BERANDA: TOMBOL MENU + PENCARI CEPAT
-  const MENU = [['#/katalog/undangan', '💌', 'Undangan', 'Nikah, ultah, aqiqah, kantor'], ['#/katalog/kado', '🎁', 'Kado digital', 'Dibuka sambil bermain'], ['#/katalog/kalender', '📅', 'Kalender kejutan', 'Satu hari satu hadiah'], ['#/tema?produk=UCAPAN', '🖼', 'Kartu & medsos', 'Ucapan, feed, dan Story'], ['#/produk', '🧰', 'Produk digital', 'Template, planner, e-book'], ['#/tema', '🎨', 'Jelajah tema', 'Kartun, adat, retro, anime'], ['#/buat', '✨', 'Buat otomatis', 'Ceritakan, kami isikan'], ['#/harga', '💰', 'Harga paket', 'Bandingkan isinya'], ['#/promo', '🎟️', 'Promo', 'Diskon untuk follower'], ['#/musik', '🎵', 'Musik latar', 'Dengarkan dulu'], ['#/pesanan', '📦', 'Cek pesanan', 'Status dan link editor'], ['#/masukan', '💬', 'Saran & usulan', 'Minta tema baru']];
+  const MENU = [['#/katalog/undangan', '💌', 'Undangan', 'Nikah, ultah, aqiqah, kantor'], ['#/katalog/kado', '🎁', 'Kado Spesial', 'Dibuka sambil bermain'], ['#/katalog/kartu', '💌', 'Kartu Ucapan', 'Kata-kata sudah disiapkan'], ['#/katalog/kalender', '📅', 'Kalender', 'Tanggal penting dan target'], ['#/produk', '🧰', 'Produk digital', 'Template, planner, e-book'], ['#/tema', '🎨', 'Jelajah tema', 'Kartun, adat, retro, anime'], ['#/buat', '✨', 'Buat otomatis', 'Ceritakan, kami isikan'], ['#/harga', '💰', 'Harga paket', 'Bandingkan isinya'], ['#/promo', '🎟️', 'Promo', 'Diskon untuk follower'], ['#/musik', '🎵', 'Musik latar', 'Dengarkan dulu'], ['#/pesanan', '📦', 'Cek pesanan', 'Status dan link editor'], ['#/masukan', '💬', 'Saran & usulan', 'Minta tema baru']];
   const C = { f: kosong(), siap: false };
   const CEPAT = [['acara', 9], ['kat', 11], ['warna', 12], ['budget', 4]];
   function beranda(el) {

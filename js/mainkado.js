@@ -185,5 +185,5 @@ window.TSDMain = (function () {
   }
   const thumb = (lini, k, n, c) => lini === 'KADO' ? gambar(k, n, c).replace(/id="(kmk|bsk|kpk|cpk)"|url\(#(kmk|bsk|kpk|cpk)\)/g, (m, a, z) => a ? 'id="' + a + 't"' : 'url(#' + z + 't)') : latarKal(k, n, c);
 
-  return { kado, pasangKado, kal, latarKal, perbarui, thumb, KATA, KADO: Object.keys(GB) };
+  return { kado, pasangKado, kal, latarKal, perbarui, thumb, KATA, SFX, nada, LAGU, KADO: Object.keys(GB) };
 })();
