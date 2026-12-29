@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — otomatis.js
+ * bungsaini.digital — otomatis.js
  * "Buat Otomatis": membaca cerita/keinginan pembeli (bahasa sehari-hari),
  * mengisi data acara, lalu memilihkan template yang paling cocok.
  * Semua berjalan di browser (tanpa AI eksternal, tanpa kirim data).

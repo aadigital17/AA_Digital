@@ -1,4 +1,4 @@
-/* AA_Digital v2.9 — daftar musik latar: muat, cari, dengarkan, saran per acara & tema. */
+/* bungsaini.digital v2.9 — daftar musik latar: muat, cari, dengarkan, saran per acara & tema. */
 (function () {
   'use strict';
   const T = window.TSD, esc = T.esc, M = window.TSDMusik = { semua: [] };
@@ -28,7 +28,7 @@
 
   const JENIS = { 'Pernikahan & Romantis': 'pernikahan pertunangan pemberkatan anniversary', 'Piano & Biola': 'pertunangan anniversary', 'Islami': 'khitanan halalbihalal bukber ramadhan lebaran', 'Jawa, Sunda & Bali': 'tedaksiten mepandes', 'Anak & Ulang Tahun': 'ultah', 'Bayi & Lembut': 'aqiqah tigabulanan baptisan', 'Kantor & Seminar': 'seminar peresmian rapattahunan target', 'Gala & Malam Penghargaan': 'gala', 'Wisuda & Prestasi': 'wisuda olahraga juara', 'Natal & Tahun Baru': 'natal tahunbaru', 'Teduh & Doa': 'tahlilan komuni melaspas', 'Kado & Kalender': 'harih umum terimakasih maaf ortu tabungan keluarga' };
 
-  M.muat = () => M._p || (M._p = fetch('assets/music/list.json?v=20').then(r => r.ok ? r.json() : []).then(l => (M.semua = (Array.isArray(l) ? l : []).filter(m => m && m.id && m.judul))).catch(() => { M._p = null; return []; }));
+  M.muat = () => M._p || (M._p = fetch('assets/music/list.json?v=22').then(r => r.ok ? r.json() : []).then(l => (M.semua = (Array.isArray(l) ? l : []).filter(m => m && m.id && m.judul))).catch(() => { M._p = null; return []; }));
   M.cari = id => M.semua.find(m => m.id === id);
   M.untukLini = lini => M.semua.filter(m => !lini || !m.lini || [].concat(m.lini).indexOf(lini) > -1);
   M.menit = d => d ? Math.floor(d / 60) + ':' + String(Math.round(d % 60)).padStart(2, '0') : '';
@@ -74,7 +74,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) M.henti(); });
 
   M.tombol = m => '<button type="button" class="ms-putar" data-dengar="' + esc(m.id) + '" data-judul="' + esc(m.judul) + '" aria-label="Dengarkan ' + esc(m.judul) + '" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="a" d="M8 5v14l11-7z"/><path class="b" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>';
-  M.baris = (m, o) => '<li class="ms-lagu' + (o.dipilih === m.id ? ' dipilih' : '') + '">' + M.tombol(m) + '<div><b>' + esc(m.judul) + '</b><small>' + esc([m.artis && m.artis !== 'AA_Digital' ? m.artis.replace(' · aransemen AA_Digital', '') : '', m.sub, M.menit(m.dur)].filter(Boolean).join(' · ')) + '</small></div>' +
+  M.baris = (m, o) => '<li class="ms-lagu' + (o.dipilih === m.id ? ' dipilih' : '') + '">' + M.tombol(m) + '<div><b>' + esc(m.judul) + '</b><small>' + esc([m.artis && m.artis !== 'bungsaini.digital' ? m.artis.replace(' · aransemen bungsaini.digital', '') : '', m.sub, M.menit(m.dur)].filter(Boolean).join(' · ')) + '</small></div>' +
     (o.pilih ? '<button type="button" class="btn kecil ' + (o.dipilih === m.id ? 'garis' : 'utama') + '" data-pakailagu="' + esc(m.id) + '">' + (o.dipilih === m.id ? '✓ Dipakai' : 'Pakai') + '</button>' : '<span class="ms-mood">' + (m.mood || []).map(x => '<i>' + esc(x) + '</i>').join('') + '</span>') + '</li>';
 
   /** Pasang daftar lagu ke elemen. o: { lini, kode, kategori, dipilih, pilih(id), semuaKategori } */

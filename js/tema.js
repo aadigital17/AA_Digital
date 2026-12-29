@@ -1,5 +1,5 @@
 /**
- * tema.js — Jelajah Tema (v3.1): katalog semua tema AA_Digital untuk pembeli, pencari cepat di beranda,
+ * tema.js — Jelajah Tema (v3.1): katalog semua tema bungsaini.digital untuk pembeli, pencari cepat di beranda,
  * filter dinamis (jumlahnya langsung menyesuaikan, pilihan yang kosong menghilang) dan filter spesifik.
  * Data dasarnya dibaca dari Engine.D (shared/data.js); di sini hanya kategori, suasana, gaya, dan contoh pemakaian.
  */

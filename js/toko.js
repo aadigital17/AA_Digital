@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — toko.js (halaman publik: katalog, detail,
+ * bungsaini.digital — toko.js (halaman publik: katalog, detail,
  * checkout, cek pesanan, kwitansi PDF, verifikasi QR, unduhan)
  * ============================================================ */
 (function () {
@@ -31,6 +31,7 @@
     if (c && c.NAMA_TOKO) { $('#nama-toko').innerHTML = T.merek(c.NAMA_TOKO); $('#kaki-nama').textContent = c.NAMA_TOKO; document.title = c.NAMA_TOKO + ' — Undangan, Kado, Kartu & Kalender Digital'; }
     $$('[data-cfg]').forEach(el => { const v = c && c[el.dataset.cfg]; if (v) el.textContent = el.dataset.cfg === 'WA_ADMIN_PUBLIK' ? '+' + v : v; });
     if (c && c.WA_ADMIN_PUBLIK) { const w = $('#wa-admin'); w.href = 'https://wa.me/' + c.WA_ADMIN_PUBLIK + '?text=' + encodeURIComponent('Halo admin, saya mau tanya…'); w.innerHTML = T.ikon('wa', 28); w.hidden = false; }
+    TSDJasaHal.segarkan();
     $$('.tenang').forEach(el => tenang(el.parentNode, el.dataset.jenis));
   });
   if (!T.siapKonfig()) T.toast('Konfigurasi belum lengkap: isi GAS_URL di js/config.js', 'err', 8000);
@@ -182,12 +183,13 @@
   const TENANG = {
     desain: ['Masih ragu? Tenang.', [['list', 'Prosesnya jelas', 'Pilih, bayar, lalu link editor dikirim ke WhatsApp dan emailmu.'], ['wa', 'Boleh tanya dulu', 'Admin bantu jawab sebelum kamu memesan.'], ['check', 'Hasilnya rapi', 'Isi, foto, dan warna bisa kamu cek dulu sebelum dibagikan.']]],
     produk: ['Masih ragu? Tenang.', [['list', 'Prosesnya jelas', 'Bayar, lalu link unduh dikirim ke WhatsApp dan emailmu.'], ['wa', 'Boleh tanya dulu', 'Belum yakin filenya cocok? Tanya admin dulu.'], ['check', 'Filenya rapi', 'Tinggal diisi, petunjuk pakainya sudah disertakan.']]],
+    jasa: ['Masih ragu? Tenang.', [['list', 'Prosesnya jelas', 'Isi, harga, dan tanggal selesai tertulis di penawaran.'], ['wa', 'Boleh tanya dulu', 'Konsultasi gratis, belum wajib jadi memesan.'], ['check', 'Hasilnya rapi', 'Kamu mencoba dan memberi revisi sebelum online.']]],
     checkout: ['Pesananmu aman', [['lock', 'Bayar lewat Lynk.id', 'Kami tidak menyimpan data kartu atau rekeningmu.'], ['mail', 'Bukti jelas', 'Kode pesanan, kwitansi, dan link dikirim ke WhatsApp dan email.'], ['wa', 'Ada yang bantu', 'Bingung di tengah jalan? Tanya admin kapan saja.']]]
   };
   function tenang(el, jenis, teks) {
     if (!el) return; const d = TENANG[jenis] || TENANG.desain, wa = S.cfg && S.cfg.WA_ADMIN_PUBLIK;
     el.innerHTML = '<aside class="tenang" data-jenis="' + jenis + '"><h2>' + d[0] + '</h2><ul>' + d[1].map(x => '<li>' + T.ikon(x[0], 22) + '<span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></li>').join('') + '</ul><p>' +
-      (wa ? '<a class="btn utama" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '?text=' + encodeURIComponent(teks || 'Halo admin, saya mau tanya dulu sebelum pesan.') + '">' + T.ikon('wa', 18) + ' Tanya dulu lewat WhatsApp</a>' : '<a class="btn utama" href="#/masukan">Tanya admin</a>') + (jenis === 'checkout' ? '' : '<a class="btn garis" href="#/refund">Aturan revisi &amp; refund</a>') + '</p></aside>';
+      (wa ? '<a class="btn utama" target="_blank" rel="noopener" href="https://wa.me/' + esc(wa) + '?text=' + encodeURIComponent(teks || 'Halo admin, saya mau tanya dulu sebelum pesan.') + '">' + T.ikon('wa', 18) + ' Tanya dulu lewat WhatsApp</a>' : '<a class="btn utama" href="#/masukan">Tanya admin</a>') + (jenis === 'checkout' || jenis === 'jasa' ? '' : '<a class="btn garis" href="#/refund">Aturan revisi &amp; refund</a>') + '</p></aside>';
   }
   const bintang = n => '<span class="bintang" aria-label="' + n + ' dari 5">' + '★'.repeat(Math.round(n)) + '<i>' + '★'.repeat(5 - Math.round(n)) + '</i></span>';
   const kartuUlasan = u => '<figure class="kartu-ulasan">' + bintang(u.bintang) + '<blockquote>' + esc(u.ulasan || 'Sangat puas!') + '</blockquote><figcaption><b>' + esc(u.nama) + '</b>' + (u.kode ? ' · <a href="#/t/' + esc(u.kode) + '">' + esc(E.nama(u.kode) || u.kode) + '</a>' : '') + '</figcaption></figure>';
@@ -218,6 +220,7 @@
   ];
   S.pamer = 'pilihan';
   function beranda() {
+    if (window.TSDKonsepHal) TSDKonsepHal.beranda($('#beranda-konsep'));
     T.tampil('hal-beranda');
     E.muatSemuaFont();
     $$('#nav a').forEach(a => a.classList.remove('aktif'));
@@ -240,6 +243,7 @@
     };
     const gx = tb.scrollLeft; gambarPamer(); tb.scrollLeft = gx; tb.onclick = e => { const b = e.target.closest('[data-pm]'); if (!b) return; S.pamer = b.dataset.pm; const x = tb.scrollLeft; gambarPamer(); tb.scrollLeft = x; $('#pamer-grid').scrollLeft = 0; };
     const KS = E.D.kadoSpesial, LS = E.D.kalSpesial, pil = (L, lini, n) => PD.DEPAN[lini].map(id => L.find(t => t.id === id)).filter(Boolean).slice(0, n).map(t => kodeBuka(t, { sp: true, lini, X: t.id }));
+    $('#jasa-grid').innerHTML = ['toko', 'landing', 'sekolah', 'kasir', 'lomba'].map(k => TSDJasaHal.kartu(TSDJasa.getJenis(k))).join('');
     deret($('#kds-grid'), pil(KS.filter(t => t.jenis !== 'kartu'), 'KADO', 10)); deret($('#kartu-grid'), KS.filter(t => t.jenis === 'kartu').slice(0, 10).map(t => kodeBuka(t, { sp: true, lini: 'KADO', X: t.id }))); deret($('#bulan-grid'), pil(LS.filter(t => t.jenis === 'bulan'), 'KALENDER', 10));
     const or = $('#beranda-untuk'); if (or && !or.innerHTML) or.innerHTML = Object.keys(PD.PENERIMA).map(k => '<a href="#/katalog/kado/' + k + '">' + PD.avatar(k) + '<b>' + PD.PENERIMA[k].nama + '</b></a>').join('');
     const bk = $('#beranda-bentuk'); if (bk && !bk.innerHTML) bk.innerHTML = Object.keys(PD.BENTUK.KALENDER).map(k => { const b = PD.BENTUK.KALENDER[k]; return '<a href="#/katalog/kalender/' + k + '">' + PD.gbr(b[1]) + '<span><b>' + b[0] + '</b><small>' + b[2] + '</small></span></a>'; }).join('');
@@ -353,7 +357,7 @@
   function gambarKatalog() {
     const f = S.filter, items = S.kat[f.lini] || [];
     if (f.lini !== 'UNDANGAN') return gambarKatalogSp(f, items);
-    const op = opsiFilter(f.lini); $('#kat-pandu').innerHTML = ''; $('#kat-saring').hidden = false; if (f.f1 || f.f3) $('#kat-lain').open = true;
+    const op = opsiFilter(f.lini); $('#kat-pandu').innerHTML = ''; $('#kat-konsep').hidden = true; $('#kat-saring').hidden = false; if (f.f1 || f.f3) $('#kat-lain').open = true;
     const gs = {}; ['f0', 'f1', 'f2', 'f3'].forEach(k => { const c = $('#kat-' + k + ' .chips'); gs[k] = c ? c.scrollLeft : 0; });
     ['f0', 'f1', 'f2', 'f3'].forEach(k => {
       if (!op[k]) { $('#kat-' + k).innerHTML = ''; return; }
@@ -374,6 +378,7 @@
   }
   const TAG = { merah: '#D43B45', pink: '#F0679B', oranye: '#F2843A', kuning: '#F5C518', emas: '#D9A62E', hijau: '#3E9A5B', tosca: '#17A398', biru: '#2F6FD6', ungu: '#8A5FD0', coklat: '#8F5A36', hitam: '#22222A', abu: '#9AA3B2', putih: '#FFFFFF' };
   function gambarKatalogSp(f, items) {
+    $('#kat-konsep').hidden = f.slug !== 'kado'; if (f.slug === 'kado' && window.TSDKonsepHal) TSDKonsepHal.pita($('#kat-konsep'));
     const s = f.s = f.s || {}, q = f.q.toLowerCase().split(/\s+/).filter(Boolean), P = items.map(it => [it, E.parse(it[0])]).filter(x => x[1] && x[1].sp), warna = [];
     ['f0', 'f1', 'f2', 'f3'].forEach(k => { $('#kat-' + k).innerHTML = ''; }); $('#kat-saring').hidden = true; P.forEach(x => { const t = x[1].pal.tag; if (!warna.find(w => w[0] === t)) { const d = E.D.palet.find(z => z.tag === t); warna.push([t, t[0].toUpperCase() + t.slice(1), TAG[t] || (d ? d.c.pr : x[1].pal.c.pr)]); } }); warna.sort((a, b) => Object.keys(TAG).indexOf(a[0]) - Object.keys(TAG).indexOf(b[0]));
     const teks = p => { const t = p.sx; return (E.nama(p.kode) + ' ' + p.kode + ' ' + t.deskripsi + ' ' + PD.label(p).join(' ') + ' ' + (t.untuk || []).map(namaP).join(' ') + ' ' + p.pal.tag).toLowerCase(); }, cari = p => !q.length || (h => q.every(w => h.indexOf(w) > -1))(teks(p));
@@ -409,13 +414,14 @@
     const katAwal = P ? P.kategori : f.sig ? f.sg.cocok[0] : f.kon ? f.kn.cocok[0] : f.sp ? f.sx.cocok[0] : kats[0].id;
     const katS = f.lini === 'UNDANGAN' ? !P && S.filter.f0 : f.sp && S.filter.s && S.filter.lini === f.lini && (S.filter.s.momen || S.filter.s.tujuan), kat = (S.co && S.co.kode === kode && S.co.kategori) || (katS && kats.some(k => k.id === katS) ? katS : katAwal);
     const und = f.lini === 'UNDANGAN';
+    const KH = f.lini === 'KADO' && f.sp && window.TSDKonsepHal, kons = KH ? TSDKonsep.cari(params[1]) : null;
     const DT = { format: (S.co && S.co.kode === kode && S.co.format) || (f.sig && f.sg.story ? 'story' : f.kon ? f.kn.format : 'gulir'), warna: E.warnaBersih(S.wrn && S.wrn.kode === kode ? S.wrn.w : S.co && S.co.kode === kode && S.co.isian && S.co.isian.warna) };
-    if (f.sp && !f.kb && UC) { const lm = S.co && S.co.kode === kode && S.co.isian; DT.untuk = (lm && lm.untuk) || (S.filter.s && PENERIMA[S.filter.s.untuk] && (!f.sx.untuk || f.sx.untuk.indexOf(S.filter.s.untuk) > -1) ? S.filter.s.untuk : f.sx.untuk ? f.sx.untuk[0] : 'pasangan'); DT.kata = 0; }
-    const contoh = k => { let d = P ? OTO.dataPratinjau('UNDANGAN', k, kode, P.isian) : E.contoh(f.lini, k, f.tema, E.agamaDari(k, f)); if (f.br) d = E.contohDesain(kode, k, d); if (f.sp && !f.kb && UC && DT.untuk) { const u = UC.contoh(f, k, DT.untuk), a = UC.ambil(DT.untuk, k)[DT.kata % UC.ambil(DT.untuk, k).length]; Object.assign(d, { untuk: DT.untuk, penerima: u.penerima, pengirim: u.pengirim, judul: a[0], pesan: a[1] }); } if (f.ku && DT.nama) d.penerima = DT.nama; if (und) d.format = DT.format; const lg = window.TSDMusik && TSDMusik.saran(f, k, 1)[0]; d.musik = lg ? lg.id : ''; if (DT.warna) d.warna = DT.warna; return d; };
+    if (f.sp && !f.kb && UC) { const lm = S.co && S.co.kode === kode && S.co.isian; DT.untuk = (lm && lm.untuk) || (S.filter.s && PENERIMA[S.filter.s.untuk] && (!f.sx.untuk || f.sx.untuk.indexOf(S.filter.s.untuk) > -1) ? S.filter.s.untuk : f.sx.untuk ? f.sx.untuk[0] : 'pasangan'); DT.kata = 0; if (kons && kons.u.indexOf(DT.untuk) < 0 && (!f.sx.untuk || kons.u.some(u => f.sx.untuk.indexOf(u) > -1))) DT.untuk = kons.u.find(u => !f.sx.untuk || f.sx.untuk.indexOf(u) > -1); }
+    const contoh = k => { let d = P ? OTO.dataPratinjau('UNDANGAN', k, kode, P.isian) : E.contoh(f.lini, k, f.tema, E.agamaDari(k, f)); if (f.br) d = E.contohDesain(kode, k, d); if (f.sp && !f.kb && UC && DT.untuk) { const u = UC.contoh(f, k, DT.untuk), a = UC.ambil(DT.untuk, k)[DT.kata % UC.ambil(DT.untuk, k).length]; Object.assign(d, { untuk: DT.untuk, penerima: u.penerima, pengirim: u.pengirim, judul: a[0], pesan: a[1] }); } if (f.ku && DT.nama) d.penerima = DT.nama; if (und) d.format = DT.format; const lg = window.TSDMusik && TSDMusik.saran(f, k, 1)[0]; d.musik = lg ? lg.id : ''; if (DT.warna) d.warna = DT.warna; if (KH) { if (kons) { const z = TSDKonsep.siapkan(kons.id); d.konsep = z.konsep; d.main = z.main; d.kunci = DT.kunci ? KH.DEMO[DT.kunci] : z.kunci; d.musik = z.musik; } else if (DT.kunci) d.kunci = KH.DEMO[DT.kunci]; } return d; };
     const pr = P && persUnd();
     if (ctrlDetail) ctrlDetail.destroy();
     ctrlDetail = E.mount($('#det-host'), { kode, kategori: kat, mode: 'preview', data: contoh(kat), branding: '' });
-    const ganti = k => '#/t/' + k;
+    const ganti = k => '#/t/' + k + (kons ? '/' + kons.id : '');
     let pilihWarna, pilihTema = '', serupa = '';
     if (f.kon) {
       pilihWarna = f.kn.varian.map((v, i) => '<a class="chip ' + (f.V === i + 1 ? 'aktif' : '') + '" href="' + ganti(E.ganti(kode, { V: i + 1 })) + '"><i class="titik" style="background:' + v.c.pr + ';box-shadow:inset 0 0 0 3px ' + v.c.bg + '"></i>' + esc(v.nama) + '</a>').join('');
@@ -443,7 +449,7 @@
     const ketDet = f.sig ? f.sg.deskripsi : f.kon ? f.kn.deskripsi : f.sp ? f.sx.deskripsi : 'Tema ' + (info.tema || '') + ' dengan ornamen ' + String(info.ornamen || '').toLowerCase() + '. Warna dan isinya bisa kamu ganti sendiri.';
 
     $('#det-atas').innerHTML = '<a href="#/katalog/' + slugDari(f) + (f.sig ? '/signature' : seriDari(f) ? '/' + seriDari(f)[0] : f.kon ? '/konsep' : f.sp ? jalurS() : '') + '" class="det-kembali">' + T.ikon('kiri', 18) + ' Kembali ke katalog</a>';
-    const lagi = [und && window.TSDPoster && ['Termasuk kartu ucapan &amp; konten medsos', 'Save the date, terima kasih, dan hitung mundur dari desain yang sama.', '<button type="button" class="btn kecil garis" id="det-poster">Lihat contohnya</button>'], f.ku && ['Termasuk gambar siap kirim', 'Selain link kartu, kamu dapat gambar PNG untuk WhatsApp, feed, dan Story.', ''], f.sp && !f.kb && !f.ku && ['Bisa dimainkan penerimanya', 'Kado dibuka dengan sentuhan, lalu muncul ucapan, foto, dan lagu darimu.', ''], f.sig && urSig && ['Pembuka seperti film pendek', urSig.pembuka ? esc(urSig.pembuka) + '. ' : 'Pembuka: ' + esc(info.pembuka || '') + '. Bingkai ' + esc(urSig.bingkai) + ', bunga ' + esc(urSig.bunga) + '.', '']].filter(Boolean);
+    const lagi = [und && window.TSDPoster && ['Termasuk kartu ucapan &amp; konten medsos', 'Save the date, terima kasih, dan hitung mundur dari desain yang sama.', '<button type="button" class="btn kecil garis" id="det-poster">Lihat contohnya</button>'], f.ku && ['Termasuk gambar siap kirim', 'Selain link kartu, kamu dapat gambar PNG untuk WhatsApp, feed, dan Story.', ''], f.sp && !f.kb && !f.ku && ['Bisa dimainkan penerimanya', 'Setelah terbuka, penerima memainkan sampai 10 permainan pilihanmu, lalu muncul ucapan, foto, dan lagu darimu.', ''], f.sig && urSig && ['Pembuka seperti film pendek', urSig.pembuka ? esc(urSig.pembuka) + '. ' : 'Pembuka: ' + esc(info.pembuka || '') + '. Bingkai ' + esc(urSig.bingkai) + ', bunga ' + esc(urSig.bunga) + '.', '']].filter(Boolean);
     $('#det-info').innerHTML = '<div class="det-kepala">' + label + '<h1>' + esc(E.nama(kode)) + '</h1><p>' + esc(ketDet) + '</p>' +
       '<ul class="nilai-mini"><li>Bisa custom warna</li><li>' + esc(alasan(f)) + '</li>' + (f.kb && ['meja', 'dinding'].indexOf(f.sx.bentuk) > -1 ? '<li>Bisa dicetak A4</li>' : '') + '</ul>' +
       '<div class="det-beli"><span><small>Mulai</small><b data-hd></b><small class="det-sekali">sekali bayar</small></span><button type="button" class="btn utama" id="det-atur">Atur Warna &amp; Pesan</button></div>' +
@@ -453,6 +459,7 @@
       (f.sp && !f.kb && UC ? '<div class="dt-untuk"><div class="chips lentur" id="det-untuk">' + Object.keys(PENERIMA).filter(k => !f.sx.untuk || f.sx.untuk.indexOf(k) > -1).map(k => '<button type="button" class="chip" data-u="' + k + '">' + PENERIMA[k] + '</button>').join('') + '</div><label class="fld"><span>Nama penerima</span><input class="inp" id="det-nama" maxlength="40" placeholder="contoh: Rani"><small>Langsung terlihat di contoh.</small></label></div>' : '') +
       '<label class="fld"><span>' + (und ? 'Jenis acara' : f.kb ? 'Tujuan kalender' : 'Momen') + '</span><select id="det-kat">' + opsiKat + '</select>' + (und ? '<small>Isi contoh dan salam pembukanya ikut menyesuaikan.</small>' : '') + '</label>' +
       (f.sp && !f.kb && UC ? '<p class="dt-kata" id="det-kata"></p><button type="button" class="btn kecil garis" id="det-lain">Ganti kata-kata</button>' : '') + '</div>' +
+      (KH ? KH.kotakDetail(kons, DT.untuk, kons ? kons.kunci.mode : 'langsung') : '') +
       '<div class="kotak langkah-det" id="det-l3"><h3>Pilih paketnya</h3><div class="paket-list" id="det-paket">' + T.skeleton(2, 'baris') + '</div>' +
       '<button class="btn utama blok besar" id="det-pakai">Pesan Sekarang<span data-hp></span></button>' +
       '<p class="det-janji">Tanpa daftar akun. Bayar lewat Lynk.id, lalu link editor dikirim ke WhatsApp setelah pembayaran dicek.</p>' +
@@ -479,6 +486,8 @@
       const segar = () => { const L = UC.ambil(DT.untuk, katSkrg()), a = L[DT.kata % L.length]; $$('#det-untuk [data-u]').forEach(b => b.classList.toggle('aktif', b.dataset.u === DT.untuk)); $('#det-kata').innerHTML = '<b>' + esc(a[0]) + '</b>' + esc(a[1]).replace(/\n/g, '<br>'); }, pasang = () => { segar(); if (ctrlDetail) ctrlDetail.update(contoh(katSkrg())); };
       $$('#det-untuk [data-u]').forEach(b => { b.onclick = () => { DT.untuk = b.dataset.u; DT.kata = 0; pasang(); }; }); $('#det-lain').onclick = () => { DT.kata++; pasang(); }; $('#det-nama').addEventListener('input', T.debounce(e => { DT.nama = e.target.value.trim(); if (ctrlDetail) ctrlDetail.update(contoh(katSkrg())); }, 300)); DT.segar = segar; segar();
     }
+    const kotakKons = $('#det-konsep'); if (kotakKons) kotakKons.onclick = e => { const dm = e.target.closest('[data-dm]'), ks = e.target.closest('[data-ks]'), lp = e.target.closest('[data-lepas]'); if (ks) { S.gulirKons = 1; location.hash = '#/t/' + kode + '/' + ks.dataset.ks; } else if (lp) { S.gulirKons = 1; location.hash = '#/t/' + kode; } else if (dm) { DT.kunci = dm.dataset.dm; $$('#det-konsep [data-dm]').forEach(b => { const on = b === dm; b.classList.toggle('aktif', on); b.setAttribute('aria-pressed', on); }); if (ctrlDetail) ctrlDetail.update(contoh(katSkrg()), { putar: true }); if (innerWidth < 900) $('#det-host').scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+    if (S.gulirKons && kotakKons) { S.gulirKons = 0; if (innerWidth >= 900) kotakKons.scrollIntoView({ block: 'center' }); }
     $('#det-kat').onchange = e => { DT.kata = 0; if (DT.segar) DT.segar(); musikDetail(e.target.value); if (ctrlDetail) ctrlDetail.update(contoh(e.target.value), { kategori: e.target.value }); };
     if (und) {
       // Tombol format tampilan (Gulir / Story) + putar pembuka
@@ -508,6 +517,7 @@
       if (P) S.co.isian = Object.assign({}, P.isian);
       if (und && DT.format !== 'gulir') { S.co.isian = Object.assign(S.co.isian || {}, { format: DT.format }); S.co.format = DT.format; }
       if (DT.untuk) { const a = UC.ambil(DT.untuk, katSkrg()); S.co.isian = Object.assign(S.co.isian || {}, { untuk: DT.untuk, judul: a[DT.kata % a.length][0], pesan: a[DT.kata % a.length][1] }, DT.nama ? { penerima: DT.nama } : {}); }
+      if (kons) S.co.isian = Object.assign(S.co.isian || {}, { konsep: kons.id });
       if (f.kb) S.co.isian = Object.assign(S.co.isian || {}, { tujuan: katSkrg() });
       if (DT.warna) S.co.isian = Object.assign(S.co.isian || {}, { warna: DT.warna });
       T.ls.set('co', S.co);
@@ -756,7 +766,7 @@
         '<details class="petunjuk"><summary>' + T.ikon('info', 18) + ' Pertanyaan yang sering muncul</summary><dl><dt>Kapan file dikirim?</dt><dd>Setelah pembayaran dikonfirmasi, link dikirim otomatis ke WhatsApp dan email yang Anda isi.</dd><dt>Berapa kali bisa diunduh?</dt><dd>Beberapa kali dalam masa berlaku link. Sisa jatah tertulis di halaman unduh. Bila habis, minta link baru di Cek Pesanan.</dd><dt>Boleh dijual lagi?</dt><dd>Tidak. File untuk dipakai sendiri, keluarga, kelas, klub, atau usaha Anda. Hasil akhirnya boleh dibagikan.</dd></dl></details>' +
         (serupa.length ? '<h2 class="pd-jd">Produk serupa</h2><div class="grid-tpl grid-produk">' + serupa.map(kartuProduk).join('') + '</div>' : '') +
         '<p class="mut" style="margin:22px 0 0;text-align:center">Belum menemukan yang dicari? <a href="#/masukan/desain">Usulkan produk baru</a></p>';
-      ikatBeli(el); const jd = $('.pd-info h1', el); if (jd) document.title = p.nama + ' — ' + (S.cfg.NAMA_TOKO || 'AA_Digital');
+      ikatBeli(el); const jd = $('.pd-info h1', el); if (jd) document.title = p.nama + ' — ' + (S.cfg.NAMA_TOKO || 'bungsaini.digital');
       $('#pd-bagi').onclick = () => { if (navigator.share) navigator.share({ title: p.nama, url: link }).catch(() => { }); else T.salin(link, 'Link produk disalin'); };
     });
   }
@@ -967,7 +977,7 @@
       doc.setFillColor(1, 101, 255); doc.rect(0, 30, 148, 1.2, 'F');
       const xT = logo ? 32 : 12;
       if (logo) doc.addImage(logo, 'PNG', 10, 5, 20, 20);
-      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(d.toko || 'AA_Digital', xT, 14);
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.text(d.toko || 'bungsaini.digital', xT, 14);
       doc.setFontSize(10); doc.setFont('helvetica', 'normal'); doc.text('KWITANSI PEMBAYARAN', xT, 22);
       doc.setTextColor(15, 23, 42); doc.setFontSize(10);
       const baris = [['No. Kwitansi', d.no], ['Tanggal', T.tgl(d.tanggal, true)], ['Kode pesanan', d.kode], ['Nama', d.nama], ['Email', d.email], ['Produk', d.item]];
@@ -1158,9 +1168,10 @@
   }
 
   if (window.TSDTema) TSDTema.pasang({ T, thumb: thumbP, paket, paketCocok, tutup: () => { const t = {}; ((S.meta && S.meta.tutup) || []).forEach(k => { t[k] = 1; }); return t; } });
+  if (window.TSDKonsepHal) TSDKonsepHal.pasang({ T, thumb: k => E.thumb(k) });
   T.router({
-    '/': beranda, '/musik': halMusik, '/tema': (p, q) => TSDTema.halaman(p, q), '/katalog': halKatalog, '/t': halDetail, '/produk': halProduk, '/checkout': halCheckout,
-    '/harga': halHarga, '/pesanan': halPesanan, '/kwitansi': halKwitansi, '/unduh': halUnduh, '/buat': halBuat, '/promo': halPromo, '/masukan': halMasukan,
+    '/': beranda, '/musik': halMusik, '/tema': (p, q) => TSDTema.halaman(p, q), '/konsep': (p, q) => TSDKonsepHal.halaman(p, q), '/katalog': halKatalog, '/t': halDetail, '/produk': halProduk, '/checkout': halCheckout,
+    '/jasa': p => TSDJasaHal.halaman(p, { wa: () => (S.cfg && S.cfg.WA_ADMIN_PUBLIK) || '', tenang: el => tenang(el, 'jasa', 'Halo admin, saya mau tanya soal jasa pembuatan website.') }), '/harga': halHarga, '/pesanan': halPesanan, '/kwitansi': halKwitansi, '/unduh': halUnduh, '/buat': halBuat, '/promo': halPromo, '/masukan': halMasukan,
     '/syarat': () => { T.tampil('hal-syarat'); scrollTo(0, 0); }, '/refund': () => { T.tampil('hal-refund'); scrollTo(0, 0); }, '/privasi': () => { T.tampil('hal-privasi'); scrollTo(0, 0); }, '*': beranda
   }, { setelah: k => { if (k !== '/t' && ctrlDetail) { ctrlDetail.destroy(); ctrlDetail = null; } if (k !== '/masukan') S.halSebelum = location.hash.slice(0, 120); if (k !== '/produk') document.title = JUDUL_AWAL; if (k !== '/katalog' && k !== '/pesanan') $$('#nav a').forEach(a => a.classList.toggle('aktif', a.dataset.nav === k)); } });
 })();

@@ -1,5 +1,5 @@
 /**
- * ceria.js — gambar 36 tema v3.1: Seri Kartun & Superhero (karakter orisinal AA_Digital), Seri Adat Ceria (14 daerah), Seri Gaya.
+ * ceria.js — gambar 36 tema v3.1: Seri Kartun & Superhero (karakter orisinal bungsaini.digital), Seri Adat Ceria (14 daerah), Seri Gaya.
  * Satu keluarga visual: garis tepi bulat setebal 3, warna datar + satu bayangan, tepi putih seperti stiker, kepala besar dan mata kapsul.
  * Semua gambar dibuat dari kode. Tata letak halamannya memakai modul MW di engine.js, sama seperti Seri Signature.
  */

@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — engine.js
+ * bungsaini.digital — engine.js
  * Mesin template: 1 mesin merender belasan ribu template dari kode.
  * UND-Lxx-Pyy-Ozz (48 layout × 30 palet × 27 ornamen/10 tema) · SIG-xx-Vy (Signature) · KON-xx-Vy (Konsep)
  * KAD-Wx-Ayy-Pzz (8 wadah × 20 animasi × 30 palet)
@@ -782,7 +782,7 @@
     }
   }
 };
-  const E = { D: D, lokal: {}, cssUrl: 'css/render.css?v=20', _css: null };
+  const E = { D: D, lokal: {}, cssUrl: 'css/render.css?v=22', _css: null };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = (n, l) => String(n).padStart(l, '0');
   const nl2br = s => esc(s).replace(/\n/g, '<br>');
@@ -965,7 +965,7 @@
   E.img = function (id, w) {
     if (!id) return '';
     if (E.lokal[id]) return E.lokal[id];
-    if (/^(data:|https?:)/.test(id)) return id;
+    if (/^(data:|https?:|assets\/)/.test(id)) return id;
     return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1200);
   };
   E.musikUrl = function (m) { if (!m) return ''; if (E.lokal[m]) return E.lokal[m]; return /^https?:/.test(m) ? m : 'assets/music/' + m + '.mp3'; };
@@ -2148,7 +2148,7 @@
   /** Tautan berkas kalender (.ics) untuk kalender HP (iPhone, Outlook, dll). */
   function icsUrl(a, mulai, akhir, judul) {
     const z = t => t.toISOString().replace(/[-:]|\.\d{3}/g, ''), x = t => String(t || '').replace(/[,;\\]/g, m => '\\' + m).replace(/\n/g, ' ');
-    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AA_Digital//Undangan//ID', 'BEGIN:VEVENT', 'UID:' + mulai.getTime() + '-' + String(a.nama || '').length + '@aa-digital',
+    return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bungsaini.digital//Undangan//ID', 'BEGIN:VEVENT', 'UID:' + mulai.getTime() + '-' + String(a.nama || '').length + '@bungsaini.digital',
       'DTSTAMP:' + z(mulai), 'DTSTART:' + z(mulai), 'DTEND:' + z(akhir), 'SUMMARY:' + x((a.nama || 'Acara') + ' — ' + judul), 'LOCATION:' + x((a.tempat || '') + ' ' + (a.alamat || '')), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
   }
 
@@ -2346,53 +2346,71 @@
   const hiasKado = f => '<div class="kd-hias" aria-hidden="true">' + hiasIsi({ hati: '♥', bintang: '★', salju: '❄', kelopak: '❀' }[f.efek] || '') + '</div>';
   function rKado(st) {
     const o = st.o, live = o.mode === 'live', f = st.f;
-    const meta = live ? (o.meta || {}) : Object.assign({}, st.data, { tanya: st.data.kunci && st.data.kunci.tanya, terjadwal: !!(st.data.jadwal && new Date(st.data.jadwal + ':00+07:00') > new Date()) });
-    const d = live ? meta : st.data;
+    const meta = live ? (o.meta || {}) : Object.assign({}, st.data, { kunci: window.TSDKunci ? window.TSDKunci.publik(st.data.kunci) : null, terjadwal: !!(st.data.jadwal && new Date(st.data.jadwal + ':00+07:00') > new Date()) });
+    const d = live ? meta : st.data, KN = window.TSDKunci, PS = window.TSDPesta;
+    // Server sebelum v4.0 hanya mengenal satu pertanyaan (meta.tanya)
+    const kp = meta.kunci && meta.kunci.mode ? meta.kunci : meta.tanya ? { mode: 'tanya', jumlah: 1, lama: 1, lewati: false, langkah: { t: meta.tanya, tipe: 'teks' } } : { mode: 'langsung' }, kunci = KN && kp.mode !== 'langsung' && !(live && meta.terjadwal);
+    if (!live && st.terbuka && st.data) return bukaLagi(st);
     const hint = { 1: 'Ketuk amplop untuk membuka', 2: 'Ketuk angpao untuk membuka', 3: 'Ketuk kotak untuk membuka', 4: 'Gosok kartu untuk membuka', 5: 'Pilih satu kotak misteri', 6: 'Ketuk balon untuk meletuskan', 7: 'Ketuk lentera untuk menyalakan', 8: 'Ketuk medali untuk membalik' }[f.W] || (f.sp ? f.sx.hint : '');
     st.wrap.innerHTML = '<div class="scroller"><section class="tutup-kado">' + hiasKado(f) +
       '<p class="kecil">' + (f.ku ? 'Kartu ucapan untuk ' + esc(d.penerima || 'kamu') : 'Ada kado untukmu') + (d.pengirim ? ' dari' : '') + '</p>' + (d.pengirim ? '<h2 class="nama-besar">' + esc(d.pengirim) + '</h2>' : '') +
       (d.judul && !f.ku ? '<p class="judul-kado">' + esc(d.judul) + '</p>' : '') +
       '<div class="panggung">' + (f.br ? (window.TSDKado32 ? window.TSDKado32.kado(f, d) : '') : f.sp ? (window.TSDMain ? window.TSDMain.kado(f.sx.kunci, f.pal.n, st.c, d) : '') : wadahKado(f.W, d)) + '</div>' +
       (meta.terjadwal ? '<div class="jadwal"><p>' + (f.ku ? 'Kartu' : 'Kado') + ' ini baru bisa dibuka dalam</p><div class="hitung" data-t="' + new Date(meta.jadwal + ':00+07:00').getTime() + '"><span><b>0</b>Hari</span><span><b>0</b>Jam</span><span><b>0</b>Menit</span><span><b>0</b>Detik</span></div>' + (live ? '' : '<p class="mut">(Pratinjau: tetap bisa dibuka)</p>') + '</div>' : '') +
-      (meta.tanya ? '<form class="form-kunci"><label>' + esc(meta.tanya) + '</label><input name="jawab" autocomplete="off" placeholder="Jawabanmu" required><button class="btn utama">Buka</button><p class="pesan-form" role="status"></p></form>' : '<p class="hint-buka">' + hint + '</p>') + (f.sp && !f.ku && !meta.tanya && !meta.terjadwal ? '<button type="button" class="lewati-main">Langsung buka saja</button>' : '') +
-      '</section><section class="isi-kado" hidden></section>' + brand(st) + '</div>' + musikTombol(st, E.musikUrl(d.musik)) + '<canvas class="efek-c"></canvas>';
+      (kunci ? '<div class="kn-panel"></div>' : '') + '<p class="hint-buka"' + (kunci ? ' hidden' : '') + '>' + hint + '</p>' + (f.sp && !f.ku && !meta.terjadwal ? '<button type="button" class="lewati-main"' + (kunci ? ' hidden' : '') + '>Langsung buka saja</button>' : '') +
+      '</section><section class="isi-kado" hidden></section>' + brand(st) + '</div>' + musikTombol(st, E.musikUrl(d.musik)) + sfxTombol() + '<canvas class="efek-c"></canvas>';
     const w = st.wrap;
-    pasangMusik(st, false);
+    pasangMusik(st, false); pasangPesta(st, live);
     const hb = w.querySelector('.hitung');
     if (hb) {
       const tick = () => { const ms = +hb.dataset.t - Date.now(), s = sisa(ms), b = hb.querySelectorAll('b'); [s.d, s.h, s.m, s.s].forEach((v, i) => { b[i].textContent = v; }); if (ms <= 0 && live) { bersih(st); o.meta.terjadwal = false; render(st, true); } };
       tick(); st.timers.push(setInterval(tick, 1000));
     }
-    let membuka = false;
-    const buka = (jawab) => {
-      if (membuka) return; membuka = true;
-      const msg = w.querySelector('.pesan-form');
-      if (live && meta.terjadwal) { membuka = false; return; }
-      const p = live && o.hooks && o.hooks.bukaKado ? o.hooks.bukaKado(jawab || '') : Promise.resolve({ success: true, data: st.data });
-      if (msg) msg.textContent = 'Membuka…';
-      p.then(r => {
-        if (!r.success) { membuka = false; if (msg) msg.textContent = r.message; else alert(r.message); const wd = w.querySelector('.wd'); wd.classList.add('goyang'); setTimeout(() => wd.classList.remove('goyang'), 600); return; }
-        animasiBuka(st, r.data);
-      }).catch(() => { membuka = false; if (msg) msg.textContent = 'Koneksi bermasalah. Coba lagi.'; });
+    let membuka = false, lolos = null;
+    const buka = () => {
+      if (membuka || (live && meta.terjadwal) || (kunci && !lolos)) return; membuka = true;
+      if (lolos && lolos.hasil) return animasiBuka(st, lolos.hasil);
+      const p = live && o.hooks && o.hooks.bukaKado ? o.hooks.bukaKado(lolos ? { jawab: lolos.jawab, main: lolos.main, lewat: lolos.lewat } : { jawab: '' }) : Promise.resolve({ success: true, data: st.data });
+      const gagal = t => { membuka = false; if (window.TSDPesta) window.TSDPesta.bunyi('salah'); const h = w.querySelector('.hint-buka'); if (h) { h.hidden = false; h.textContent = t; } const wd = w.querySelector('.wd'); wd.classList.add('goyang'); setTimeout(() => wd.classList.remove('goyang'), 600); };
+      p.then(r => { if (!r.success) return gagal(r.message); animasiBuka(st, r.data); }).catch(() => gagal('Koneksi bermasalah. Coba lagi.'));
     };
-    const fk = w.querySelector('.form-kunci');
-    if (fk) fk.onsubmit = e => { e.preventDefault(); buka(new FormData(fk).get('jawab')); };
-    const wd = w.querySelector('.wd');
+    if (kunci) {
+      const lok = !live ? KN.cekLokal(st.data.kunci) : null;
+      const cek = lok || (kp.lama ? (i, j) => o.hooks.bukaKado({ jawab: j }).then(r => r.success ? { success: true, hasil: r.data, data: { benar: true } } : r.code === 'KUNCI' && !/banyak/.test(r.message) ? { success: true, data: { benar: false } } : r) : (i, j, lalu) => o.hooks.cekKado ? o.hooks.cekKado({ i, jawab: j, lalu }) : Promise.resolve({ success: false, message: 'Muat ulang halaman ini.' }));
+      KN.pasang(st, w.querySelector('.kn-panel'), kp, cek, x => { lolos = x; const h = w.querySelector('.hint-buka'), l = w.querySelector('.lewati-main'); if (h) h.hidden = false; if (l) l.hidden = false; });
+    }
+    const wd = w.querySelector('.wd'), senyap = () => !!(st.audio && !st.audio.paused) || !!(PS && PS.bisu());
     if (f.sp) {
-      const lanjut = () => { if (fk) { const j = fk.querySelector('input'); j.focus(); const p = w.querySelector('.pesan-form'); if (p) p.textContent = 'Selesai! Sekarang jawab pertanyaannya untuk membuka hadiah.'; return; } buka(''); };
-      if (f.br && window.TSDKado32 && !(live && meta.terjadwal)) window.TSDKado32.pasang(f, wd, { selesai: lanjut, d, st, senyap: () => !!(st.audio && !st.audio.paused) });
-      else if (window.TSDMain && !(live && meta.terjadwal)) window.TSDMain.pasangKado(f.sx.kunci, wd, { selesai: lanjut, d, st, senyap: () => !!(st.audio && !st.audio.paused) });
-      const lw = w.querySelector('.lewati-main'); if (lw) lw.onclick = () => buka('');
-    } else if (f.W === 4) gosok(st, wd, () => { if (!fk) buka(''); });
-    else if (f.W === 5) w.querySelectorAll('.kotak-m').forEach(b => { b.onclick = () => { if (fk && !live) { } if (fk && live) { fk.querySelector('input').focus(); return; } w.querySelectorAll('.kotak-m').forEach(x => x.classList.toggle('pudar', x !== b)); b.classList.add('pilih'); buka(''); }; });
-    else wd.onclick = () => { if (fk) { fk.querySelector('input').focus(); return; } buka(''); };
+      if (f.br && window.TSDKado32 && !(live && meta.terjadwal)) window.TSDKado32.pasang(f, wd, { selesai: buka, d, st, senyap });
+      else if (window.TSDMain && !(live && meta.terjadwal)) window.TSDMain.pasangKado(f.sx.kunci, wd, { selesai: buka, d, st, senyap });
+      const lw = w.querySelector('.lewati-main'); if (lw) lw.onclick = buka;
+    } else if (f.W === 4) gosok(st, wd, buka);
+    else if (f.W === 5) w.querySelectorAll('.kotak-m').forEach(b => { b.onclick = () => { w.querySelectorAll('.kotak-m').forEach(x => x.classList.toggle('pudar', x !== b)); b.classList.add('pilih'); buka(); }; });
+    else wd.onclick = buka;
+  }
+  const sfxTombol = () => window.TSDPesta ? '<button type="button" class="sfx' + (window.TSDPesta.bisu() ? ' mati' : '') + '" data-sepi aria-label="Nyalakan atau matikan efek suara" aria-pressed="' + !window.TSDPesta.bisu() + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>' : '';
+  /** Efek meriah: letupan bintang saat disentuh, kelap-kelip, suara, dan jingle pembuka pada sentuhan pertama. */
+  function pasangPesta(st, live) {
+    const PS = window.TSDPesta, w = st.wrap; if (!PS) return; st.pesta = PS.pasang(w, st.c); st.lepas.push(st.pesta.lepas); st.babak = st.babak || 0;
+    const b = w.querySelector('.sfx'); if (b) b.onclick = () => { PS.atur(!PS.bisu()); b.classList.toggle('mati', PS.bisu()); b.setAttribute('aria-pressed', !PS.bisu()); };
+    if (!st.sapa) { const h = e => { w.removeEventListener('pointerdown', h, true); if (e.target.closest && e.target.closest('.sfx,.musik')) return; st.sapa = 1; if (live) setTimeout(() => PS.bunyi('jingle'), 120); }; w.addEventListener('pointerdown', h, true); }
+  }
+  /** Pratinjau editor: setelah kado dibuka, perubahan isi langsung terlihat tanpa mengulang dari awal. */
+  function bukaLagi(st) {
+    const d = st.data; st.wrap.innerHTML = '<div class="scroller"><section class="isi-kado"></section>' + brand(st) + '</div><button type="button" class="kn-ulang" data-sepi>↺ Ulang dari awal</button>' + musikTombol(st, E.musikUrl(d.musik)) + sfxTombol() + '<canvas class="efek-c"></canvas>';
+    pasangMusik(st, false); pasangPesta(st, false); st.wrap.querySelector('.kn-ulang').onclick = () => { st.terbuka = 0; st.babak = 0; render(st, true); }; isiKado(st, d, true);
   }
   function animasiBuka(st, isi) {
     const w = st.wrap, wd = w.querySelector('.wd');
     wd.classList.add('membuka');
     if (st.audio) st.audio.play().then(() => { const m = w.querySelector('.musik'); if (m) m.classList.add('main'); }).catch(() => {});
-    setTimeout(() => {
-      const sek = w.querySelector('.isi-kado');
+    st.terbuka = 1; st.babak = 0; if (st.pesta) { const wp = w.querySelector('.panggung').getBoundingClientRect(), wr = w.getBoundingClientRect(); window.TSDPesta.bunyi('drum'); st.pesta.letup(wp.left - wr.left + wp.width / 2, wp.top - wr.top + wp.height / 2, 46); window.TSDPesta.getar([15, 25, 40]); }
+    setTimeout(() => { w.querySelector('.isi-kado').hidden = false; w.querySelector('.tutup-kado').classList.add('selesai'); if (st.pesta) { st.pesta.sapu(); st.pesta.taburan(120); } isiKado(st, isi); }, 950);
+  }
+  /** Isi kado: permainan dulu (bila ada), lalu pesan utama dengan kembang api. */
+  function isiKado(st, isi, diam) {
+    const w = st.wrap, sek = w.querySelector('.isi-kado'), PS = window.TSDPesta, MN = window.TSDMain40, ada = MN ? (isi.main || []).filter(MN.berisi) : [];
+    const akhir = () => {
       const fotos = (isi.foto || []).filter(Boolean), yt = ytId(isi.video);
       sek.innerHTML = '<div class="kartu-isi muncul' + (st.f.ku ? ' ku-isi' : st.f.br ? ' k3-isi' : '') + '">' + (st.f.ku && window.TSDKreasi ? '<div class="ku-hias" aria-hidden="true">' + window.TSDKreasi.untai(st.f) + '</div>' : '') + '<p class="kecil">Untuk ' + esc(isi.penerima || 'kamu') + '</p><h2 class="judul-isi">' + esc(isi.judul || (st.f.ku ? 'Untukmu' : 'Kado untukmu')) + '</h2>' +
         (isi.pesan ? '<p class="pesan-kado">' + nl2br(isi.pesan) + '</p>' : '') +
@@ -2403,11 +2421,9 @@
         (isi.voucher && isi.voucher.kode ? '<div class="voucher"><small>' + esc(isi.voucher.ket || 'Kode hadiah') + '</small><b>' + esc(isi.voucher.kode) + '</b><button class="btn kecil salin" data-salin="' + esc(isi.voucher.kode) + '">Salin kode</button></div>' : '') +
         (isi.tautan && isi.tautan.url ? '<a class="btn utama" href="' + esc(isi.tautan.url) + '" target="_blank" rel="noopener">' + esc(isi.tautan.label || 'Buka hadiah') + '</a>' : '') +
         (isi.pengirim ? '<p class="dari">' + (isi.untuk === 'kerja' ? 'Salam hangat, ' : 'Dengan sayang, ') + '<b>' + esc(isi.pengirim) + '</b></p>' : '') +
-        (isi.tampilBalas !== false && !isi.sudahBalas ? '<form class="form-balas"><textarea name="pesan" rows="2" maxlength="500" placeholder="Tulis ucapan terima kasih…" required></textarea><button class="btn utama">Kirim balasan</button><p class="pesan-form" role="status"></p></form>' : (isi.sudahBalas ? '<p class="mut">Kamu sudah membalas kado ini 💙</p>' : '')) + '</div>';
-      sek.hidden = false;
-      w.querySelector('.tutup-kado').classList.add('selesai');
-      sek.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      efek(w.querySelector('.efek-c'), st.f.efek, st.c);
+        (ada.length ? '<button type="button" class="mk-lewat main-lagi" data-sepi>↺ Main lagi dari awal</button>' : '') + (isi.tampilBalas !== false && !isi.sudahBalas ? '<form class="form-balas"><textarea name="pesan" rows="2" maxlength="500" placeholder="Tulis ucapan terima kasih…" required></textarea><button class="btn utama">Kirim balasan</button><p class="pesan-form" role="status"></p></form>' : (isi.sudahBalas ? '<p class="mut">Kamu sudah membalas kado ini 💙</p>' : '')) + '</div>';
+      if (!diam) { sek.scrollIntoView({ behavior: 'smooth', block: 'start' }); efek(w.querySelector('.efek-c'), st.f.efek, st.c); if (st.pesta) { if (ada.length || !st.pestaUsai) { PS.bunyi('fanfare'); st.pesta.kembang(ada.length ? 6 : 3); } st.pestaUsai = 1; } }
+      const ml = sek.querySelector('.main-lagi'); if (ml) ml.onclick = () => { diam = false; MN.jalan(st, sek, ada, isi, akhir, 0); };
       pasangLagu(st, w, false);
       sek.querySelectorAll('.salin').forEach(b => { b.onclick = () => salin(b.dataset.salin, b); });
       const pv = sek.querySelector('.putar-voice');
@@ -2426,7 +2442,11 @@
         msg.textContent = 'Mengirim…';
         p.then(r => { msg.textContent = r.message; if (r.success) fb.querySelector('textarea').disabled = true; });
       };
-    }, 950);
+    };
+    if (!ada.length) return akhir();
+    if (!diam) sek.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    MN.jalan(st, sek, ada, isi, () => { akhir(); if (st.pesta && !diam) st.pesta.taburan(140); }, diam ? st.babak : 0);
+
   }
   function gosok(st, wd, selesai) {
     const cv = wd.querySelector('.lapis'), ctx = cv.getContext('2d');

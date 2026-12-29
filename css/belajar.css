@@ -1,4 +1,4 @@
-/* Alat Belajar AA_Digital — tampilan bersama versi web & file HTML */
+/* Alat Belajar bungsaini.digital — tampilan bersama versi web & file HTML */
 :root{--bg:#EEF6FF;--kt:#FFFFFF;--tk:#14213D;--mut:#5B6785;--ak:#0B63F6;--ak2:#D6E7FF;--on:#FFFFFF;--sr:#FFC93C;--ok:#12805C;--okb:#D9F5EA;--no:#B3261E;--nob:#FDE4E1;--ln:#D5E0F0;--fz:16px;--f:'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--fj:'Montserrat','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
 body[data-p=anak]{--bg:#E4F5FF;--ak:#0A6ED1;--ak2:#CDE9FF;--sr:#FFD23F;--ln:#C6E2F5}
 body[data-p=pelajar]{--bg:#F1F0FB;--ak:#4B3BC4;--ak2:#E1DDFB;--sr:#C9F24B;--ln:#DCD8F0;--tk:#1B1640}

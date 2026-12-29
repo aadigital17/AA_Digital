@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — lihat.js (halaman publik untuk tamu/penerima)
+ * bungsaini.digital — lihat.js (halaman publik untuk tamu/penerima)
  * Undangan: tampil instan dari cache lalu segarkan (SWR).
  * Kado & kalender: selalu data terbaru (isi dijaga server).
  * ============================================================ */
@@ -21,7 +21,8 @@
 
   const hooks = {
     rsvp: fd => T.api('lihat.rsvp', Object.assign({ slug, to }, fd), { tulis: true }),
-    bukaKado: jawab => T.api('kado.buka', { slug, to, jawab }, { tulis: true }),
+    bukaKado: j => T.api('kado.buka', Object.assign({ slug, to }, j && typeof j === 'object' ? j : { jawab: j }), { tulis: true }),
+    cekKado: x => T.api('kado.cek', Object.assign({ slug, to }, x), { tulis: true }),
     balas: teks => T.api('kado.balas', { slug, to, pesan: teks }, { tulis: true }),
     bukaAmplop: no => T.api('kalender.buka', { slug, no, to }, { tulis: true }),
     klaim: no => T.api('kalender.klaim', { slug, no }, { tulis: true }),
@@ -37,7 +38,7 @@
   }
   function pasang(d) {
     document.title = judulHalaman(d) || document.title;
-    const opsi = { kode: d.kode, kategori: d.kategori, mode: 'live', to, hooks, branding: d.branding, linkToko: d.linkToko, data: d.data, rsvp: d.rsvp, meta: d.meta, items: d.items, klaim: d.klaim, tamu: d.tamu };
+    const opsi = { kode: d.kode, kategori: d.kategori, mode: 'live', slug, to, hooks, branding: d.branding, linkToko: d.linkToko, data: d.data, rsvp: d.rsvp, meta: d.meta, items: d.items, klaim: d.klaim, tamu: d.tamu };
     if (ctrl && kodeAktif === d.kode) { ctrl.update(d.data || {}, opsi); return; }
     if (ctrl) ctrl.destroy();
     $('#host').innerHTML = '';

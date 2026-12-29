@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — karakter.js
+ * bungsaini.digital — karakter.js
  * Karakter kartun orisinal untuk Seri Lukisan: 9 busana pengantin (hijab/tanpa hijab),
  * anak, bayi, dan wisudawan. Semua digambar dengan SVG dari kode (tanpa gambar luar).
  * window.TSDKarakter.pasangan({busana,hijab,kulit,c1,c2,em}) → isi <g>; .avatar(...) → <svg> kepala & bahu.

@@ -1,4 +1,4 @@
-/* Alat Belajar AA_Digital — mesin latihan (versi web appweb & file HTML).
+/* Alat Belajar bungsaini.digital — mesin latihan (versi web appweb & file HTML).
    AABelajar.mulai({ el, data, paket: 'anak'|'pelajar'|'english'|'lansia', judul }) */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
   function tambah(n) { simpan('bintang', bintang() + n); const h = ambil('hari', {}); h[hariIni()] = (h[hariIni()] || 0) + n; const k = Object.keys(h); while (k.length > 60) delete h[k.shift()]; simpan('hari', h); }
   function layar(judul, sub, isi, balik) {
     if (jam) { clearInterval(jam); jam = null; } if (bisaUcap) speechSynthesis.cancel();
-    el.innerHTML = '<div class="ap"><header class="at">' + (balik ? '<button class="kb" id="kb" aria-label="Kembali">←</button>' : '') + '<div class="jd"><b>' + esc(judul) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><span class="bt" aria-label="Jumlah bintang">⭐ <span id="bt">' + bintang() + '</span></span></header><main class="is">' + isi + '</main><footer class="kk">' + esc(O.judul) + ' · AA_Digital</footer></div>';
+    el.innerHTML = '<div class="ap"><header class="at">' + (balik ? '<button class="kb" id="kb" aria-label="Kembali">←</button>' : '') + '<div class="jd"><b>' + esc(judul) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div><span class="bt" aria-label="Jumlah bintang">⭐ <span id="bt">' + bintang() + '</span></span></header><main class="is">' + isi + '</main><footer class="kk">' + esc(O.judul) + ' · bungsaini.digital</footer></div>';
     if (balik) $('#kb').onclick = balik; window.scrollTo(0, 0);
   }
   function pilih(judul, sub, daftar, balik, cat) {

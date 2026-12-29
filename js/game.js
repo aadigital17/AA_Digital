@@ -1,4 +1,4 @@
-/* Game Pasangan AA_Digital — mesin permainan (versi web appweb & file HTML).
+/* Game Pasangan bungsaini.digital — mesin permainan (versi web appweb & file HTML).
    AAGame.mulai({ el, data, games, mode: 'web'|'file', judul, linkKuis(kode)->url, kode: {g, k} }) */
 (function () {
   'use strict';
@@ -32,8 +32,8 @@
   function layar(judul, sub, isi, kembali, g) {
     document.body.dataset.g = g || '';
     el.innerHTML = '<div class="app"><div class="atas">' + (kembali ? '<button class="kembali" id="kmb" aria-label="Kembali">←</button>' : '') +
-      '<div class="jd"><b>' + esc(judul) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="merek">AA_DIGITAL</span></div><div class="isi">' + isi + '</div>' +
-      '<div class="kaki">' + esc(O.judul || 'Game Pasangan') + ' · AA_Digital</div></div>';
+      '<div class="jd"><b>' + esc(judul) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div><span class="merek">BUNGSAINI.DIGITAL</span></div><div class="isi">' + isi + '</div>' +
+      '<div class="kaki">' + esc(O.judul || 'Game Pasangan') + ' · bungsaini.digital</div></div>';
     if (kembali) $('#kmb').onclick = kembali;
     window.scrollTo(0, 0);
   }
@@ -100,7 +100,7 @@
         '<div class="prog"><i style="width:' + ((i + 1) / deck.length * 100) + '%"></i></div>' +
         '<div class="giliran">' + (c.bonus ? 'Kartu bonus untuk kalian berdua 💛' : org(penanya) + ' bertanya, ' + org(lain(penanya)) + ' menjawab') + '</div>' +
         '<div class="panggung"><div class="kartu' + (c.bonus ? ' bonus' : '') + '" id="kt" role="button" tabindex="0" aria-label="Buka kartu"><div class="sisi blk"><div class="lg">' + (c.bonus ? '💛' : '💬') + '</div><b>' + esc(c.lv) + '</b><small>Ketuk untuk membuka</small></div>' +
-        '<div class="sisi dpn"><div class="lv">' + esc(c.lv) + '</div><div class="tx">' + esc(c.t) + '</div><div class="kk"><span>' + esc(d.judul) + '</span><span>AA_Digital</span></div></div></div></div>' +
+        '<div class="sisi dpn"><div class="lv">' + esc(c.lv) + '</div><div class="tx">' + esc(c.t) + '</div><div class="kk"><span>' + esc(d.judul) + '</span><span>bungsaini.digital</span></div></div></div></div>' +
         '<div class="aksi"><button class="bulat' + (on ? ' on' : '') + '" id="fv" aria-label="Simpan kartu">★</button><button class="btn ghost" id="lw">Lewati</button><button class="btn" id="nx">Lanjut →</button></div>' +
         '<button class="btn ghost" id="tk" style="min-height:44px;font-size:14px">⇄ Tukar penanya</button>', dtLevel, 'deeptalk');
       const k = $('#kt'); const buka = () => k.classList.add('buka'); k.onclick = buka; k.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); buka(); } };
@@ -235,7 +235,7 @@
       if (!kartu[jenis].length) kartu[jenis] = kol(jenis);
       const c = kartu[jenis].pop(), s = st.giliran;
       layar(d.judul, (jenis === 'jujur' ? 'Jujur' : 'Tantangan') + ' · ' + esc(c.lv), skor() +
-        '<div class="panggung"><div class="kartu buka ' + (jenis === 'jujur' ? 'jujur' : 'tantang') + '"><div class="sisi blk"></div><div class="sisi dpn"><div class="lv">' + (jenis === 'jujur' ? '🤍 Jujur' : '🔥 Tantangan') + ' · ' + esc(c.lv) + '</div><div class="tx">' + esc(c.t) + '</div><div class="kk"><span>Untuk ' + esc(S[s]) + '</span><span>AA_Digital</span></div></div></div></div>' +
+        '<div class="panggung"><div class="kartu buka ' + (jenis === 'jujur' ? 'jujur' : 'tantang') + '"><div class="sisi blk"></div><div class="sisi dpn"><div class="lv">' + (jenis === 'jujur' ? '🤍 Jujur' : '🔥 Tantangan') + ' · ' + esc(c.lv) + '</div><div class="tx">' + esc(c.t) + '</div><div class="kk"><span>Untuk ' + esc(S[s]) + '</span><span>bungsaini.digital</span></div></div></div></div>' +
         '<div class="aksi"><button class="btn ghost" id="lw"' + (st.lewat[s] ? '' : ' disabled') + '>Lewati (' + st.lewat[s] + ')</button><button class="btn" id="ok">Selesai ❤ +1</button></div>', ttLevel, 'tantangan');
       $('#ok').onclick = () => { st.skor[s]++; lanjut(); };
       $('#lw').onclick = () => { if (!st.lewat[s]) return; st.lewat[s]--; lanjut(); };

@@ -1,6 +1,6 @@
 # Musik latar undangan
 
-Sejak v2.9.0 folder ini sudah berisi **152 lagu siap pakai**: komposisi asli AA_Digital dan melodi klasik/tradisional bebas hak cipta yang diaransemen dan direkam sendiri. Boleh dipakai di undangan, kado, dan kalender yang Anda jual.
+Sejak v2.9.0 folder ini sudah berisi **152 lagu siap pakai**: komposisi asli bungsaini.digital dan melodi klasik/tradisional bebas hak cipta yang diaransemen dan direkam sendiri. Boleh dipakai di undangan, kado, dan kalender yang Anda jual.
 
 Folder ini berisi musik pilihan toko yang muncul di editor klien (bagian **Musik latar**).
 Sejak v2.3.1, klien paket **Premium, Signature, dan Lifetime** juga bisa **mengunggah lagu sendiri** (MP3/M4A maks 8 MB) atau menempel link MP3. Paket Basic hanya bisa memilih dari daftar ini.

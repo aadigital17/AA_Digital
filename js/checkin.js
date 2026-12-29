@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — checkin.js (penerima tamu di lokasi acara)
+ * bungsaini.digital — checkin.js (penerima tamu di lokasi acara)
  * Link petugas: checkin.html#p=<token>. Token hanya ada di hash
  * (tidak terkirim ke server lewat URL) dan dikirim di body POST.
  * Scan QR memakai BarcodeDetector bawaan peramban (Chrome Android);

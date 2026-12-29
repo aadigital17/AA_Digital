@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — qr.js
+ * bungsaini.digital — qr.js
  * Pembuat QR Code mandiri (tanpa CDN): mode byte, koreksi galat M,
  * versi 1–10 otomatis, pemilihan mask dengan skor penalti standar.
  * Pakai: QR.svg('teks', { ukuran: 200, warna: '#000', latar: '#fff' })

@@ -1,5 +1,5 @@
-/* Game Pasangan AA_Digital — tampilan bersama untuk versi web & file HTML */
-:root{--bg1:#011230;--bg2:#0B2556;--ak:#0165FF;--ak2:#5AA2FF;--kr:#FFFFFF;--tk:#1E1B2E;--mut:#6D6A80;--a:#F2709C;--b:#4D9BFF;--r:22px;--f:'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--fj:'Montserrat','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
+/* Game Pasangan bungsaini.digital — tampilan bersama untuk versi web & file HTML */
+:root{--bg1:#011230;--bg2:#0B2556;--ak:#024DF0;--ak2:#5AA2FF;--kr:#FFFFFF;--tk:#1E1B2E;--mut:#6D6A80;--a:#F2709C;--b:#4D9BFF;--r:22px;--f:'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Roboto,sans-serif;--fj:'Montserrat','Plus Jakarta Sans','Segoe UI',system-ui,sans-serif}
 body[data-g=deeptalk]{--bg1:#2A1338;--bg2:#4B2161;--ak:#F28FAD;--ak2:#FFD1DF;--kr:#FFF8F2}
 body[data-g=kuis]{--bg1:#063B3F;--bg2:#0E6E6E;--ak:#FFC94D;--ak2:#FFE7A8;--kr:#FFFDF6}
 body[data-g=tantangan]{--bg1:#4A0F1F;--bg2:#8E1F3A;--ak:#FF8E72;--ak2:#FFD0C2;--kr:#FFF7F4}

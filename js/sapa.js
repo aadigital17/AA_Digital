@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — sapa.js (layar sapa di TV/proyektor lokasi acara)
+ * bungsaini.digital — sapa.js (layar sapa di TV/proyektor lokasi acara)
  * Nama tamu muncul besar saat petugas melakukan check-in.
  * Polling ringan: server membalas {sama:true} bila tabel Tamu
  * belum berubah, jadi layar ini hampir tidak membebani kuota.

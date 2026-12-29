@@ -177,7 +177,7 @@ window.TSDBulan = (function () {
   }
   /** Berkas .ics semua tanggal penting (ulang tahun berulang tiap tahun). */
   function ics(d, Y) {
-    const x = s => String(s || '').replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), o = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AA_Digital//Kalender//ID'];
+    const x = s => String(s || '').replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), o = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//bungsaini.digital//Kalender//ID'];
     (d.agenda || []).filter(a => a && a.t && a.j).forEach((a, i) => { const t = a.t.replace(/-/g, ''), b = new Date(Date.parse(a.t + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, ''); o.push('BEGIN:VEVENT', 'UID:' + t + '-' + i + '@bungsaini.my.id', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + t, 'DTEND;VALUE=DATE:' + b, 'SUMMARY:' + x(a.j)); if (a.c) o.push('DESCRIPTION:' + x(a.c)); if (a.u) o.push('RRULE:FREQ=YEARLY'); o.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + x(a.j), 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT'); });
     return o.concat('END:VCALENDAR').join('\r\n');
   }

@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — admin.js (panel admin SPA)
+ * bungsaini.digital — admin.js (panel admin SPA)
  * Bootstrap 1 panggilan · halaman "hidup" (render sekali, data SWR)
  * · optimistic UI · polling adaptif hanya saat tab aktif.
  * ============================================================ */
@@ -13,7 +13,7 @@
   const SHEET_IMPORT = ['Template', 'Paket', 'Promo', 'PromoAkun', 'Produk_Unduhan', 'Pengaturan', 'KlaimPromo', 'Pesanan', 'Pembayaran', 'Proyek', 'Tamu', 'RSVP_Ucapan', 'Kado_Log', 'Kalender_Isi', 'Kalender_Klaim', 'Unduhan_Log', 'CRM_Kontak', 'CRM_Interaksi', 'Log_Aktivitas'];
   const owner = () => S.me && S.me.role === 'OWNER';
   const MENU = [
-    ['', 'Utama'], ['dashboard', 'home', 'Dashboard'], ['pesanan', 'card', 'Pesanan'], ['verifikasi', 'check', 'Verifikasi bayar', 'verifikasi'], ['proyek', 'edit', 'Proyek klien'],
+    ['', 'Utama'], ['dashboard', 'home', 'Dashboard'], ['pesanan', 'card', 'Pesanan'], ['verifikasi', 'check', 'Verifikasi bayar', 'verifikasi'], ['proyek', 'edit', 'Proyek klien'], ['jasa', 'phone', 'Jasa website', 'jasa'],
     ['', 'Katalog'], ['studio', 'sparkle', 'Studio template'], ['paket', 'package', 'Paket & harga'], ['promo', 'tag', 'Promo'], ['follower', 'users', 'Promo follower', 'follower'], ['produk', 'download', 'Produk unduhan'],
     ['', 'Pelanggan'], ['masukan', 'inbox', 'Saran & masukan', 'masukan'], ['ulasan', 'star', 'Ulasan & rating'], ['kontak', 'users', 'Kontak (CRM)'], ['blast', 'send', 'Blast WhatsApp'], ['notif', 'bell', 'Notifikasi'],
     ['', 'Sistem'], ['laporan', 'chart', 'Laporan'], ['import', 'database', 'Import data', '', true], ['database', 'database', 'Database', '', true], ['pengaturan', 'settings', 'Pengaturan'], ['log', 'list', 'Log aktivitas']
@@ -21,7 +21,7 @@
 
   // ================= LOGIN =================
   function layarLogin(darurat) {
-    A.innerHTML = '<div class="layar-login"><form class="kartu-login" id="f-login"><a class="logo" href="index.html"><img class="logo-img" src="assets/brand/logo-128.png" alt="" width="40" height="40">Admin AA<i>_</i>Digital</a><p class="mut" style="text-align:center;margin-bottom:18px">' + (darurat ? 'Akses darurat (hanya bila login biasa tidak bisa).' : 'Masuk untuk mengelola toko.') + '</p>' +
+    A.innerHTML = '<div class="layar-login"><form class="kartu-login" id="f-login"><a class="logo" href="index.html"><img class="logo-img" src="assets/brand/logo-128.png" alt="Logo bungsaini.digital" width="40" height="40">Admin bungsaini<i>.digital</i></a><p class="mut" style="text-align:center;margin-bottom:18px">' + (darurat ? 'Akses darurat (hanya bila login biasa tidak bisa).' : 'Masuk untuk mengelola toko.') + '</p>' +
       T.form(darurat ? [{ k: 'username', label: 'Nama pengguna', wajib: true, auto: 'username' }, { k: 'password', label: 'Kata sandi', tipe: 'password', wajib: true, auto: 'current-password' }] : [{ k: 'email', label: 'Email', tipe: 'email', wajib: true, auto: 'username' }, { k: 'password', label: 'Kata sandi', tipe: 'password', wajib: true, auto: 'current-password' }]) +
       '<button class="btn utama blok" style="margin-top:16px">Masuk</button><p class="pesan-pin" id="login-msg" style="text-align:center;margin-top:10px"></p>' + (!T.siapKonfig() ? '<div class="info-box err">Isi GAS_URL di js/config.js terlebih dulu.</div>' : '') + '</form></div>';
     $('#f-login').onsubmit = async e => {
@@ -42,7 +42,7 @@
 
   // ================= SHELL =================
   function aplikasi() {
-    A.innerHTML = '<div class="adm"><aside class="sidebar" id="sidebar"><a class="logo" href="index.html" target="_blank"><img class="logo-img" src="assets/brand/logo-128.png" alt="" width="40" height="40"><span id="sb-nama">AA<i>_</i>Digital</span></a><nav class="menu-adm" id="menu-adm">' +
+    A.innerHTML = '<div class="adm"><aside class="sidebar" id="sidebar"><a class="logo" href="index.html" target="_blank"><img class="logo-img" src="assets/brand/logo-128.png" alt="Logo bungsaini.digital" width="40" height="40"><span id="sb-nama">bungsaini<i>.digital</i></span></a><nav class="menu-adm" id="menu-adm">' +
       MENU.filter(m => !m[4] || owner()).map(m => m[0] === '' ? '<div class="grup">' + m[1] + '</div>' : '<a href="#/' + m[0] + '" data-m="' + m[0] + '">' + T.ikon(m[1], 18) + '<span>' + m[2] + '</span>' + (m[3] ? '<span class="jumlah" id="cnt-' + m[3] + '" hidden></span>' : '') + '</a>').join('') +
       '</nav><div style="margin-top:18px;padding:12px;border-top:1px solid var(--line)"><b class="kecil">' + esc(S.me.nama || S.me.email) + '</b><br><small class="mut">' + esc(S.me.role) + (S.me.darurat ? ' · darurat' : '') + '</small><button class="btn kecil garis blok" id="btn-keluar" style="margin-top:8px">' + T.ikon('logout', 16) + ' Keluar</button></div></aside>' +
       '<div class="adm-utama"><header class="adm-kepala"><button class="ikon-btn" id="sb-buka" aria-label="Menu">' + T.ikon('menu') + '</button><h1 id="adm-judul">Dashboard</h1><a class="btn kecil garis" href="index.html" target="_blank">' + T.ikon('eye', 16) + ' Lihat toko</a></header><div class="adm-isi" id="adm-isi"></div></div></div>';
@@ -53,7 +53,7 @@
     if (S.boot) terapkanBoot(S.boot);
     T.sesudahOtomatis = true;
     const rt = T.router({
-      '/dashboard': halDashboard, '/pesanan': halPesanan, '/verifikasi': halVerifikasi, '/proyek': halProyek, '/studio': halStudio, '/paket': halPaket, '/promo': halPromo, '/follower': halFollower, '/produk': halProduk, '/masukan': halMasukan,
+      '/dashboard': halDashboard, '/pesanan': halPesanan, '/verifikasi': halVerifikasi, '/proyek': halProyek, '/studio': halStudio, '/paket': halPaket, '/promo': halPromo, '/follower': halFollower, '/produk': halProduk, '/masukan': halMasukan, '/jasa': p => window.TSDAdminJasa(p, { halaman, muat, owner, S }),
       '/kontak': halKontak, '/blast': halBlast, '/notif': halNotif, '/laporan': halLaporan, '/import': halImport, '/pengaturan': halPengaturan, '/log': halLog, '/ulasan': halUlasan, '/database': halDatabase, '*': halDashboard
     }, { setelah: k => { $$('#menu-adm a').forEach(a => a.classList.toggle('aktif', '/' + a.dataset.m === k)); const m = MENU.find(x => '/' + x[0] === k); $('#adm-judul').textContent = m ? m[2] : 'Dashboard'; } });
     mulaiPolling();
@@ -65,7 +65,7 @@
   /** Ambil lebih dulu: data menu yang paling sering dibuka (idle) + menu yang didekati kursor/jari (niat). */
   const MUAT = {
     dashboard: () => [['admin.boot', {}]], pesanan: () => [['pesanan.list', { status: '', lini: '', q: '', dari: '', sampai: '' }]], verifikasi: () => [['pembayaran.antrean', {}]], proyek: () => [['proyek.list', { lini: '', q: '' }]],
-    paket: () => [['paket.semua', {}]], promo: () => [['promo.list', {}]], follower: () => [['promo.klaim.list', { status: 'MENUNGGU' }]], produk: () => [['produk.list', {}]], masukan: () => [['masukan.list', {}]], blast: () => [['blast.list', {}]],
+    paket: () => [['paket.semua', {}]], promo: () => [['promo.list', {}]], follower: () => [['promo.klaim.list', { status: 'MENUNGGU' }]], produk: () => [['produk.list', {}]], masukan: () => [['masukan.list', {}]], jasa: () => [['jasa.list', {}]], blast: () => [['blast.list', {}]],
     notif: () => [['notif.setting', {}]], pengaturan: () => [['pengaturan.get', {}]], ulasan: () => [['ulasan.list', { status: '' }]], log: () => [['log.list', { q: '' }]]
   };
   function pasangPrefetch() {
@@ -89,9 +89,10 @@
   }
   function terapkanBoot(b) {
     S.boot = b;
-    $('#sb-nama').innerHTML = T.merek((b.sistem && b.sistem.namaToko) || 'AA_Digital');
+    $('#sb-nama').innerHTML = T.merek((b.sistem && b.sistem.namaToko) || 'bungsaini.digital');
     const c = $('#cnt-verifikasi'); if (c) { c.textContent = b.metrik.verifikasi; c.hidden = !b.metrik.verifikasi; }
     const cm = $('#cnt-masukan'); if (cm && b.metrik) { cm.textContent = b.metrik.masukanBaru || 0; cm.hidden = !b.metrik.masukanBaru; }
+    const cj = $('#cnt-jasa'); if (cj && b.metrik) { cj.textContent = b.metrik.jasaMasuk || 0; cj.hidden = !b.metrik.jasaMasuk; }
     const cf = $('#cnt-follower'); if (cf) { cf.textContent = b.metrik.klaimPromo || 0; cf.hidden = !b.metrik.klaimPromo; }
   }
   function mulaiPolling() {
@@ -541,7 +542,7 @@
   // ================= PRODUK =================
   function halProduk() {
     const { el } = halaman('produk');
-    el.innerHTML = '<div class="kotak" id="pd-bawaan" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="ik-besar" style="color:var(--pr)">' + T.ikon('package', 28) + '</span><div style="flex:1;min-width:220px"><h3 style="margin:0 0 4px">Produk siap jual AA_Digital</h3><p class="mut kecil" style="margin:0" id="pd-bawaan-st">55 produk: template PowerPoint, Word, Excel & planner yang bisa diedit, alat pelatih, alat belajar, e-book, game, dan 9 paket hemat. Sekali pasang, file & sampul langsung terisi.</p></div><button class="btn utama kecil" id="pd-pasang">' + T.ikon('download', 16) + ' Pasang produk siap jual</button></div>' +
+    el.innerHTML = '<div class="kotak" id="pd-bawaan" style="margin-bottom:14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span class="ik-besar" style="color:var(--pr)">' + T.ikon('package', 28) + '</span><div style="flex:1;min-width:220px"><h3 style="margin:0 0 4px">Produk siap jual bungsaini.digital</h3><p class="mut kecil" style="margin:0" id="pd-bawaan-st">55 produk: template PowerPoint, Word, Excel & planner yang bisa diedit, alat pelatih, alat belajar, e-book, game, dan 9 paket hemat. Sekali pasang, file & sampul langsung terisi.</p></div><button class="btn utama kecil" id="pd-pasang">' + T.ikon('download', 16) + ' Pasang produk siap jual</button></div>' +
       '<div class="adm-alat"><span class="mut kecil" style="flex:1">File besar (&gt;10 MB): unggah ke Google Drive akun pemilik skrip, lalu tempel ID/URL file. File tetap privat.</span><button class="btn utama kecil" id="pd-baru">' + T.ikon('plus', 16) + ' Produk baru</button></div><div id="pd-tabel">' + T.skeleton(3, 'baris') + '</div>';
     $('#pd-baru').onclick = () => formProduk({ status: 'AKTIF' });
     $('#pd-pasang').onclick = pasangBawaan;

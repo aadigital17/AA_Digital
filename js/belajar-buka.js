@@ -16,7 +16,7 @@
     const tanda = d.paket || 'menu'; if (berjalan === tanda + (p || '')) return; berjalan = tanda + (p || '');
     if (d.paket) return window.AABelajar.mulai({ el, data: d.data, paket: d.paket, judul: d.judul, balik: d.daftar.length > 1 ? () => muat('') : null });
     document.body.dataset.p = 'anak';
-    el.innerHTML = '<div class="ap"><header class="at"><div class="jd"><b>' + esc(d.judul) + '</b><small>Pilih alat belajar</small></div></header><main class="is"><section class="hero"><h1>Siapa yang belajar hari ini?</h1><p class="ld">Setiap alat menyimpan bintangnya sendiri di perangkat ini.</p><span class="hi" aria-hidden="true">📚</span></section><div class="ub">' + d.daftar.map(x => '<button data-p="' + esc(x.kunci) + '"><span class="ik">' + (IK[x.kunci] || ['📘'])[0] + '</span><b>' + esc(x.judul) + '</b><small>' + esc((IK[x.kunci] || ['', ''])[1]) + '</small></button>').join('') + '</div></main><footer class="kk">AA_Digital</footer></div>';
+    el.innerHTML = '<div class="ap"><header class="at"><div class="jd"><b>' + esc(d.judul) + '</b><small>Pilih alat belajar</small></div></header><main class="is"><section class="hero"><h1>Siapa yang belajar hari ini?</h1><p class="ld">Setiap alat menyimpan bintangnya sendiri di perangkat ini.</p><span class="hi" aria-hidden="true">📚</span></section><div class="ub">' + d.daftar.map(x => '<button data-p="' + esc(x.kunci) + '"><span class="ik">' + (IK[x.kunci] || ['📘'])[0] + '</span><b>' + esc(x.judul) + '</b><small>' + esc((IK[x.kunci] || ['', ''])[1]) + '</small></button>').join('') + '</div></main><footer class="kk">bungsaini.digital</footer></div>';
     el.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => muat(b.dataset.p); });
   }
   function muat(p) {

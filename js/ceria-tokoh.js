@@ -1,5 +1,5 @@
 /**
- * ceria-tokoh.js — tokoh chibi, busana & rumah adat 14 daerah, dan makhluk kartun orisinal AA_Digital (v3.1).
+ * ceria-tokoh.js — tokoh chibi, busana & rumah adat 14 daerah, dan makhluk kartun orisinal bungsaini.digital (v3.1).
  * Titik acuan tiap tokoh: tengah kaki = (0,0), tinggi ± 170. Garis tepi diwariskan dari <g stroke> di luar.
  */
 (function () {

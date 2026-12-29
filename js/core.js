@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — core.js
+ * bungsaini.digital — core.js
  * API client (POST text/plain, timeout, retry, reqId idempoten,
  * dedupe in-flight, batch otomatis), SWR cache localStorage,
  * router SPA hash, UI kit (toast, modal, form, tabel, ikon).
@@ -8,8 +8,8 @@
   'use strict';
   const C = window.APP_CONFIG || {};
   const T = { GAS: C.GAS_URL || '', versi: '1.0.0' };
-  /** Nama merek dengan garis bawah berwarna (AA_Digital). */
-  T.merek = n => T.esc(n).replace(/_/g, '<i>_</i>');
+  /** Nama merek dengan bagian belakang berwarna: bungsaini + .digital. */
+  T.merek = n => T.esc(n).replace(/(\.[a-z]+)$/i, '<i>$1</i>');
   /** Ambil gambar (same-origin) sebagai data URL untuk jsPDF; null bila gagal. */
   T.gambarDataUrl = url => fetch(url).then(r => r.ok ? r.blob() : null).then(b => b ? new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(b); }) : null).catch(() => null);
   T.siapKonfig = () => !!T.GAS && !/GANTI|XXXX/.test(T.GAS);
@@ -53,7 +53,7 @@
   //         setelah tulis semua cache wajib ambil baru, kecuali yang diisi _sesudah (0 panggilan tambahan).
   const SEGAR_MS = 30000;
   const TANPA_CACHE = new Set(['ping', 'pesanan.status', 'template.job', 'notif.proses', 'notif.kuras', 'notif.antrean', 'auth.darurat', 'media.ambil', 'kwitansi.data', 'kwitansi.verify',
-    'import.pindai', 'blast.preview', 'petugas.masuk', 'petugas.sapa', 'db.status', 'db.tes', 'db.sql', 'lihat.get', 'webhook.log', 'laporan.pesanan', 'laporan.proyek', 'unduh.ambil', 'promo.cek', 'pembayaran.bukti']);
+    'import.pindai', 'blast.preview', 'petugas.masuk', 'petugas.sapa', 'db.status', 'db.tes', 'db.sql', 'lihat.get', 'webhook.log', 'laporan.pesanan', 'laporan.proyek', 'unduh.ambil', 'promo.cek', 'pembayaran.bukti', 'jasa.muat']);
   const CD = {}, inflight = {};
   let epoch = 0, uidC = null;
   const tunggu = ms => new Promise(r => setTimeout(r, ms));

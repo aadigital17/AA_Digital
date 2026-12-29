@@ -1,5 +1,5 @@
 /* ============================================================
- * AA_Digital — edit.js (editor klien & edit-atas-nama oleh admin)
+ * bungsaini.digital — edit.js (editor klien & edit-atas-nama oleh admin)
  * Masuk: link #k=<token> + PIN 6 digit · Pratinjau langsung · Simpan otomatis
  * Optimistic UI: pratinjau berubah seketika, simpan di latar belakang.
  * ============================================================ */
@@ -118,7 +118,8 @@
       return;
     }
     T.ls.set('bootKlien', r.data);
-    if (!st.dirty) { st.boot = r.data; renderEditor(true); }
+    // data di server lebih baru (diedit dari HP lain): pakai yang dari server
+    if (!st.dirty) { if (!c || JSON.stringify(c.data) !== JSON.stringify(r.data.data) || JSON.stringify(c.kalender) !== JSON.stringify(r.data.kalender)) st.data = null; st.boot = r.data; renderEditor(true); }
   }
   async function bootAdmin() {
     layarPesan('refresh', 'Memuat proyek…', 'Mode admin: edit atas nama klien.');
@@ -143,7 +144,7 @@
     if (!ADMIN) tabs.push(['stat', 'chart', 'Statistik']);
     tabs.push(['atur', 'settings', 'Pengaturan']);
     if (!tabs.find(t => t[0] === st.tab)) st.tab = 'isi';
-    L.innerHTML = '<header class="ed-kepala"><div class="wadah">' + (ADMIN ? '<a class="ikon-btn" href="admin.html#/proyek" aria-label="Kembali">' + T.ikon('kiri') + '</a>' : '<img class="logo-img" src="assets/brand/logo-128.png" alt="" width="36" height="36">') +
+    L.innerHTML = '<header class="ed-kepala"><div class="wadah">' + (ADMIN ? '<a class="ikon-btn" href="admin.html#/proyek" aria-label="Kembali">' + T.ikon('kiri') + '</a>' : '<img class="logo-img" src="assets/brand/logo-128.png" alt="Logo bungsaini.digital" width="36" height="36">') +
       '<div class="ed-judul"><b id="ed-nama">' + esc(judulProyek()) + '</b><small>' + esc({ UNDANGAN: 'Undangan', KADO: isKu() ? 'Kartu ucapan' : 'Kado', KALENDER: isKb() ? 'Kalender setahun' : 'Kalender kejutan' }[p.lini]) + ' · ' + (ADMIN ? 'Mode admin' : (p.terbit ? 'Terbit' : 'Draf')) + '</small></div>' +
       '<span class="status-simpan" id="status-simpan"><i></i><span>Tersimpan</span></span>' +
       '<button class="btn kecil" id="btn-simpan">' + T.ikon('check', 16) + ' <span class="sembunyi-hp">Simpan</span></button>' + (ADMIN ? '' : '<button class="btn kecil utama" id="btn-bagikan">' + T.ikon('send', 16) + ' <span class="sembunyi-hp">Bagikan</span></button>') + '</div>' +
@@ -443,14 +444,15 @@
       kotak('Target & kebiasaan', fld('d.target', 'Target (satu baris satu target)', { tipe: 'textarea', rows: 6, maks: 4000, ph: '3 | Mudik bertemu Nenek\n6 | Liburan ke pantai\nFoto keluarga', bantu: 'Awali dengan nomor bulan dan garis tegak supaya muncul di bulan itu, contoh: 3 | Mudik. Tanpa nomor, target tampil setiap bulan.' }) + fld('d.kebiasaan', 'Kebiasaan harian (maks. 6 baris)', { tipe: 'textarea', rows: 3, maks: 300, ph: 'Olahraga 20 menit\nMembaca 10 halaman' })) +
       kotak('Tabungan (opsional)', fld('d.tabungan.nama', 'Untuk apa', { maks: 50, ph: 'Liburan ke Jepang' }) + fld('d.tabungan.total', 'Jumlah target (Rp)', { tipe: 'number', num: true, lebar: 'setengah' }) + fld('d.tabungan.setor', 'Setoran per bulan (Rp)', { tipe: 'number', num: true, lebar: 'setengah' }), 'Kosongkan jumlah target bila tidak dipakai. Centang setoran dilakukan di halaman kalender.') + kotak('Musik', musikFld('d.musik'));
   }
+  // v4.0: cara membuka, permainan, dan konsep kado (kadoedit40.js)
+  let KEd = null; const KE = () => KEd || (window.TSDKadoEdit ? KEd = window.TSDKadoEdit({ st, T, fld, kotak, fotoSatu, fitur, bisaEdit, dis, gambarForm, kotor: tandaiKotor }) : null);
   function formKado() {
-    const fi = fitur(), ada = st.data.kunci && st.data.kunci.ada;
+    const fi = fitur();
     return kataSiapFld() + kotak(isKu() ? 'Isi kartu' : 'Kado', fld('d.pengirim', 'Dari (pengirim)', { lebar: 'setengah', maks: 60 }) + fld('d.penerima', 'Untuk (penerima)', { lebar: 'setengah', maks: 60, bantu: 'Bisa diganti per orang lewat link ?to=Nama' }) + fld('d.judul', 'Judul', { maks: 80 }) + fld('d.pesan', 'Pesan / ucapan', { tipe: 'textarea', rows: 6, maks: 2000 })) + kataFld() +
       '<div class="kotak">' + fotoBanyak('d.foto', 'Foto', fi.foto || 5) + '</div>' +
       ((fi.video || fi.voice) ? '<div class="kotak"><h3>Video & suara</h3><div class="form-grid">' + (fi.video ? fld('d.video', 'Link video YouTube', { tipe: 'url', ph: 'https://youtu.be/…' }) : '') + (fi.voice ? voiceFld() : '') + '</div></div>' : '<div class="info-box">' + T.ikon('info') + ' Video & voice note tersedia di paket Plus.</div>') +
       kotak('Hadiah di dalam kado', fld('d.voucher.kode', 'Kode voucher / hadiah', { lebar: 'setengah', maks: 60, ph: 'KOPI-7H2Q' }) + fld('d.voucher.ket', 'Keterangan', { lebar: 'setengah', maks: 200, ph: 'Voucher kopi favoritmu' }) + fld('d.tautan.label', 'Label tombol tautan', { lebar: 'setengah', maks: 60, ph: 'Buka hadiah' }) + fld('d.tautan.url', 'Tautan (opsional)', { tipe: 'url', lebar: 'setengah', ph: 'https://…' }), 'Untuk angpao, tulis nominal & info e-wallet di pesan. Aplikasi tidak memindahkan uang.') +
-      laguFld() + kotak('Kejutan', (fi.jadwal === false ? '' : fld('d.jadwal', 'Jadwal buka (WIB)', { tipe: 'datetime-local', lebar: 'setengah', bantu: 'Kosongkan bila bisa langsung dibuka. Dijaga jam server.' })) +
-        (fi.kunci === false ? '' : fld('d.kunci.tanya', 'Pertanyaan kunci (opsional)', { lebar: 'setengah', maks: 120, ph: 'Kota pertama kita ketemu?' }) + fld('d.kunci.jawab', 'Jawaban', { lebar: 'setengah', maks: 60, ph: ada ? '•••• sudah diatur (isi untuk mengganti)' : 'Jawaban rahasia', bantu: 'Disimpan terenkripsi. Huruf besar/kecil & spasi diabaikan.' })) +
+      (KE() ? KE().form() : '') + laguFld() + kotak('Waktu, musik, dan balasan', (fi.jadwal === false ? '' : fld('d.jadwal', 'Jadwal buka (WIB)', { tipe: 'datetime-local', lebar: 'setengah', bantu: 'Kosongkan bila bisa langsung dibuka. Dijaga jam server.' })) +
         musikFld('d.musik') + fld('d.tampilBalas', 'Penerima boleh membalas', { tipe: 'switch', lebar: 'setengah' })) + (isKu() ? '<div class="kotak"><h3>Gambar siap kirim</h3><p class="mut kecil" style="margin:-6px 0 10px">Bagian depan dan isi kartu dalam bentuk PNG untuk WhatsApp, feed, dan Story.</p><button type="button" class="btn" data-kpng>' + T.ikon('image', 16) + ' Unduh gambar kartu</button></div>' : '');
   }
   function voiceFld() {
@@ -477,13 +479,14 @@
     if (!el.dataset || !el.dataset.p || !L.contains(el)) return;
     let v = el.dataset.bool ? el.checked : el.value;
     if (el.dataset.num) v = Number(v);
-    setPath(root(), el.dataset.p, v);
+    setPath(root(), el.dataset.p, v); if (KEd && /^d\.kunci\./.test(el.dataset.p)) KEd.ketik();
     if (/laguKami\.\d+\.url$/.test(el.dataset.p)) { const c = L.querySelector('[data-cek="' + el.dataset.p + '"]'); if (c) c.innerHTML = cekLagu(v); }
     tandaiKotor();
   });
   document.addEventListener('pointerdown', e => { const a = e.target.closest && e.target.closest('[data-carilagu]'); if (a) { const x = getPath(root(), a.dataset.carilagu) || {}; a.href = x.judul ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(x.judul) : 'https://www.youtube.com/'; } }, true);
   document.addEventListener('change', e => {
     const el = e.target;
+    if (KEd && L.contains(el) && KEd.ubah(e)) return;
     if (el.dataset && el.dataset.bool && L.contains(el)) { setPath(root(), el.dataset.p, el.checked); tandaiKotor(); }
     if (el.dataset && el.dataset.musik) {
       const inp = el.parentElement.querySelector('input[type=url]');
@@ -494,6 +497,7 @@
     if (el.dataset && (el.dataset.p === 'd.mode' || el.dataset.p === 'd.jumlah')) { sesuaikanKal(); gambarForm(); }
   });
   document.addEventListener('click', async e => {
+    if (KEd && L.contains(e.target) && KEd.klik(e)) return;
     const t = e.target.closest('[data-tambah],[data-hapus],[data-unggah],[data-hapusfoto],[data-rekam],[data-unggahvoice],[data-hapusvoice],[data-gantimusik],[data-isicontoh],[data-daftarlagu],[data-p-musik]');
     if (!t || !L.contains(t)) return;
     e.preventDefault();
@@ -582,7 +586,7 @@
     if (r.success) {
       if (JSON.stringify([st.data, st.kal]) === snap) { st.dirty = false; setStatus('ok', 'Tersimpan ' + jam()); }
       const srv = r.data && r.data.data;
-      if (lini() === 'KADO' && srv && srv.kunci) { st.data.kunci = { tanya: srv.kunci.tanya, ada: srv.kunci.ada }; if (st.tab === 'isi') gambarForm(); }
+      if (lini() === 'KADO' && srv && srv.kunci && KE() && !st.dirty && KE().gabung(srv.kunci) && st.tab === 'isi' && !(document.activeElement && L.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) gambarForm();
       if (!ADMIN) T.ls.set('bootKlien', Object.assign({}, st.boot, { data: st.data, kalender: st.kal }));
       if (paksa) T.toast('Tersimpan.', 'ok');
     } else {
