@@ -430,7 +430,7 @@
   // ================= PROMO =================
   function halPromo() {
     const { el } = halaman('promo');
-    el.innerHTML = '<div class="adm-alat"><span class="mut kecil" style="flex:1">Promo GRATIS langsung melunaskan pesanan. Untuk PERSEN/NOMINAL, buat produk Lynk.id dengan harga diskon lalu isi link khususnya.</span><button class="btn utama kecil" id="pm-baru">' + T.ikon('plus', 16) + ' Promo baru</button></div><div id="pm-tabel">' + T.skeleton(3, 'baris') + '</div>';
+    el.innerHTML = '<div class="adm-alat"><span class="mut kecil" style="flex:1">Promo GRATIS langsung melunaskan pesanan. Untuk PERSEN/NOMINAL, buat <b>voucher dengan kode yang sama</b> di Lynk.id (menu Voucher). Pembeli otomatis diarahkan memasukkannya saat bayar.</span><button class="btn utama kecil" id="pm-baru">' + T.ikon('plus', 16) + ' Promo baru</button></div><div id="pm-tabel">' + T.skeleton(3, 'baris') + '</div>';
     $('#pm-baru').onclick = () => formPromo({ tipe: 'PERSEN', berlaku: 'SEMUA', aktif: 'YA' });
     muat('promo', 'promo.list', {}, list => {
       $('#pm-tabel').innerHTML = T.tabel([{ k: 'kode', label: 'Kode', fmt: v => '<code>' + esc(v) + '</code>' }, { k: 'tipe', label: 'Tipe' }, { k: 'nilai', label: 'Nilai', fmt: (v, p) => p.tipe === 'PERSEN' ? v + '%' : p.tipe === 'NOMINAL' ? T.rp(v) : '100%' }, { k: 'berlaku', label: 'Berlaku' }, { k: 'terpakai', label: 'Terpakai', fmt: (v, p) => (v || 0) + (Number(p.kuota) ? ' / ' + p.kuota : '') }, { k: 'sampai', label: 'Sampai', fmt: v => v ? T.tgl(v) : '∞' }, { k: 'aktif', label: 'Status', fmt: v => T.badge(v === 'YA' ? 'Aktif' : 'Nonaktif', v === 'YA' ? 'ok' : 'mut') }], list, { kunci: 'kode', aksi: p => '<button class="btn kecil" data-pm="' + esc(p.kode) + '">Ubah</button>' });
@@ -441,7 +441,7 @@
     T.modal({
       judul: p.kode ? 'Ubah promo' : 'Promo baru', isi: T.form([{ k: 'kode', label: 'Kode', wajib: true, lebar: 'setengah', ro: !!p.kode }, { k: 'tipe', label: 'Tipe', tipe: 'select', opsi: [['PERSEN', 'Persen'], ['NOMINAL', 'Nominal (Rp)'], ['GRATIS', 'Gratis']], lebar: 'setengah' }, { k: 'nilai', label: 'Nilai', tipe: 'number', min: 0, lebar: 'setengah' },
         { k: 'berlaku', label: 'Berlaku untuk', lebar: 'setengah', ph: 'SEMUA / UNDANGAN / PAKET:UND-BASIC', bantu: 'SEMUA, UNDANGAN, KADO, KALENDER, UNDUHAN, PAKET:<id>, PRODUK:<id>' }, { k: 'mulai', label: 'Mulai', tipe: 'date', lebar: 'setengah' }, { k: 'sampai', label: 'Sampai', tipe: 'date', lebar: 'setengah' },
-        { k: 'kuota', label: 'Kuota (0 = tanpa batas)', tipe: 'number', min: 0, lebar: 'setengah' }, { k: 'link_lynk', label: 'Link Lynk.id khusus promo (opsional)', tipe: 'url', lebar: 'setengah' }, { k: 'catatan', label: 'Catatan', tipe: 'textarea', rows: 2 }, { k: 'aktif', label: 'Aktif', tipe: 'switch' }], p),
+        { k: 'kuota', label: 'Kuota (0 = tanpa batas)', tipe: 'number', min: 0, lebar: 'setengah' }, { k: 'voucher_lynk', label: 'Kode voucher di Lynk.id', lebar: 'setengah', ph: 'kosong = sama dengan kode di atas', bantu: 'Isi hanya bila kode di Lynk.id ditulis berbeda.' }, { k: 'link_lynk', label: 'Link Lynk.id khusus promo (opsional)', tipe: 'url', lebar: 'setengah', bantu: 'Hanya untuk kode yang berlaku di satu produk.' }, { k: 'catatan', label: 'Catatan', tipe: 'textarea', rows: 2 }, { k: 'aktif', label: 'Aktif', tipe: 'switch' }], p),
       tombol: [{ teks: 'Batal', kelas: 'garis', nilai: null }].concat(p.kode ? [{ teks: 'Nonaktifkan', kelas: 'bahaya', aksi: async () => { if (T.hasil(await T.api('promo.hapus', { kode: p.kode }, { tulis: true }))) { delete S.data.promo; halPromo(); } } }] : []).concat([{ teks: 'Simpan', kelas: 'utama', aksi: async m => { if (!T.validasi(m)) return false; if (!T.hasil(await T.api('promo.simpan', T.bacaForm(m), { tulis: true }))) return false; delete S.data.promo; halPromo(); } }])
     });
   }
@@ -504,7 +504,7 @@
   function formAkunPromo(a) {
     T.modal({
       judul: a.id_akun ? 'Ubah akun syarat' : 'Tambah akun syarat', isi: T.form([
-        { k: 'platform', label: 'Platform', tipe: 'select', opsi: PLAT_OPSI, lebar: 'setengah' }, { k: 'handle', label: 'Username / handle (tanpa @)', wajib: true, lebar: 'setengah', ph: 'webinaja.aa' },
+        { k: 'platform', label: 'Platform', tipe: 'select', opsi: PLAT_OPSI, lebar: 'setengah' }, { k: 'handle', label: 'Username / handle (tanpa @)', wajib: true, lebar: 'setengah', ph: 'bungsaini.digital' },
         { k: 'url', label: 'Link akun (opsional)', tipe: 'url', bantu: 'Kosongkan agar dibuat otomatis dari username.' },
         { k: 'urutan', label: 'Urutan tampil', tipe: 'number', min: 1, lebar: 'setengah' }, { k: 'wajib', label: 'Wajib diikuti', tipe: 'switch', lebar: 'setengah' }
       ], a),

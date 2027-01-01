@@ -879,6 +879,11 @@
     const l = (T.ls.get('pesananSaya') || []).filter(x => x.kode !== o.kode);
     l.unshift(o); T.ls.set('pesananSaya', l.slice(0, 10));
   }
+  /** Potongan berupa voucher harus diketik juga di halaman Lynk.id: kodenya ditampilkan tepat sebelum tombol bayar. */
+  function kotakVoucher(d) {
+    return d.voucher && d.linkBayar ? '<div class="vc-lynk"><small>Kode potongan untuk halaman Lynk.id</small><div><b>' + esc(d.voucher.kode) + '</b><button type="button" class="btn kecil garis" data-vc="' + esc(d.voucher.kode) + '">' + T.ikon('copy', 16) + ' Salin</button></div><p>Di Lynk.id tekan <b>Add Voucher</b>, tempel kode ini, lalu pastikan totalnya menjadi <b>' + T.rp(d.voucher.total) + '</b>. Kalau belum berubah, jangan bayar dulu dan hubungi kami.</p></div>' : '';
+  }
+  function pasangVoucher() { $$('[data-vc]').forEach(b => { b.onclick = () => T.salin(b.dataset.vc, 'Kode voucher disalin'); }); }
   function tampilBayar(d, email) {
     if (d.gratis || d.status === 'LUNAS') {
       langkah(4);
@@ -891,9 +896,10 @@
     $('#co-isi').innerHTML = '<div class="kotak" style="text-align:center"><p class="mut">Kode pesanan Anda</p><div class="kode-besar" style="margin:8px 0 6px">' + esc(d.kode) + '</div><button class="btn kecil garis" id="salin-kode">' + T.ikon('copy', 16) + ' Salin kode</button>' +
       '<div class="ringkas" style="margin:18px 0;text-align:left"><div><span>Produk</span><span>' + esc(d.item) + '</span></div>' + (d.potongan ? '<div><span>Potongan</span><span>−' + T.rp(d.potongan) + '</span></div>' : '') + '<div class="total"><span>Total bayar</span><span>' + T.rp(d.nominal) + '</span></div><div><span class="mut kecil">Bayar sebelum</span><span class="mut kecil">' + T.tgl(d.batas, true) + ' WIB</span></div></div>' +
       '<div class="info-box" style="text-align:left">' + T.ikon('info') + '<span>' + esc(d.instruksi || 'Selesaikan pembayaran lalu konfirmasi.') + '</span></div>' +
+      kotakVoucher(d) +
       (d.linkBayar ? '<a class="btn utama blok" style="margin-top:14px" href="' + esc(d.linkBayar) + '" target="_blank" rel="noopener">' + T.ikon('card', 18) + ' Bayar ' + T.rp(d.nominal) + ' di Lynk.id</a>' : '<div class="info-box warn" style="margin-top:14px">Link pembayaran belum diatur. Hubungi admin via WhatsApp.</div>') +
       '<button class="btn blok" style="margin-top:10px" id="sudah-bayar">' + T.ikon('check', 18) + ' Saya sudah bayar</button></div><div id="konf-box"></div>';
-    $('#salin-kode').onclick = () => T.salin(d.kode, 'Kode pesanan disalin');
+    $('#salin-kode').onclick = () => T.salin(d.kode, 'Kode pesanan disalin'); pasangVoucher();
     $('#sudah-bayar').onclick = () => { langkah(3); formKonfirmasi($('#konf-box'), [d.kode], email); $('#konf-box').scrollIntoView({ behavior: 'smooth' }); };
   }
   function formKonfirmasi(box, kodes, email) {
@@ -946,8 +952,8 @@
       '<div style="display:grid;gap:10px;margin-top:16px" id="aksi-status"></div></div><div id="konf-status"></div>';
     const a = $('#aksi-status');
     if (d.status === 'MENUNGGU') {
-      a.innerHTML = (d.linkBayar ? '<a class="btn utama" href="' + esc(d.linkBayar) + '" target="_blank" rel="noopener">' + T.ikon('card', 18) + ' Bayar di Lynk.id</a>' : '') + '<button class="btn" id="btn-konf">Saya sudah bayar</button><p class="mut kecil">Batas bayar: ' + T.tgl(d.batas, true) + ' WIB</p>';
-      $('#btn-konf').onclick = () => formKonfirmasi($('#konf-status'), [d.kode], email);
+      a.innerHTML = kotakVoucher(d) + (d.linkBayar ? '<a class="btn utama" href="' + esc(d.linkBayar) + '" target="_blank" rel="noopener">' + T.ikon('card', 18) + ' Bayar di Lynk.id</a>' : '') + '<button class="btn" id="btn-konf">Saya sudah bayar</button><p class="mut kecil">Batas bayar: ' + T.tgl(d.batas, true) + ' WIB</p>';
+      $('#btn-konf').onclick = () => formKonfirmasi($('#konf-status'), [d.kode], email); pasangVoucher();
     } else if (d.status === 'MENUNGGU_VERIFIKASI') a.innerHTML = '<div class="info-box">' + T.ikon('info') + ' Konfirmasi Anda sedang diverifikasi admin. Link akses dikirim otomatis setelah lunas.</div>';
     else if (d.status === 'LUNAS') {
       a.innerHTML = '<div class="info-box ok">' + T.ikon('check') + ' Lunas pada ' + T.tgl(d.tglLunas, true) + '. Link akses sudah dikirim ke WhatsApp & email.</div>' +
